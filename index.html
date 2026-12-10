@@ -1940,6 +1940,19 @@ html[lang=fr] .hostdish.exposed::after{content:'EXPOSÉ'}
 @keyframes passname{0%{transform:translateX(-90px);opacity:0}30%{transform:translateX(0);opacity:1}75%{transform:translateX(0);opacity:1}100%{transform:translateX(90px);opacity:0}}
 @keyframes passsweep{0%{left:-40%}100%{left:100%}}
 
+/* v49: quit screen */
+#quitscr{position:fixed;inset:0;z-index:100002;background:radial-gradient(900px 600px at 50% 40%,#262C66 0,#0E1128 100%);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-family:var(--font-ui)}
+#quitscr h2{font:800 40px var(--font-display);margin:0 0 8px}
+#quitscr p{margin:0 0 22px;color:#C9D0F2;font-size:17px}
+#menu .railset #quitb{flex:1 0 100%}
+
+/* v49 starting hand: no box, cards on the board; real hand hidden until the choice is made */
+#mull{background:rgba(8,10,28,.55)!important;backdrop-filter:blur(2px)}
+#mull .card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:center;border-top:0!important}
+#mull #mulltitle{font-size:34px!important;text-shadow:0 3px 14px #000;margin-bottom:4px!important}
+#mull .card>p{text-shadow:0 2px 8px #000;font-size:16px}
+body:has(#mull[style*="flex"]) .hand-zone{visibility:hidden}
+
 /* v48z round 5 (menu review fixes): one page header, one start button, danger buttons, Learn pages How to play and Glossary,
    Multiplayer, Decks, Tutorial, Immunopedia, Quiz, Options, deck builder. Loaded last, so it wins over the older menu files. */
 
@@ -2085,7 +2098,7 @@ html[lang=fr] .hostdish.exposed::after{content:'EXPOSÉ'}
 <div id="howto" class="modal"><div class="mbox"><h3 style="margin:0 0 8px">How to play</h3><ul><li>Each turn your Pathogen/Disease attacks the enemy Host for free, you draw, and you gain 4 AP (unspent AP is kept, max 8). Hand limit 10.</li><li>Most Tier 1 cells cost 0 AP, but you can place at most 2 new cells per turn (Rapid response cells do not count). Tier 2 and 3 cells replace a lower-tier cell of the family shown by the badge under their AP cost.</li><li>Click a hand card, then choose a mode and a target in the strip between the two boards. Click one of your ready cells to attack: choose the attack, then the target.</li><li><b>Paid attack:</b> your Pathogen/Disease (not on the turn it is played) can use a stronger attack for AP on the Host or on an immune cell.</li><li><b>Guard</b> (1 AP, a cell action): heals your Host 10, and until your next turn enemy attacks must hit the Guard cell first, so the Host cannot be attacked.</li><li><b>Open Host:</b> when a player has no immune cell on the board, the other player's immune cells can hit that Host directly (it glows). Pathogen and Disease attacks always can.</li><li><b>Inflammation:</b> 10 damage per stack at the start of the card's owner's turn, for 3 turns, up to 3 stacks.</li><li>Damage is the printed number plus the bonuses written on cards. There is no weakness or resistance.</li><li>Win by destroying 4 enemy Pathogens/Diseases or reducing the enemy Host to 0. Before the first turn you may replace up to 3 cards of your hand.</li><li>Keys: Esc cancels, Space skips animations, hold Z over a hand card to enlarge it, Ctrl+Z undoes your last action against the AI.</li></ul><button id="howtox">Close</button></div></div>
 <div id="menu" class="stagewrap"><div class="stage" id="hstage">
  <div class="field" id="field" aria-hidden="true"></div>
- <nav class="railnav" aria-label="Game modes"><div class="logo">Immunology <span>TCG</span><small>The lab</small></div><div class="nav" id="nav"></div><span class="grow"></span><div class="prog" id="prog"></div><button class="statb" id="statb">Export play data</button><div class="railset"><button id="setb">Options</button><button id="fsb" class="fsb" style="display:none">Full screen</button></div><div class="credit">Made by Corentin Le Saos Patrinos<br>using Claude AI</div></nav>
+ <nav class="railnav" aria-label="Game modes"><div class="logo">Immunology <span>TCG</span><small>The lab</small></div><div class="nav" id="nav"></div><span class="grow"></span><div class="prog" id="prog"></div><button class="statb" id="statb">Export play data</button><div class="railset"><button id="setb">Options</button><button id="fsb" class="fsb" style="display:none">Full screen</button><button id="quitb">Quit game</button></div><div class="credit">Made by Corentin Le Saos Patrinos<br>using Claude AI and Midjourney</div></nav>
  <div id="playwrap"><div class="stage menu hubm" id="pstage">
   <div class="lens" id="lens" data-focus="M"><div class="lens-in"><div class="cross"></div><div class="cross h"></div><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div></div></div>
   <div class="scale-bar"><i></i>10 &micro;m</div>
@@ -5211,6 +5224,30 @@ function newP(i, deck, hp) {
     used: {}
   };
 }
+// v49 telemetry: per-side counters of what was played, kept in g.tm (read by the optional, consent-based result sharing)
+const tmCount = (o, n) => {
+  o[n] = (o[n] || 0) + 1;
+};
+function tmInit(g) {
+  g.tm = [0, 1].map(i => {
+    const d = {};
+    for (const c of g.p[i].deck) tmCount(d, c.name);
+    return {deck: d, open: [], mull: [], played: {}, pdp: {}, t1: 0, t2: 0, t3: 0, ab: 0, mol: 0, pd: 0, apc: 0, apa: 0, atk: 0, disc: {}, unused: 0, tn: 0};
+  });
+}
+function tmPlay(g, pi, card, cost) {
+  const t = g.tm && g.tm[pi];
+  if (!t) return;
+  tmCount(t.played, card.name);
+  t.apc += cost || 0;
+  if (card.cat === 'Cell') t[card.tier >= 3 ? 't3' : card.tier === 2 ? 't2' : 't1']++;
+  else if (card.cat === 'Antibody / complement') t.ab++;
+  else if (card.cat === 'Molecule') t.mol++;
+}
+function tmDisc(g, pi, card) {
+  const t = g.tm && g.tm[pi];
+  if (t) tmCount(t.disc, card.name);
+}
 function newGame(d0, d1, first, cfg) {
   cfg = cfg || {};
   const g = {
@@ -5238,7 +5275,9 @@ function newGame(d0, d1, first, cfg) {
       for (let k = 0; k < (cfg.xv.fin.n || 2); k++) g.p[i].deck.push(mkFin(cfg.xv.fin));
       g.p[i].deck = shuffle(g.p[i].deck);
     }
+  tmInit(g);
   for (const i of [0, 1]) draw(g, i, 6 + (i !== g.first ? 1 : 0));
+  for (const i of [0, 1]) g.tm[i].open = g.p[i].hand.map(c => c.name);
   mevInit(g);
   return g;
 }
@@ -5518,7 +5557,9 @@ function discardLow(g, pi, n) {
         bi = i;
       }
     });
-    p.disc.push(p.hand.splice(bi, 1)[0]);
+    const dc = p.hand.splice(bi, 1)[0];
+    tmDisc(g, pi, dc);
+    p.disc.push(dc);
   }
 }
 function scoreHit(tg, d) {
@@ -6321,7 +6362,12 @@ function doAttack(g, pi, x, ai, t) {
     c = x.c,
     n = c.name,
     a = c.atks[ai];
-  p.ap -= atkCost(g, pi, x, ai);
+  const ac = atkCost(g, pi, x, ai);
+  p.ap -= ac;
+  if (g.tm && g.tm[pi]) {
+    g.tm[pi].atk++;
+    g.tm[pi].apa += ac;
+  }
   x.fl.att = g.t;
   L(g, `${nm(g, pi)}'s ${n} uses ${a[0]}.`);
   if (t === 'host') {
@@ -6421,6 +6467,7 @@ function mulligan(g, pi, cards) {
   for (const c of cards) {
     const k = p.hand.indexOf(c);
     if (k >= 0) {
+      if (g.tm && g.tm[pi]) g.tm[pi].mull.push(c.name);
       p.deck.push(p.hand.splice(k, 1)[0]);
       n++;
     }
@@ -6484,6 +6531,10 @@ function pdAttack(g, pi, x, t) {
     a = [a0[0], a0[1], a0[2] + fb];
   if (fb > 0) L(g, `Flare: ${x.c.name} gains +${fb} damage.`);
   p.ap -= a[1];
+  if (g.tm && g.tm[pi]) {
+    g.tm[pi].atk++;
+    g.tm[pi].apa += a[1];
+  }
   x.fl.att = g.t;
   L(g, `${nm(g, pi)}'s ${x.c.name} uses ${a[0]}.`);
   if (t !== 'host')
@@ -7824,9 +7875,16 @@ function playPD(g, pi, card, discards) {
   if (discards)
     for (const d of discards) {
       const j = p.hand.indexOf(d);
-      if (j >= 0) p.disc.push(p.hand.splice(j, 1)[0]);
+      if (j >= 0) {
+        tmDisc(g, pi, d);
+        p.disc.push(p.hand.splice(j, 1)[0]);
+      }
     }
   else discardLow(g, pi, need);
+  if (g.tm && g.tm[pi]) {
+    tmCount(g.tm[pi].pdp, card.name);
+    g.tm[pi].pd++;
+  }
   const ni = new Inst(card, pi, g.t);
   p.pd.push(ni);
   EV(g, {t: 'play', pos: posOf(g, ni), card});
@@ -7854,6 +7912,7 @@ const PD_ENTRY_ACT = true;
 function execMode(g, pi, card, m, target) {
   const p = g.p[pi];
   p.ap -= m.cost;
+  tmPlay(g, pi, card, m.cost);
   if (BFREE && card.sub === 'Antibody' && !p.tb.abfree && p.im.some(x => x.c.tags.has('B cell')))
     p.tb.abfree = 1;
   const k = p.hand.indexOf(card);
@@ -9976,8 +10035,8 @@ function overHTML() {
     '</b>kills</span><span><b>' +
     Math.max(0, me.host) +
     '</b>Host left</span></div><div class="btns">' +
-    (NET ? '' : '<button class="btn-primary" data-act="again">Play again</button>') +
-    '<button class="btn-outline" data-act="tomenu">Menu</button></div></div></div>'
+    (NET ? '' : '<button class="btn-outline" data-act="again">Play again</button>') +
+    '<button class="btn-primary" data-act="tomenu">Go to menu</button></div></div></div>'
   );
 }
 async function overCheck() {
@@ -10401,6 +10460,10 @@ function handoff(pi, cb, auto) {
 function endTurn() {
   if (G.over || S.busy) return;
   clearSel();
+  if (G.tm && G.tm[ME] && !HOT) {
+    G.tm[ME].unused += G.p[ME].ap; // AP left unspent when the turn ends
+    G.tm[ME].tn++;
+  }
   capCheck(G);
   if (G.over) {
     render();
@@ -10541,6 +10604,7 @@ async function runAI() {
   startTurnFor(0);
 }
 function newGameFromCfg() {
+  if (typeof statsUnfinished === 'function') statsUnfinished(false);
   UNDO = [];
   HOT = CFG.mode === 'hot';
   LAST = null;
@@ -10593,6 +10657,7 @@ function newGameFromCfg() {
     });
 }
 function toMenu() {
+  if (typeof statsUnfinished === 'function') statsUnfinished(false);
   $('game').style.display = 'none';
   $('menu').style.display = 'block';
   FX.clear();
@@ -11310,6 +11375,23 @@ function bindTilt(z) {
     }
   });
 })();
+
+// v49: "Quit game" in the main menu. A web page cannot always close itself, so it tries, then shows a goodbye screen.
+$('quitb').onclick = () => {
+  if (typeof statsUnfinished === 'function') statsUnfinished(true);
+  try {
+    window.close();
+  } catch (e) {}
+  setTimeout(() => {
+    let q = document.getElementById('quitscr');
+    if (q) q.remove();
+    q = document.createElement('div');
+    q.id = 'quitscr';
+    q.innerHTML = '<div><h2>Thanks for playing!</h2><p>You can close this tab now.</p><button class="btn-primary" id="quitback">Back to the game</button></div>';
+    document.body.appendChild(q);
+    q.querySelector('#quitback').onclick = () => q.remove();
+  }, 250);
+};
 
 /* DECK BUILDER UI (v48z26), shared by Quick duel (builder.js) and the campaign (campaign.js openBuilder24).
    Three layouts, from the Deck building lab demo:
@@ -15027,6 +15109,7 @@ const FR_D = {
   'Export play data': 'Exporter les données de jeu',
   'Made by Corentin Le Saos Patrinos': 'Créé par Corentin Le Saos Patrinos',
   'using Claude AI': 'avec Claude AI',
+  'using Claude AI and Midjourney': 'avec Claude AI et Midjourney',
   'Learn': 'Apprendre',
   'Lab': 'Labo',
   'Quick duel': 'Duel rapide',
@@ -17225,6 +17308,13 @@ FR_RX.push(
   ['^discard (\\d+) cards$', 'défausser $1 cartes']
 );
 FR_RX.push(["^(.+)'s turn$", 'Tour de $1']);
+Object.assign(FR_D, {
+  'Quit game': 'Quitter le jeu',
+  'Go to menu': 'Aller au menu',
+  'Thanks for playing!': 'Merci d\'avoir joué !',
+  'You can close this tab now.': 'Vous pouvez fermer cet onglet.',
+  'Back to the game': 'Retour au jeu'
+});
 /* v49 sharing (consent) */
 Object.assign(FR_D, {
   'Help improve the game?': 'Aider à améliorer le jeu ?',
@@ -26130,7 +26220,7 @@ document.addEventListener('visibilitychange', () => {
 /* PLAY DATA (v31): every finished game is stored on this device only, never shown in the game and never sent anywhere.
    The "Export play data" button on the main menu saves one JSON file the designer can send for balance work. */
 const STATS_KEY = 'tcg_stats_v1';
-const STATS_MAX = 2000;
+const STATS_MAX = 600;
 function statsLoad() {
   try {
     return JSON.parse(localStorage.getItem(STATS_KEY) || '[]');
@@ -26138,27 +26228,53 @@ function statsLoad() {
     return [];
   }
 }
-function statsRecord(w, g) {
+// counts object -> "Name:2;Name:1" (short, one spreadsheet cell)
+function tmStr(o) {
+  return o ? Object.keys(o).sort().map(n => n + ':' + o[n]).join(';') : '';
+}
+function statsRecord(w, g, st, beacon) {
   try {
     if (typeof HOT !== 'undefined' && HOT) return; // two players on one device: nothing to learn
     const a = g.p[ME],
       b = g.p[1 - ME],
-      rows = statsLoad();
-    rows.push({
+      rows = statsLoad(),
+      gid = g.gid || (g.gid = Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3));
+    for (let i = rows.length - 1; i >= 0; i--) if (rows[i].gid === gid) rows.splice(i, 1); // an unfinished row is replaced by the final one
+    const row = {
+      gid,
+      status: st ? 'unfinished' : 'finished',
       at: new Date().toISOString().slice(0, 16),
       mode: NET ? 'lan' : CFG.m24 != null ? 'campaign' : 'free',
       mission: CFG.m24 != null ? CFG.m24 : null,
       level: NET ? null : CFG.level,
       you: CFG.you,
       opp: NET ? null : CFG.ai,
-      won: w === ME,
-      end: g.over[1],
+      won: st ? null : w === ME,
+      end: st ? 'unfinished' : g.over[1],
       turns: a.turn,
       kills: [a.kills, b.kills],
-      host: [a.host, b.host]
-    });
+      host: [a.host, b.host],
+      first: g.first === ME ? 'you' : 'opp',
+      you_deck: tmStr(g.tm && g.tm[ME].deck),
+      opp_deck: tmStr(g.tm && g.tm[1 - ME].deck),
+      open: ((g.tm && g.tm[ME].open) || []).join(';'),
+      replaced: ((g.tm && g.tm[ME].mull) || []).join(';'),
+      played: tmStr(g.tm && g.tm[ME].played),
+      pd_played: tmStr(g.tm && g.tm[ME].pdp),
+      disc_cost: tmStr(g.tm && g.tm[ME].disc),
+      tiers: g.tm ? [g.tm[ME].t1, g.tm[ME].t2, g.tm[ME].t3, g.tm[ME].ab, g.tm[ME].mol, g.tm[ME].pd].join('-') : '',
+      ap_spent: g.tm ? g.tm[ME].apc + g.tm[ME].apa : '',
+      ap_cards: g.tm ? g.tm[ME].apc : '',
+      ap_atk: g.tm ? g.tm[ME].apa : '',
+      ap_unused: g.tm ? g.tm[ME].unused : '',
+      attacks: g.tm ? g.tm[ME].atk : '',
+      my_turns: g.tm ? g.tm[ME].tn : '',
+      opp_played: tmStr(g.tm && g.tm[1 - ME].played),
+      opp_pd: tmStr(g.tm && g.tm[1 - ME].pdp)
+    };
+    rows.push(row);
     localStorage.setItem(STATS_KEY, JSON.stringify(rows.slice(-STATS_MAX)));
-    statsSend(rows[rows.length - 1]);
+    statsSend(row, beacon);
   } catch (e) {}
 }
 function statsExport() {
@@ -26241,14 +26357,19 @@ function shareId() {
     return '';
   }
 }
-function statsSend(row) {
+function statsSend(row, beacon) {
   if (!SHARE_URL || shareState() !== 'yes' || !row) return;
   try {
+    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v49'}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
+    if (beacon && navigator.sendBeacon) {
+      navigator.sendBeacon(SHARE_URL, new Blob([body], {type: 'text/plain;charset=UTF-8'})); // survives a closing tab
+      return;
+    }
     fetch(SHARE_URL, {
       method: 'POST',
       mode: 'no-cors',
       headers: {'Content-Type': 'text/plain;charset=utf-8'},
-      body: JSON.stringify(Object.assign({pid: shareId(), build: 'v49'}, row, {kills: row.kills.join('-'), host: row.host.join('-')}))
+      body
     }).catch(() => {});
   } catch (e) {}
 }
@@ -26307,6 +26428,23 @@ setTimeout(shareAsk, 2500);
     }
   } catch (e) {}
 })();
+
+// v49: a game left before the end (menu, new game, closed tab) is reported once as "unfinished" (and replaced by the final row if it is resumed)
+function statsUnfinished(beacon) {
+  try {
+    if (typeof G === 'undefined' || !G || G.over || HOT || !G.tm) return;
+    const t = G.tm[ME];
+    if (!t.tn && !Object.keys(t.played).length) return; // nothing was done yet
+    const key = t.tn + ':' + t.apc + ':' + t.atk;
+    if (G.tmLast === key) return; // nothing new since the last report
+    G.tmLast = key;
+    statsRecord(-1, G, 'unfinished', beacon);
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') statsUnfinished(true);
+});
+window.addEventListener('pagehide', () => statsUnfinished(true));
 
 /* PASTEUR INTRO (mission 1): a 31 s pixel-art film drawn live on a 320x180 canvas (no video file). Also holds the player for ALL
    campaign films (playFilm24): film 1 here, films 2-5 in films.js, soundtracks as mp3 in films_audio.js.

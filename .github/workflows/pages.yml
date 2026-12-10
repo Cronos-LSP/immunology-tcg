@@ -22,6 +22,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html _site/index.html
+          cp -r phone _site/phone
       - uses: actions/configure-pages@v5
         with:
           enablement: true

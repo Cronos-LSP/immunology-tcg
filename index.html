@@ -1931,6 +1931,15 @@ body.camp24 #board.bench .slot-empty:not(.valid) .plus{border-color:currentColor
 /* v49g: French label of the exposed Host badge */
 html[lang=fr] .hostdish.exposed::after{content:'EXPOSÉ'}
 
+/* hot-seat turn change: no button, a short swipe naming the next player */
+#pass.auto p,#pass.auto button{display:none}
+#pass.auto{cursor:pointer;animation:passfade 1.3s ease both}
+#pass.auto h2{animation:passname 1.3s cubic-bezier(.2,.8,.2,1) both}
+#pass.auto::before{content:'';position:absolute;top:0;bottom:0;left:-40%;width:40%;background:linear-gradient(90deg,transparent,rgba(255,211,90,.22),transparent);animation:passsweep 1.3s ease-in-out both}
+@keyframes passfade{0%{opacity:0}18%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes passname{0%{transform:translateX(-90px);opacity:0}30%{transform:translateX(0);opacity:1}75%{transform:translateX(0);opacity:1}100%{transform:translateX(90px);opacity:0}}
+@keyframes passsweep{0%{left:-40%}100%{left:100%}}
+
 /* v48z round 5 (menu review fixes): one page header, one start button, danger buttons, Learn pages How to play and Glossary,
    Multiplayer, Decks, Tutorial, Immunopedia, Quiz, Options, deck builder. Loaded last, so it wins over the older menu files. */
 
@@ -10358,12 +10367,33 @@ function checkEnd() {
   capCheck(G);
   render();
 }
-function handoff(pi, cb) {
+function handoff(pi, cb, auto) {
   S.busy = true;
+  const el = $('pass');
+  if (auto) {
+    // between turns: no question, a short swipe that names the next player, then the turn starts
+    $('passtxt').textContent = `${G.names[pi]}'s turn`;
+    el.classList.add('auto');
+    el.style.display = 'flex';
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      el.style.display = 'none';
+      el.classList.remove('auto');
+      S.busy = false;
+      cb();
+    };
+    el.onclick = go;
+    setTimeout(go, 1300);
+    return;
+  }
+  el.classList.remove('auto');
+  el.onclick = null;
   $('passtxt').textContent = `Pass the device to ${G.names[pi]}`;
-  $('pass').style.display = 'flex';
+  el.style.display = 'flex';
   $('passgo').onclick = () => {
-    $('pass').style.display = 'none';
+    el.style.display = 'none';
     S.busy = false;
     cb();
   };
@@ -10381,7 +10411,7 @@ function endTurn() {
     S.busy = true;
     setMsg('');
     render();
-    handoff(nxt, () => startTurnFor(nxt));
+    handoff(nxt, () => startTurnFor(nxt), true);
     return;
   }
 
@@ -10554,7 +10584,7 @@ function newGameFromCfg() {
     );
   if (window.onGameStart) window.onGameStart();
   if (HOT) {
-    showMull(0, () => handoff(1, () => showMull(1, () => handoff(G.first, () => startTurnFor(G.first)))));
+    showMull(0, () => handoff(1, () => showMull(1, () => handoff(G.first, () => startTurnFor(G.first), true))));
   } else
     showMull(0, () => {
       aiMulligan(G, 1);
@@ -17194,6 +17224,19 @@ FR_RX.push(
   ['^discard 1 card$', 'défausser 1 carte'],
   ['^discard (\\d+) cards$', 'défausser $1 cartes']
 );
+FR_RX.push(["^(.+)'s turn$", 'Tour de $1']);
+/* v49 sharing (consent) */
+Object.assign(FR_D, {
+  'Help improve the game?': 'Aider à améliorer le jeu ?',
+  'May the game send the anonymous result of each game you finish (mode, level, who won, number of turns)? No name, no e-mail, no cookies: only a random id made on this device. It is used for balancing the cards. You can change your mind at any time in Options.':
+    "Le jeu peut-il envoyer le résultat anonyme de chaque partie terminée (mode, niveau, vainqueur, nombre de tours) ? Pas de nom, pas d'e-mail, pas de cookies : seulement un identifiant aléatoire créé sur cet appareil. Il sert à équilibrer les cartes. Vous pouvez changer d'avis à tout moment dans Options.",
+  'Yes, share': 'Oui, partager',
+  'No thanks': 'Non merci',
+  'Anonymous results': 'Résultats anonymes',
+  'Share finished-game results': 'Partager les résultats des parties',
+  'Only the result of a finished game is sent (mode, level, who won, turns, kills), with a random id. No name, no e-mail, no cookies.':
+    "Seul le résultat d'une partie terminée est envoyé (mode, niveau, vainqueur, tours, éliminations), avec un identifiant aléatoire. Pas de nom, pas d'e-mail, pas de cookies."
+});
 let LANG = 'en';
 try {
   LANG = localStorage.getItem('tcg_lang') === 'fr' ? 'fr' : 'en';
@@ -25913,6 +25956,7 @@ function setHTML() {
     row('menu', MU.menu) +
     '<h4>Game music</h4>' +
     row('game', MU.game) +
+    (typeof shareRowHTML === 'function' ? shareRowHTML() : '') +
     '<div class="setdanger"><h4>Danger zone</h4><p>New game erases campaign progress, the collection, saved decks and the minigames. Sound settings are kept.</p><button id="setreset" class="btn-danger">New game</button></div>' +
     '<p style="margin-top:14px"><button id="setx">Close</button></p>';
 }
@@ -26114,6 +26158,7 @@ function statsRecord(w, g) {
       host: [a.host, b.host]
     });
     localStorage.setItem(STATS_KEY, JSON.stringify(rows.slice(-STATS_MAX)));
+    statsSend(rows[rows.length - 1]);
   } catch (e) {}
 }
 function statsExport() {
@@ -26165,6 +26210,103 @@ function statsExport() {
 document.addEventListener('click', e => {
   if (e.target.closest('#statb')) statsExport();
 });
+
+/* SHARING (v49): optional, with consent. Needs SHARE_URL (the address of a Google Apps Script web app that writes one row
+   per game in a sheet). While SHARE_URL is empty nothing is asked and nothing leaves the device. Only the finished-game
+   summary above is sent, plus a random anonymous id; no name, no e-mail, no cookies. Withdraw any time in Options. */
+const SHARE_URL = 'https://script.google.com/macros/s/AKfycbxVLemuvc98-z9P-qn4Miq3OO1JARg7prASrcVaXsTEevVGpxsr_WkLcqGO6KF0yymHbQ/exec';
+const SHARE_KEY = 'tcg_share_v1';
+const SHARE_ID = 'tcg_share_id';
+function shareState() {
+  try {
+    return localStorage.getItem(SHARE_KEY);
+  } catch (e) {
+    return null;
+  }
+}
+function shareSet(v) {
+  try {
+    localStorage.setItem(SHARE_KEY, v);
+  } catch (e) {}
+}
+function shareId() {
+  try {
+    let id = localStorage.getItem(SHARE_ID);
+    if (!id) {
+      id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      localStorage.setItem(SHARE_ID, id);
+    }
+    return id;
+  } catch (e) {
+    return '';
+  }
+}
+function statsSend(row) {
+  if (!SHARE_URL || shareState() !== 'yes' || !row) return;
+  try {
+    fetch(SHARE_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(Object.assign({pid: shareId(), build: 'v49'}, row, {kills: row.kills.join('-'), host: row.host.join('-')}))
+    }).catch(() => {});
+  } catch (e) {}
+}
+// the Options row (only when sharing is possible)
+function shareRowHTML() {
+  if (!SHARE_URL) return '';
+  const on = shareState() === 'yes';
+  return (
+    '<h4>Anonymous results</h4>' +
+    '<div class="setrow"><span>Share finished-game results</span><div class="seg"><button data-share="yes" aria-pressed="' +
+    on +
+    '">On</button><button data-share="no" aria-pressed="' +
+    !on +
+    '">Off</button></div></div>' +
+    '<p class="setnote">Only the result of a finished game is sent (mode, level, who won, turns, kills), with a random id. No name, no e-mail, no cookies.</p>'
+  );
+}
+function shareAsk() {
+  if (!SHARE_URL || shareState() || document.getElementById('sharebox')) return;
+  const box = document.createElement('div');
+  box.id = 'sharebox';
+  box.style.cssText =
+    'position:fixed;inset:0;z-index:100001;background:rgba(10,12,32,.82);display:flex;align-items:center;justify-content:center';
+  box.innerHTML =
+    '<div role="dialog" aria-label="Share anonymous results" style="width:min(520px,92vw);background:#1E2450;color:#fff;border:2px solid #4A5499;border-radius:20px;padding:22px;font:600 15px Figtree,system-ui,sans-serif;line-height:1.45">' +
+    '<div style="font:800 21px system-ui;margin-bottom:8px">Help improve the game?</div>' +
+    '<div style="color:#C9D0F2">May the game send the anonymous result of each game you finish (mode, level, who won, number of turns)? ' +
+    'No name, no e-mail, no cookies: only a random id made on this device. It is used for balancing the cards. You can change your mind at any time in Options.</div>' +
+    '<div style="display:flex;gap:10px;margin-top:16px"><button id="shareyes" style="height:42px;padding:0 22px;border-radius:21px;background:#FFD35A;color:#14193A;font:800 15px system-ui;border:0;cursor:pointer">Yes, share</button>' +
+    '<button id="shareno" style="height:42px;padding:0 22px;border-radius:21px;background:none;color:#fff;font:700 15px system-ui;border:2px solid #fff;cursor:pointer">No thanks</button></div></div>';
+  document.body.appendChild(box);
+  box.querySelector('#shareyes').onclick = () => {
+    shareSet('yes');
+    box.remove();
+  };
+  box.querySelector('#shareno').onclick = () => {
+    shareSet('no');
+    box.remove();
+  };
+  if (typeof frNode === 'function') frNode(box);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-share]');
+  if (!b) return;
+  shareSet(b.dataset.share);
+  if (typeof setHTML === 'function') setHTML();
+});
+setTimeout(shareAsk, 2500);
+// v49: the "Export play data" button is hidden on the public page; add ?export to the address to show it (for the designer)
+(function () {
+  try {
+    if (!/[?&#]export\b/.test(location.search + location.hash)) {
+      const st = document.createElement('style');
+      st.textContent = '#statb{display:none!important}';
+      document.head.appendChild(st);
+    }
+  } catch (e) {}
+})();
 
 /* PASTEUR INTRO (mission 1): a 31 s pixel-art film drawn live on a 320x180 canvas (no video file). Also holds the player for ALL
    campaign films (playFilm24): film 1 here, films 2-5 in films.js, soundtracks as mp3 in films_audio.js.

@@ -3067,6 +3067,10 @@ const FR_D = {
   Lungs: 'Poumons',
   Gut: 'Intestin',
   Blood: 'Sang',
+  Bloodstream: 'Circulation sanguine',
+  'Bone marrow': 'Moelle osseuse',
+  Liver: 'Foie',
+  Spleen: 'Rate',
   'Lymph node': 'Ganglion lymphatique',
   'Lung granuloma': 'Granulome pulmonaire',
   Joint: 'Articulation',
@@ -3218,6 +3222,7 @@ const FR_D = {
   challenged: 'défiée',
   'Be ready to defend your host': 'Préparez-vous à défendre votre hôte',
   'Click to take your seat': 'Cliquez pour prendre place',
+  'Tap to take your seat': 'Touchez pour prendre place',
   'Duel board': 'Plateau de duel',
   'Lab bench': 'Paillasse',
   Classic: 'Classique',
@@ -5580,7 +5585,8 @@ function trLog(l) {
   {
    "id": 1,
    "act": 1,
-   "setting": "Skin",
+   "setting": "Bone marrow",
+   "region": "marrow",
    "enemy": "E. coli K-12",
    "bsl": 1,
    "ai_host": 80,
@@ -5631,7 +5637,8 @@ function trLog(l) {
   {
    "id": 2,
    "act": 1,
-   "setting": "Skin",
+   "setting": "Bone marrow",
+   "region": "marrow",
    "enemy": "Saccharomyces cerevisiae",
    "bsl": 1,
    "ai_host": 900,
@@ -5677,7 +5684,8 @@ function trLog(l) {
   {
    "id": 3,
    "act": 1,
-   "setting": "Skin",
+   "setting": "Bone marrow",
+   "region": "marrow",
    "enemy": "Candida albicans",
    "bsl": 2,
    "ai_host": 200,
@@ -5729,7 +5737,8 @@ function trLog(l) {
   {
    "id": 4,
    "act": 1,
-   "setting": "Skin",
+   "setting": "Bone marrow",
+   "region": "marrow",
    "enemy": "Staphylococcus aureus",
    "bsl": 2,
    "ai_host": 250,
@@ -5767,6 +5776,7 @@ function trLog(l) {
    "id": 5,
    "act": 2,
    "setting": "Lungs",
+   "region": "lung",
    "enemy": "Influenza A",
    "bsl": 2,
    "ai_host": 300,
@@ -5788,6 +5798,7 @@ function trLog(l) {
    "id": 6,
    "act": 2,
    "setting": "Lungs",
+   "region": "lung",
    "enemy": "Streptococcus pneumoniae",
    "bsl": 2,
    "ai_host": 300,
@@ -5805,6 +5816,7 @@ function trLog(l) {
    "id": 7,
    "act": 2,
    "setting": "Lungs",
+   "region": "lung",
    "enemy": "SARS-CoV-2",
    "bsl": 3,
    "ai_host": 350,
@@ -5822,6 +5834,7 @@ function trLog(l) {
    "id": 8,
    "act": 3,
    "setting": "Gut",
+   "region": "gut",
    "enemy": "Listeria monocytogenes",
    "bsl": 2,
    "ai_host": 400,
@@ -5838,7 +5851,8 @@ function trLog(l) {
   {
    "id": 9,
    "act": 3,
-   "setting": "Blood",
+   "setting": "Liver",
+   "region": "liver",
    "enemy": "Plasmodium falciparum",
    "bsl": 2,
    "ai_host": 400,
@@ -5855,7 +5869,8 @@ function trLog(l) {
   {
    "id": 10,
    "act": 3,
-   "setting": "Blood",
+   "setting": "Lymph node",
+   "region": "lymph",
    "enemy": "Yersinia pestis",
    "bsl": 3,
    "ai_host": 400,
@@ -5873,6 +5888,7 @@ function trLog(l) {
    "id": 11,
    "act": 4,
    "setting": "Lymph node",
+   "region": "lymph",
    "enemy": "HIV",
    "bsl": 3,
    "ai_host": 400,
@@ -5890,6 +5906,7 @@ function trLog(l) {
    "id": 12,
    "act": 4,
    "setting": "Lung granuloma",
+   "region": "gran",
    "enemy": "Mycobacterium tuberculosis",
    "bsl": 3,
    "ai_host": 400,
@@ -5906,7 +5923,8 @@ function trLog(l) {
   {
    "id": 13,
    "act": 4,
-   "setting": "Skin again",
+   "setting": "Skin",
+   "region": "skin",
    "enemy": "Melanoma",
    "bsl": 3,
    "ai_host": 400,
@@ -5923,7 +5941,8 @@ function trLog(l) {
   {
    "id": 14,
    "act": 5,
-   "setting": "Lymph node",
+   "setting": "Spleen",
+   "region": "spleen",
    "enemy": "B-cell lymphoma",
    "bsl": 4,
    "ai_host": 400,
@@ -5958,7 +5977,8 @@ function trLog(l) {
   {
    "id": 15,
    "act": 5,
-   "setting": "Whole body",
+   "setting": "Bloodstream",
+   "region": "blood",
    "enemy": "Ebola virus",
    "bsl": 4,
    "ai_host": 400,
@@ -6252,7 +6272,8 @@ const CAMP24 = {
   {
    "id": 1,
    "act": 1,
-   "setting": "Skin",
+   "setting": "Bone marrow",
+   "region": "marrow",
    "enemy": "E. coli K-12",
    "bsl": 1,
    "ai_host": 80,
@@ -6303,7 +6324,8 @@ const CAMP24 = {
   {
    "id": 2,
    "act": 1,
-   "setting": "Skin",
+   "setting": "Bone marrow",
+   "region": "marrow",
    "enemy": "Saccharomyces cerevisiae",
    "bsl": 1,
    "ai_host": 900,
@@ -6349,7 +6371,8 @@ const CAMP24 = {
   {
    "id": 3,
    "act": 1,
-   "setting": "Skin",
+   "setting": "Bone marrow",
+   "region": "marrow",
    "enemy": "Candida albicans",
    "bsl": 2,
    "ai_host": 200,
@@ -6401,7 +6424,8 @@ const CAMP24 = {
   {
    "id": 4,
    "act": 1,
-   "setting": "Skin",
+   "setting": "Bone marrow",
+   "region": "marrow",
    "enemy": "Staphylococcus aureus",
    "bsl": 2,
    "ai_host": 250,
@@ -6439,6 +6463,7 @@ const CAMP24 = {
    "id": 5,
    "act": 2,
    "setting": "Lungs",
+   "region": "lung",
    "enemy": "Influenza A",
    "bsl": 2,
    "ai_host": 300,
@@ -6460,6 +6485,7 @@ const CAMP24 = {
    "id": 6,
    "act": 2,
    "setting": "Lungs",
+   "region": "lung",
    "enemy": "Streptococcus pneumoniae",
    "bsl": 2,
    "ai_host": 300,
@@ -6477,6 +6503,7 @@ const CAMP24 = {
    "id": 7,
    "act": 2,
    "setting": "Lungs",
+   "region": "lung",
    "enemy": "SARS-CoV-2",
    "bsl": 3,
    "ai_host": 350,
@@ -6494,6 +6521,7 @@ const CAMP24 = {
    "id": 8,
    "act": 3,
    "setting": "Gut",
+   "region": "gut",
    "enemy": "Listeria monocytogenes",
    "bsl": 2,
    "ai_host": 400,
@@ -6510,7 +6538,8 @@ const CAMP24 = {
   {
    "id": 9,
    "act": 3,
-   "setting": "Blood",
+   "setting": "Liver",
+   "region": "liver",
    "enemy": "Plasmodium falciparum",
    "bsl": 2,
    "ai_host": 400,
@@ -6527,7 +6556,8 @@ const CAMP24 = {
   {
    "id": 10,
    "act": 3,
-   "setting": "Blood",
+   "setting": "Lymph node",
+   "region": "lymph",
    "enemy": "Yersinia pestis",
    "bsl": 3,
    "ai_host": 400,
@@ -6545,6 +6575,7 @@ const CAMP24 = {
    "id": 11,
    "act": 4,
    "setting": "Lymph node",
+   "region": "lymph",
    "enemy": "HIV",
    "bsl": 3,
    "ai_host": 400,
@@ -6562,6 +6593,7 @@ const CAMP24 = {
    "id": 12,
    "act": 4,
    "setting": "Lung granuloma",
+   "region": "gran",
    "enemy": "Mycobacterium tuberculosis",
    "bsl": 3,
    "ai_host": 400,
@@ -6578,7 +6610,8 @@ const CAMP24 = {
   {
    "id": 13,
    "act": 4,
-   "setting": "Skin again",
+   "setting": "Skin",
+   "region": "skin",
    "enemy": "Melanoma",
    "bsl": 3,
    "ai_host": 400,
@@ -6595,7 +6628,8 @@ const CAMP24 = {
   {
    "id": 14,
    "act": 5,
-   "setting": "Lymph node",
+   "setting": "Spleen",
+   "region": "spleen",
    "enemy": "B-cell lymphoma",
    "bsl": 4,
    "ai_host": 400,
@@ -6630,7 +6664,8 @@ const CAMP24 = {
   {
    "id": 15,
    "act": 5,
-   "setting": "Whole body",
+   "setting": "Bloodstream",
+   "region": "blood",
    "enemy": "Ebola virus",
    "bsl": 4,
    "ai_host": 400,
@@ -18598,7 +18633,7 @@ for (const c of Object.values(C)) d42Face(c);
 for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undefined' ? CURL : {}]) for (const k of Object.keys(o)) delete o[k];
 
 /* v50 phone layout (html.phone). Same game, same rules; only the layout and touch reading change.
-   - Menus: the menu stage reflows to the phone's shape (about 1180 stage px wide) so its text is larger.
+   - Menus: the menu stage reflows to the phone's shape (about 1360 stage px wide) so its text is larger.
    - Duel board: kept at 1440x900, scaled to the screen height and pushed left; the free space on the right
      holds a card reader in real pixels (tap any card to read it; with no card it shows the log).
    - Portrait: a "turn your phone" screen. */
@@ -18649,7 +18684,8 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
     // menu stage: reflow to the screen shape
     const hs = $p('hstage');
     if (hs) {
-      const sp = Math.min(W / 1180, H / 520),
+      hs.scrollTop = 0;
+      const sp = Math.min(W / 1360, H / 640),
         LW = Math.round(W / sp),
         LH = Math.round(H / sp);
       if (LH <= 900 && LW >= 1000) {
@@ -18677,6 +18713,60 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
     return true;
   };
   addEventListener('orientationchange', () => setTimeout(fitAll, 250));
+  // Quick duel page scrolls on short screens: keep the Sound / Animations row under the content
+  (function () {
+    const col = $p('col'), set = document.querySelector('#playwrap .settings'), ps = $p('pstage');
+    if (!col || !set || !ps || typeof ResizeObserver !== 'function') return;
+    const place = () => {
+      const bottom = col.offsetTop + col.offsetHeight + 24;
+      set.style.top = Math.max(bottom, ps.clientHeight - 50) + 'px';
+      set.style.bottom = 'auto';
+    };
+    new ResizeObserver(place).observe(col);
+    new ResizeObserver(place).observe(ps);
+    // once deck, difficulty and opponent are chosen, bring Start game into view
+    col.addEventListener('click', () => setTimeout(() => {
+      const b = $p('start');
+      if (b && !b.hasAttribute('aria-disabled')) {
+        // scroll only the Quick duel page (scrollIntoView would also shift the whole menu stage)
+        const r = b.getBoundingClientRect(),
+          pr = ps.getBoundingClientRect(),
+          k = pr.height / ps.clientHeight || 1;
+        if (r.bottom > pr.bottom - 8) ps.scrollBy({top: (r.bottom - pr.bottom) / k + 24, behavior: 'smooth'});
+      }
+    }, 80));
+  })();
+  // ---------------------------------------------------------------- campaign map: floating mission box
+  (function () {
+    const root = document.documentElement;
+    const view = () => document.querySelector('#views .view.v-camp');
+    document.addEventListener('click', e => {
+      const v = view();
+      if (!v || !v.contains(e.target)) return;
+      if (e.target.closest('.c24x')) {
+        root.classList.remove('c24open');
+        return;
+      }
+      if (e.target.closest('[data-c24node],[data-s24]')) root.classList.add('c24open');
+      // the page is rebuilt after a tap: keep where the player was
+      const top = v.scrollTop;
+      const back = () => { const w = view(); if (w && w.scrollTop !== top) w.scrollTop = top; };
+      requestAnimationFrame(() => { back(); requestAnimationFrame(back); });
+    }, true);
+    const addX = () => {
+      const m = document.querySelector('#menu .c24right .c24mis');
+      if (m && !m.querySelector('.c24x')) {
+        const x = document.createElement('button');
+        x.className = 'c24x';
+        x.setAttribute('aria-label', T('Close', 'Fermer'));
+        x.textContent = '×';
+        m.appendChild(x);
+      }
+      if (!document.querySelector('#menu .c24right')) root.classList.remove('c24open');
+    };
+    const vs = $p('views');
+    if (vs) new MutationObserver(addX).observe(vs, {childList: true, subtree: true});
+  })();
   // ---------------------------------------------------------------- reader
   function costTxt(c) {
     if (typeof isPD === 'function' && isPD(c)) {

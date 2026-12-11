@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=3534ef92a8" as="script"><link rel="preload" href="g2.js?v=3f334a1fc4" as="script"><link rel="preload" href="g3.js?v=113af4d765" as="script"><link rel="preload" href="g4.js?v=0686cbf337" as="script"><link rel="preload" href="g5.js?v=1df74b3efc" as="script"><link rel="preload" href="g6.js?v=0641904f29" as="script"><link rel="preload" href="g7.js?v=245a76b14f" as="script">
+<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=3534ef92a8" as="script"><link rel="preload" href="g2.js?v=b893e9bad8" as="script"><link rel="preload" href="g3.js?v=113af4d765" as="script"><link rel="preload" href="g4.js?v=0686cbf337" as="script"><link rel="preload" href="g5.js?v=1df74b3efc" as="script"><link rel="preload" href="g6.js?v=0641904f29" as="script"><link rel="preload" href="g7.js?v=7eebe21aff" as="script">
 <title>Immunology TCG</title>
 <style>#pload{position:fixed;inset:0;z-index:2147483000;background:#0E1128;display:flex;align-items:center;justify-content:center;font-family:Figtree,system-ui,sans-serif;color:#E8EBFF}.pl-in{width:min(420px,80vw);text-align:center}.pl-t{font:800 34px 'Bricolage Grotesque',system-ui,sans-serif;margin-bottom:18px}.pl-t span{color:#FFD35A}.pl-bar{height:8px;border-radius:4px;background:#262C66;overflow:hidden}.pl-bar i{display:block;height:100%;width:0;background:#FFD35A;transition:width .2s}#pltxt{margin-top:12px;font-size:14px;color:#AEB5E8}/* Immunology TCG redesign, round 2: design tokens (extends round 1; names kept) */
 :root{
@@ -2148,7 +2148,7 @@ html.phone #playwrap .lfan{transform:scale(.7);margin:-50px 0 -50px}
 html.phone #hand .hand-slot.parm{outline:4px solid #FFD35A;outline-offset:3px;border-radius:12px}
 #preader .prplay{display:block;width:100%;margin:10px 0 2px;height:40px;border:0;border-radius:20px;background:#FFD35A;color:#1A1640;font:800 15px var(--font-display);cursor:pointer}
 /* windows outside the stages (Options, Rules, glossary, deck list...) were sized for a desktop window */
-html.phone .modal .mbox{zoom:.72;max-height:calc(94vh / .72);max-width:calc(96vw / .72);box-sizing:border-box;overflow:auto;-webkit-overflow-scrolling:touch}
+html.phone .modal .mbox{zoom:.62;max-height:calc(94vh / .62);max-width:calc(96vw / .62);box-sizing:border-box;overflow:auto;-webkit-overflow-scrolling:touch}
 /* suggestion on the desktop link opened on a phone */
 #pphone{position:fixed;left:10px;bottom:10px;z-index:100001;display:flex;gap:8px;align-items:center;padding:8px 10px 8px 14px;border-radius:14px;background:#1E2450;border:1px solid #4A5499;color:#E8EBFF;font:600 13px var(--font-ui);box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #pphone a{background:#FFD35A;color:#1A1640;text-decoration:none;font-weight:800;padding:6px 12px;border-radius:12px}
@@ -2164,6 +2164,47 @@ html.phone .dui-step{flex:none}
 html.phone #mull .card{width:100%!important;box-sizing:border-box;padding:0 10px!important}
 html.phone #mull .mc{max-width:none!important;width:auto!important}
 html.phone #mull #mullhand{min-width:0!important;flex:1 1 100%!important}
+/* v50b: the Quick duel page scrolls when the deck box and opponent row make it taller than the screen */
+html.phone #playwrap #pstage{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html.phone #playwrap #pstage .lens,html.phone #playwrap #pstage .scale-bar{position:absolute}
+/* v50b campaign archetype wheel: smaller cards and cells, larger deck names */
+html.phone #menu .cw-wheel{height:404px;margin-top:-8px}
+html.phone #menu .cw-item{top:56%}
+html.phone #menu .cw-cell,html.phone #menu .cw-fan{scale:.8}
+html.phone #menu .cw-nm{top:130px;left:-150px;width:300px;font-size:25px}
+html.phone #menu .cw-nm small{font-size:15px;margin-top:2px}
+/* v50b campaign map: the mission box floats over the map on the right, follows the scroll, shows once a mission is tapped */
+html.phone #menu .c24wrap{display:flex;align-items:flex-start;gap:0}
+html.phone #menu .c24left{flex:1 1 100%;min-width:0;padding-right:18%;box-sizing:border-box}
+html.phone #menu .c24right{flex:0 0 380px;margin-left:-380px;position:sticky;top:10px;z-index:6;display:none;max-height:calc(100% - 20px)}
+html.phone.c24open #menu .c24right{display:block}
+html.phone #menu .c24mis{display:flex;flex-direction:column;background:rgba(24,29,70,.84);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 12px 30px rgba(0,0,0,.45);padding:14px 18px 16px;position:relative}
+html.phone #menu .c24mis>*{order:5}
+html.phone #menu .c24mis>h2{order:1;margin:4px 40px 10px 0;font-size:28px;line-height:1.1}
+html.phone #menu .c24mis>.go,html.phone #menu .c24mis>[data-c24go],html.phone #menu .c24mis>[data-s24go]{order:2;margin:0 0 12px}
+html.phone #menu .c24mis>.c24stars{order:3}
+html.phone #menu .c24mis>.c24pick{order:4;margin-top:8px}
+html.phone #menu .c24mis>:first-child{order:0}
+html.phone #menu .c24x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid #4A5499;background:#1E2450;color:#fff;font:700 20px/1 var(--font-ui);padding:0;z-index:2;cursor:pointer}
+/* v50b during a mission: tip and briefing boxes smaller so they fit one phone screen; result box and earned cards bigger */
+html.phone .coach.m24c{width:470px;max-width:calc(100vw - var(--prw,200px) - 24px);padding:12px 16px 12px;border-top-width:4px;max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box}
+html.phone .coach.m24c h2{font-size:20px;margin:6px 0 6px}
+html.phone .coach.m24c p{font-size:13.5px;line-height:1.4;margin:0 0 6px}
+html.phone .coach.m24c .nav{margin-top:6px}
+html.phone .coach.m24c .nav .b{padding:6px 16px;font-size:14px}
+html.phone .coach.m24c .kchip24{transform:scale(.85);transform-origin:left center}
+html.phone .coach:not(.m24c){width:360px;padding:12px 14px 12px}
+html.phone .coach:not(.m24c) h2{font-size:20px}
+html.phone .coach:not(.m24c) p{font-size:13.5px;line-height:1.4}
+html.phone .c24brief{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:safe center}
+html.phone .c24brief .c24bx.m24{zoom:.76}
+html.phone #stage .over .card{zoom:1.4}
+html.phone #stage .over .c24ul{width:180px;gap:12px}
+html.phone #stage .over .c24ul figcaption{font-size:14px}
+html.phone #stage .over.r24 .c24ul.l,html.phone #stage .over .c24ul.l{right:calc(50% + 470px)}
+html.phone #stage .over.r24 .c24ul.r,html.phone #stage .over .c24ul.r{left:calc(50% + 470px)}
+/* v50b the result box needs the whole width: the card reader steps aside at the end of a game */
+html.phone body:has(#over[style*="block"]) #preader{display:none!important}
 </style>
 </head>
 <body>
@@ -2171,7 +2212,7 @@ html.phone #mull #mullhand{min-width:0!important;flex:1 1 100%!important}
 <script>
 window.PHONE_BUILD=true;
 (function(){
-var FILES=["g1.js?v=3534ef92a8", "g2.js?v=3f334a1fc4", "g3.js?v=113af4d765", "g4.js?v=0686cbf337", "g5.js?v=1df74b3efc", "g6.js?v=0641904f29", "g7.js?v=245a76b14f"], FACES="faces.json?v=f8b7eb0d56", SIZE=6182182, AUDIO="films_audio.js?v=63df2809fb";
+var FILES=["g1.js?v=3534ef92a8", "g2.js?v=b893e9bad8", "g3.js?v=113af4d765", "g4.js?v=0686cbf337", "g5.js?v=1df74b3efc", "g6.js?v=0641904f29", "g7.js?v=7eebe21aff"], FACES="faces.json?v=f8b7eb0d56", SIZE=6182182, AUDIO="films_audio.js?v=63df2809fb";
 function txt(m){document.getElementById('pltxt').textContent=m}
 function fill(f){document.getElementById('plfill').style.width=Math.min(100,Math.round(f*100))+'%'}
 function fail(){txt('Could not load the game. Check your connection and reload the page.')}

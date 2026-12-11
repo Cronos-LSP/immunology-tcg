@@ -2858,7 +2858,7 @@ var BENCH = (function () {
       '<div class="shade"></div>' +
       '<div class="ttl"><h1>' + T('Immunity') + ' <span>' + T('challenged') + '</span></h1><div class="rule"></div><p>' +
       T('Be ready to defend your host') + '</p></div>' +
-      '<div class="go">' + T('Click to take your seat') + '</div>';
+      '<div class="go">' + T(window.PHONE ? 'Tap to take your seat' : 'Click to take your seat') + '</div>';
     stage.parentNode.insertBefore(el, stage.nextSibling); // inside #stage, above #board, below #fx
     let left = false;
     const end = () => {

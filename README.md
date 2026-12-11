@@ -59,6 +59,27 @@ It was made for teaching, for students and for anyone curious about immunology, 
 
 Progress (campaign, collection, options) is saved in the browser of each device.
 
+### 🚧 Under work: your opinion
+
+We are redesigning the campaign map and would like to hear from players before changing the game. The new map is a **demo only**: it is not in the game, and it may change or be dropped.
+
+- **A: current map** (in the game today): a road of mission bubbles. Play it in the Campaign of the game.
+- **B: island map** (demo): pixel-art islands of the body on a sea of blood, a zoomable map, the scientist missions as a branch after mission 10, and a new mission panel. Try it: https://cronos-lsp.github.io/immunology-tcg/demo/campaign-map/
+
+<table>
+<tr><td align="center"><b>A · current map</b></td><td align="center"><b>B · island map (demo)</b></td></tr>
+<tr><td><img src="docs/campaign_current.jpg" width="420" alt="Current campaign map"></td><td><img src="docs/campaign_new.jpg" width="420" alt="Island campaign map demo"></td></tr>
+</table>
+
+**Vote** (needs a free GitHub account; the link opens a short issue, just press *Submit*):
+
+| | Vote | Results |
+|---|---|---|
+| **A · current map** | [Vote for A](https://github.com/Cronos-LSP/immunology-tcg/issues/new?title=%5BVote%5D%20Campaign%20map%20A%3A%20current%20road&body=I%20vote%20for%20this%20map.%0A%0AWhy%20%28optional%29%3A%0A) | [See the votes for A](https://github.com/Cronos-LSP/immunology-tcg/issues?q=is%3Aissue%20in%3Atitle%20%22%5BVote%5D%20Campaign%20map%20A%3A%20current%20road%22) |
+| **B · island map** | [Vote for B](https://github.com/Cronos-LSP/immunology-tcg/issues/new?title=%5BVote%5D%20Campaign%20map%20B%3A%20island%20map&body=I%20vote%20for%20this%20map.%0A%0AWhy%20%28optional%29%3A%0A) | [See the votes for B](https://github.com/Cronos-LSP/immunology-tcg/issues?q=is%3Aissue%20in%3Atitle%20%22%5BVote%5D%20Campaign%20map%20B%3A%20island%20map%22) |
+
+Other ideas or remarks are welcome in the [issues](https://github.com/Cronos-LSP/immunology-tcg/issues).
+
 ### Credits and data
 
 Made with Claude AI and Midjourney, for teaching purposes. The game can send anonymous play statistics to help balance the cards, only if you agree on the first launch. You can say no and play the same.
@@ -109,6 +130,27 @@ Le jeu a été conçu pour l'enseignement, pour les étudiants et pour toute per
 - **Téléphone** (en mode paysage) : https://cronos-lsp.github.io/immunology-tcg/phone/ , il peut être ajouté à l'écran d'accueil.
 
 La progression (campagne, collection, options) est enregistrée dans le navigateur de chaque appareil.
+
+### 🚧 En travaux : votre avis
+
+Nous redessinons la carte de la campagne et aimerions l'avis des joueurs avant de changer le jeu. La nouvelle carte est **seulement une démo** : elle n'est pas dans le jeu et peut encore changer ou être abandonnée.
+
+- **A : carte actuelle** (dans le jeu aujourd'hui) : une route de bulles de missions. À voir dans la Campagne du jeu.
+- **B : carte des îles** (démo) : des îles du corps en pixel art sur une mer de sang, une carte qui se zoome, les missions des scientifiques en branche après la mission 10, et un nouveau panneau de mission. À essayer : https://cronos-lsp.github.io/immunology-tcg/demo/campaign-map/
+
+<table>
+<tr><td align="center"><b>A · carte actuelle</b></td><td align="center"><b>B · carte des îles (démo)</b></td></tr>
+<tr><td><img src="docs/campaign_current.jpg" width="420" alt="Carte de campagne actuelle"></td><td><img src="docs/campaign_new.jpg" width="420" alt="Démo de la carte des îles"></td></tr>
+</table>
+
+**Voter** (il faut un compte GitHub gratuit ; le lien ouvre un court ticket, il suffit d'appuyer sur *Submit*) :
+
+| | Voter | Résultats |
+|---|---|---|
+| **A · carte actuelle** | [Voter pour A](https://github.com/Cronos-LSP/immunology-tcg/issues/new?title=%5BVote%5D%20Campaign%20map%20A%3A%20current%20road&body=Je%20vote%20pour%20cette%20carte.%0A%0APourquoi%20%28facultatif%29%20%3A%0A) | [Voir les votes pour A](https://github.com/Cronos-LSP/immunology-tcg/issues?q=is%3Aissue%20in%3Atitle%20%22%5BVote%5D%20Campaign%20map%20A%3A%20current%20road%22) |
+| **B · carte des îles** | [Voter pour B](https://github.com/Cronos-LSP/immunology-tcg/issues/new?title=%5BVote%5D%20Campaign%20map%20B%3A%20island%20map&body=Je%20vote%20pour%20cette%20carte.%0A%0APourquoi%20%28facultatif%29%20%3A%0A) | [Voir les votes pour B](https://github.com/Cronos-LSP/immunology-tcg/issues?q=is%3Aissue%20in%3Atitle%20%22%5BVote%5D%20Campaign%20map%20B%3A%20island%20map%22) |
+
+Les autres idées ou remarques sont les bienvenues dans les [tickets](https://github.com/Cronos-LSP/immunology-tcg/issues).
 
 ### Crédits et données
 

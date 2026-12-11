@@ -23,6 +23,7 @@ jobs:
           mkdir _site
           cp index.html _site/index.html
           cp -r phone _site/phone
+          cp -r demo _site/demo
       - uses: actions/configure-pages@v5
         with:
           enablement: true

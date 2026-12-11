@@ -56,7 +56,6 @@ It was made for teaching, for students and for anyone curious about immunology, 
 
 - **Computer**: https://cronos-lsp.github.io/immunology-tcg/
 - **Phone** (hold it sideways): https://cronos-lsp.github.io/immunology-tcg/phone/ , it can be added to the home screen.
-- **Offline**: download `index.html` and open it in a browser. The whole game is in this one file.
 
 Progress (campaign, collection, options) is saved in the browser of each device.
 

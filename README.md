@@ -28,7 +28,7 @@
 </tr>
 <tr>
 <td><img src="docs/campaign.jpg" alt="Campaign archetypes" width="420"><br><sub>Campaign: choose an immune family</sub></td>
-<td><img src="docs/mice.jpg" alt="Mice room" width="420"><br><sub>The Mice Room, a care mini game</sub></td>
+<td><img src="docs/mice.jpg" alt="Mice room" width="420"><br><sub>The Mice Room, a care mini game (under work)</sub></td>
 </tr>
 </table>
 
@@ -40,13 +40,15 @@ It was made for teaching, for students and for anyone curious about immunology, 
 
 ### Features
 
+> **Beta launch.** The game is playable, but not every feature is ready yet. Features still under work are marked 🚧: the Immunopedia, the lab mini games and the roguelike run.
+
 - **Quick duel** against an AI, with several difficulty levels.
 - **Campaign**: pick an immune family (myeloid, T cells, B cells) and clear missions with your own deck.
-- **Roguelike run**: a run through a map of encounters.
+- 🚧 **Roguelike run** (under work): a run through a map of encounters.
 - **Multiplayer**: two players on one screen, or a LAN duel.
-- **Learn**: tutorial, how to play, glossary, quiz and the **Immunopedia**, a page of real immunology for each card, unlocked as you play it.
+- **Learn**: tutorial, how to play, glossary, quiz and the 🚧 **Immunopedia** (under work), a page of real immunology for each card, unlocked as you play it.
 - **Collection and decks**: browse every card and build decks with tier, evolution and biosafety rules.
-- **Lab**: the Mice Room and an in vitro lab, to take care of mice and run small experiments.
+- 🚧 **Lab mini games** (under work): the Mice Room and an in vitro lab, to take care of mice and run small experiments.
 - **Phone version**: the same game in landscape, with tap-to-read cards.
 - **Bilingual**: English and French.
 
@@ -62,10 +64,6 @@ Progress (campaign, collection, options) is saved in the browser of each device.
 
 Made with Claude AI and Midjourney, for teaching purposes. The game can send anonymous play statistics to help balance the cards, only if you agree on the first launch. You can say no and play the same.
 
-### Technical notes
-
-- **Update the online game**: replace `index.html` with the new build and push to `main`. The workflow in `.github/workflows/pages.yml` publishes it again within a minute or two. One-time setup: Settings → Pages → Build and deployment → Source: **GitHub Actions**.
-- **Phone version**: `/phone/` is the same game split into files so it starts faster: the card art (WebP) loads with a progress bar and the film music loads in the background. Tap a card once to read it on the right, tap again (or *Play this card*) to play it.
 
 ---
 
@@ -82,7 +80,7 @@ Made with Claude AI and Midjourney, for teaching purposes. The game can send ano
 </tr>
 <tr>
 <td><img src="docs/campaign.jpg" alt="Archétypes de la campagne" width="420"><br><sub>Campagne : choisissez une famille immunitaire</sub></td>
-<td><img src="docs/mice.jpg" alt="Salle des souris" width="420"><br><sub>La salle des souris, un mini-jeu de soins</sub></td>
+<td><img src="docs/mice.jpg" alt="Salle des souris" width="420"><br><sub>La salle des souris, un mini-jeu de soins (en travaux)</sub></td>
 </tr>
 </table>
 
@@ -94,13 +92,15 @@ Le jeu a été conçu pour l'enseignement, pour les étudiants et pour toute per
 
 ### Fonctionnalités
 
+> **Lancement bêta.** Le jeu est jouable, mais toutes les fonctionnalités ne sont pas encore prêtes. Celles encore en travaux sont marquées 🚧 : l'Immunopédia, les mini-jeux du laboratoire et le run roguelike.
+
 - **Duel rapide** contre une IA, avec plusieurs niveaux de difficulté.
 - **Campagne** : choisissez une famille immunitaire (myéloïde, lymphocytes T, lymphocytes B) et réussissez des missions avec votre propre deck.
-- **Run roguelike** : un parcours sur une carte de rencontres.
+- 🚧 **Run roguelike** (en travaux) : un parcours sur une carte de rencontres.
 - **Multijoueur** : deux joueurs sur le même écran, ou duel en réseau local.
-- **Apprendre** : tutoriel, comment jouer, glossaire, quiz et **Immunopédia**, une page d'immunologie réelle pour chaque carte, débloquée quand vous la jouez.
+- **Apprendre** : tutoriel, comment jouer, glossaire, quiz et 🚧 **Immunopédia** (en travaux), une page d'immunologie réelle pour chaque carte, débloquée quand vous la jouez.
 - **Collection et decks** : parcourez toutes les cartes et construisez des decks avec des règles de tiers, d'évolution et de biosécurité.
-- **Laboratoire** : la salle des souris et un laboratoire in vitro, pour soigner des souris et faire de petites expériences.
+- 🚧 **Mini-jeux du laboratoire** (en travaux) : la salle des souris et un laboratoire in vitro, pour soigner des souris et faire de petites expériences.
 - **Version téléphone** : le même jeu en mode paysage, avec lecture des cartes au toucher.
 - **Bilingue** : anglais et français.
 
@@ -115,8 +115,3 @@ La progression (campagne, collection, options) est enregistrée dans le navigate
 ### Crédits et données
 
 Réalisé avec Claude AI et Midjourney, à des fins pédagogiques. Le jeu peut envoyer des statistiques de jeu anonymes pour aider à équilibrer les cartes, uniquement si vous l'acceptez au premier lancement. Vous pouvez refuser et jouer normalement.
-
-### Notes techniques
-
-- **Mettre à jour le jeu en ligne** : remplacez `index.html` par la nouvelle version et poussez sur `main`. Le workflow `.github/workflows/pages.yml` le republie en une ou deux minutes. Réglage unique : Settings → Pages → Build and deployment → Source : **GitHub Actions**.
-- **Version téléphone** : `/phone/` est le même jeu découpé en fichiers pour démarrer plus vite : les images des cartes (WebP) se chargent avec une barre de progression et la musique des films se charge en arrière-plan. Touchez une carte une fois pour la lire à droite, touchez-la encore (ou *Play this card*) pour la jouer.

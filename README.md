@@ -107,7 +107,6 @@ Le jeu a été conçu pour l'enseignement, pour les étudiants et pour toute per
 
 - **Ordinateur** : https://cronos-lsp.github.io/immunology-tcg/
 - **Téléphone** (en mode paysage) : https://cronos-lsp.github.io/immunology-tcg/phone/ , il peut être ajouté à l'écran d'accueil.
-- **Hors ligne** : téléchargez `index.html` et ouvrez-le dans un navigateur. Tout le jeu est dans ce seul fichier.
 
 La progression (campagne, collection, options) est enregistrée dans le navigateur de chaque appareil.
 

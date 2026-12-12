@@ -527,7 +527,7 @@ const HOWTO = [
     n: ['Your turn', 'Votre tour'],
     c: '#5CC8F0',
     li: [
-      ['Your Pathogen or Disease attacks the enemy Host for free, you draw 1 card and gain 4 AP. Unspent AP is kept, up to 8. Hand limit 10: with a full hand you do not draw.', 'Votre pathogène ou maladie attaque gratuitement l’hôte adverse, vous piochez 1 carte et gagnez 4 PA. Les PA non dépensés sont gardés, jusqu’à 8. Limite de main 10 : main pleine, vous ne piochez pas.'],
+      ['Your Pathogen or Disease attacks the enemy Host for free, you draw 1 card and gain AP: 3 on your first 2 turns, 4 on turns 3-4, 5 on turns 5-6, then 6. Unspent AP is kept, up to 8. Hand limit 10: with a full hand you do not draw.', 'Votre pathogène ou maladie attaque gratuitement l’hôte adverse, vous piochez 1 carte et gagnez des PA : 3 à vos 2 premiers tours, 4 aux tours 3-4, 5 aux tours 5-6, puis 6. Les PA non dépensés sont gardés, jusqu’à 8. Limite de main 10 : main pleine, vous ne piochez pas.'],
       ['The second player gets +1 card and +1 AP on their first turn. Before the first turn, each player may replace up to 3 cards of their hand, once.', 'Le second joueur reçoit +1 carte et +1 PA à son premier tour. Avant le premier tour, chacun peut remplacer une fois jusqu’à 3 cartes de sa main.']
     ]
   },
@@ -658,7 +658,7 @@ function tutBoard() {
   s += '<rect x="96" y="122" width="46" height="64" rx="7" fill="#7A2F3A" stroke="#FF6B57" stroke-width="2"/>' + slot(150, 122, '#1F4E8C') + slot(206, 122, '#1F4E8C') + slot(262, 122) + slot(318, 122);
   s += '<circle cx="52" cy="150" r="30" fill="#14193A" stroke="#3FBF6F" stroke-width="5"/><text x="52" y="156" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">400</text>';
   for (let i = 0; i < 5; i++) s += '<rect x="' + (110 + i * 40) + '" y="' + (214 + Math.abs(i - 2) * 3) + '" width="42" height="60" rx="6" fill="#2D3470" stroke="#C9D0F2" stroke-width="2" transform="rotate(' + (i - 2) * 6 + ' ' + (131 + i * 40) + ' 270)"/>';
-  s += '<rect x="330" y="230" width="52" height="30" rx="15" fill="#FFD35A"/><text x="356" y="251" text-anchor="middle" font-size="14" font-weight="800" fill="#14193A">4 AP</text>';
+  s += '<rect x="330" y="230" width="52" height="30" rx="15" fill="#FFD35A"/><text x="356" y="251" text-anchor="middle" font-size="14" font-weight="800" fill="#14193A">3 AP</text>';
   s += '<path d="M229 120 L229 92" stroke="#FFD35A" stroke-width="4" stroke-linecap="round"/><path d="M221 99 L229 88 L237 99" fill="none" stroke="#FFD35A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
   s += '<path d="M173 186 C 173 200 206 200 206 190" fill="none" stroke="#9AA3D6" stroke-width="3" stroke-dasharray="4 4"/>';
   s += n(52, 196, 1) + n(98, 244, 2) + n(184, 206, 3) + n(252, 96, 4) + '</svg>';
@@ -1716,7 +1716,10 @@ function vColl() {
     '%;background:#3FBF6F"></i></div><span>' +
     C24N() +
     '/' + M24.length +
-    '</span></div></div><div class="thumbs">' +
+    '</span></div>' +
+    famHTML() +
+    nextHTML() +
+    '</div><div class="thumbs">' +
     CARDL.map(c =>
       PROG.seen[c.id]
         ? '<img loading="lazy" alt="' +
@@ -1728,9 +1731,60 @@ function vColl() {
           '" data-jump src="' +
           cardURL(c.id) +
           '">'
-        : '<div title="Not discovered yet">?</div>'
+        : silHTML(c)
     ).join('') +
     '</div></div>'
+  );
+}
+// v50c: the Collection shows progress, not gaps. Undiscovered cards are tinted silhouettes (family and tier, never the name),
+// each family has its own count, and the next cards to discover say where they come from.
+function famOf24(c) {
+  if (c.cat === 'Cell') {
+    const L = lineOf(c);
+    return L ? L.names : 'Other cells';
+  }
+  return {Molecule: 'Molecules', 'Antibody / complement': 'Antibodies', Pathogen: 'Pathogens', Disease: 'Diseases'}[c.cat] || c.cat;
+}
+function silHTML(c) {
+  const f = famOf24(c);
+  return (
+    '<div class="sil" style="--c:' + pcol(c) + '" title="Not discovered yet: ' + esc(f) + (c.cat === 'Cell' ? ', Tier ' + c.tier : '') + '"><b>' +
+    esc(f.replace('Innate lymphoid', 'Innate')) + '</b>' + (c.cat === 'Cell' ? '<small>Tier ' + c.tier + '</small>' : '') + '</div>'
+  );
+}
+function famHTML() {
+  const by = {};
+  CARDL.filter(c => c.cat === 'Cell').forEach(c => {
+    const f = famOf24(c);
+    (by[f] = by[f] || {n: 0, s: 0, col: pcol(c)}).n++;
+    if (PROG.seen[c.id]) by[f].s++;
+  });
+  return (
+    '<div class="fam"><h4>Cells by family</h4>' +
+    Object.entries(by)
+      .map(([f, v]) => '<div class="fchip" style="--c:' + v.col + '"><i></i>' + esc(f) + ' <b>' + v.s + ' of ' + v.n + '</b></div>')
+      .join('') +
+    '</div>'
+  );
+}
+function nextHTML() {
+  // up to 4 cards not seen yet whose source is known in the campaign: unlocked-by mission or star shop
+  let out = [];
+  try {
+    for (const c of CARDL) {
+      if (PROG.seen[c.id]) continue;
+      const w = typeof lockNote24 === 'function' ? lockNote24(c.name) : '',
+        m = /(\d+)/.exec(w || '');
+      if (w && m) out.push([c, w, +m[1], c.cat === 'Cell' ? 0 : 1]);
+    }
+    out.sort((a, b) => a[2] - b[2] || a[3] - b[3]); // the earliest missions first, cells before the rest
+    out = out.slice(0, 4);
+  } catch (e) {}
+  if (!out.length) return '';
+  return (
+    '<div class="nxt"><h4>Next to discover</h4>' +
+    out.map(([c, w]) => '<div style="--c:' + pcol(c) + '"><i></i><span>' + esc(famOf24(c)) + (c.cat === 'Cell' ? ' · Tier ' + c.tier : '') + '</span><small>' + esc(w) + '</small></div>').join('') +
+    '</div>'
   );
 }
 VIEWS.camp = vCamp;
@@ -2664,7 +2718,7 @@ const TSTEPS = [
     side: 'below',
     pad: 14,
     t: 'Action points',
-    x: 'Cards and attacks cost <b>AP</b>. You gain <b>4 AP</b> each turn. Unspent AP is kept, up to 8.',
+    x: 'Cards and attacks cost <b>AP</b>. You gain <b>3 AP</b> on your first 2 turns, then 4, 5 and up to <b>6 AP</b> from turn 7. Unspent AP is kept, up to 8.',
     try: 'Most Tier 1 cells cost 0 AP, but you can place only 2 new cells per turn.'
   },
   {
@@ -3139,6 +3193,10 @@ const FR_D = {
   EVENTS: 'ÉVÉNEMENTS',
   Undo: 'Annuler',
   'End turn': 'Fin du tour',
+  'End turn anyway': 'Finir quand même',
+  'Cells by family': 'Cellules par famille',
+  'Next to discover': 'Prochaines à découvrir',
+  'Other cells': 'Autres cellules',
   'Your turn': 'Votre tour',
   "Player's turn 1": 'Tour 1 du joueur',
   'Your AP': 'Vos PA',
@@ -4010,6 +4068,14 @@ const FR_RX = [
     'Signal faible : seulement une petite fraction de cellule T CD4 naïve. Il manque quelque chose.'
   ],
   [
+    '^(\\d+)\\ AP\\ left:\\ (.+)\\ is\\ still\\ playable\\.\\ Press\\ End\\ turn\\ again\\ to\\ finish\\.$',
+    '$1 PA restants : $2 peut encore être jouée. Appuyez encore sur Fin du tour pour terminer.'
+  ],
+  [
+    '^(\\d+)\\ AP\\ left:\\ you\\ can\\ still\\ play\\ or\\ attack\\.\\ Press\\ End\\ turn\\ again\\ to\\ finish\\.$',
+    '$1 PA restants : vous pouvez encore jouer ou attaquer. Appuyez encore sur Fin du tour pour terminer.'
+  ],
+  [
     '^Naive\\ CD4\\ T\\ cell collected as a holo card and added to your collection\\. The recipe is saved in your notebook\\.$',
     'Cellule T CD4 naïve obtenue en carte holo et ajoutée à votre collection. La recette est enregistrée dans votre cahier.'
   ],
@@ -4738,7 +4804,7 @@ const FR_Q = [
   }
 ];
 const FR_G = [
-  ["PA", "Points d'action. Vous en gagnez 4 par tour ; les PA non dépensés sont gardés, jusqu'à 8. Le second joueur reçoit +1 PA et +1 carte à son premier tour."],
+  ["PA", "Points d'action. Vous en gagnez 3 à chacun de vos 2 premiers tours, 4 aux tours 3 et 4, 5 aux tours 5 et 6, puis 6 par tour ; les PA non dépensés sont gardés, jusqu'à 8. Le second joueur reçoit +1 PA et +1 carte à son premier tour."],
   ["Hôte", "Votre barre de santé (400). À 0, vous perdez."],
   ["Éliminations", "Détruisez 4 pathogènes ou maladies adverses pour gagner."],
   ["Limite de main", "10 cartes. Avec une main pleine, vous ne piochez simplement pas."],
@@ -4766,7 +4832,7 @@ const FR_G = [
   ["Mulligan", "Avant le premier tour, remplacez une fois jusqu'à 3 cartes de votre main."]
 ];
 const FR_HOWTO =
-  "<h3 style=\"margin:0 0 8px\">Comment jouer</h3><ul><li>À chaque tour, votre pathogène/maladie attaque gratuitement l'hôte adverse, vous piochez et vous gagnez 4 PA (les PA non dépensés sont gardés, max 8). Limite de main : 10.</li><li>La plupart des cellules de palier 1 coûtent 0 PA, mais vous ne pouvez poser que 2 nouvelles cellules par tour (les cellules à réponse rapide ne comptent pas). Les cellules de palier 2 et 3 remplacent une cellule de palier inférieur de leur lignée.</li><li>Cliquez sur une carte de la main, puis choisissez un mode et une cible dans la bande entre les deux plateaux. Cliquez sur l'une de vos cellules prêtes pour attaquer : choisissez l'attaque, puis la cible.</li><li><b>Attaque payante :</b> votre pathogène/maladie (pas le tour où il est joué) peut utiliser une attaque plus forte, contre des PA, sur l'hôte ou sur une cellule immunitaire.</li><li><b>Garde</b> (1 PA, une action de cellule) : soigne votre hôte de 10, et jusqu'à votre prochain tour les attaques adverses doivent d'abord toucher la cellule de garde : l'hôte ne peut pas être attaqué.</li><li><b>Inflammation :</b> 10 dégâts par cumul au début du tour du propriétaire de la carte, pendant 3 tours, jusqu'à 3 cumuls.</li><li>Les dégâts sont le nombre imprimé plus les bonus écrits sur les cartes. Il n'y a ni faiblesse ni résistance.</li><li>Gagnez en détruisant 4 pathogènes/maladies adverses ou en réduisant l'hôte adverse à 0. Avant le premier tour, vous pouvez remplacer jusqu'à 3 cartes de votre main.</li><li>Touches : Échap annule, Espace passe les animations, maintenez Z sur une carte de la main pour l'agrandir, Ctrl+Z annule votre dernière action contre l'IA.</li></ul><button id=\"howtox\">Fermer</button>";
+  "<h3 style=\"margin:0 0 8px\">Comment jouer</h3><ul><li>À chaque tour, votre pathogène/maladie attaque gratuitement l'hôte adverse, vous piochez et vous gagnez des PA : 3 à vos 2 premiers tours, 4 aux tours 3-4, 5 aux tours 5-6, puis 6 (les PA non dépensés sont gardés, max 8). Limite de main : 10.</li><li>La plupart des cellules de palier 1 coûtent 0 PA, mais vous ne pouvez poser que 2 nouvelles cellules par tour (les cellules à réponse rapide ne comptent pas). Les cellules de palier 2 et 3 remplacent une cellule de palier inférieur de leur lignée.</li><li>Cliquez sur une carte de la main, puis choisissez un mode et une cible dans la bande entre les deux plateaux. Cliquez sur l'une de vos cellules prêtes pour attaquer : choisissez l'attaque, puis la cible.</li><li><b>Attaque payante :</b> votre pathogène/maladie (pas le tour où il est joué) peut utiliser une attaque plus forte, contre des PA, sur l'hôte ou sur une cellule immunitaire.</li><li><b>Garde</b> (1 PA, une action de cellule) : soigne votre hôte de 10, et jusqu'à votre prochain tour les attaques adverses doivent d'abord toucher la cellule de garde : l'hôte ne peut pas être attaqué.</li><li><b>Inflammation :</b> 10 dégâts par cumul au début du tour du propriétaire de la carte, pendant 3 tours, jusqu'à 3 cumuls.</li><li>Les dégâts sont le nombre imprimé plus les bonus écrits sur les cartes. Il n'y a ni faiblesse ni résistance.</li><li>Gagnez en détruisant 4 pathogènes/maladies adverses ou en réduisant l'hôte adverse à 0. Avant le premier tour, vous pouvez remplacer jusqu'à 3 cartes de votre main.</li><li>Touches : Échap annule, Espace passe les animations, maintenez Z sur une carte de la main pour l'agrandir, Ctrl+Z annule votre dernière action contre l'IA.</li></ul><button id=\"howtox\">Fermer</button>";
 const FR_TS = [
   {
     t: 'Bienvenue au labo',
@@ -4789,7 +4855,7 @@ const FR_TS = [
   },
   {
     t: "Points d'action",
-    x: "Les cartes et les attaques coûtent des <b>PA</b>. Vous gagnez <b>4 PA</b> par tour. Les PA non dépensés sont gardés, jusqu'à 8.",
+    x: "Les cartes et les attaques coûtent des <b>PA</b>. Vous gagnez <b>3 PA</b> à vos 2 premiers tours, puis 4, 5 et jusqu'à <b>6 PA</b> à partir du tour 7. Les PA non dépensés sont gardés, jusqu'à 8.",
     try: 'La plupart des cellules de palier 1 coûtent 0 PA, mais vous ne pouvez poser que 2 nouvelles cellules par tour.'
   },
   {
@@ -5319,6 +5385,8 @@ function trLog(l) {
     const hasGuard = c => !!c && (c.atks || []).some(a => a[0] === 'Guard');
     const unlimited = c => !!c && c.cat === 'Cell' && c.tier === 1;
     const STARS = new Set(M.map(m => m.bonus_star_card).concat(UNL.extra_stars || []));
+    // v50d: event-only cards (the Memory cells): never unlocked, sold or allowed in a campaign deck; they come as Immune memory event cards
+    const EVENT = new Set(UNL.event_only || []);
     // v46: archetype campaigns. save.arch = the deck you chose (null = an older save: no filter). You only get / buy the cards of that deck
     // plus 5 cards that fit it (UNL.arch[deck].extras); Pathogens and Diseases are always given.
     const archSet = arch => {
@@ -5326,6 +5394,7 @@ function trLog(l) {
       return new Set(Object.keys(DECKS[arch] || {}).concat(UNL.arch[arch].extras || []));
     };
     const fits = (arch, n) => {
+      if (EVENT.has(n)) return false;
       const A = archSet(arch);
       return !A || A.has(n) || isPD(byName[n]);
     };
@@ -5388,7 +5457,7 @@ function trLog(l) {
     };
     const grant = (save, n, cnt, mode) => {
       const c = byName[n];
-      if (!c) return null;
+      if (!c || EVENT.has(n)) return null;
       const had = save.owned.has(n);
       if (!had) {
         save.owned.add(n);
@@ -5405,6 +5474,7 @@ function trLog(l) {
       return {name: n, fresh: false};
     };
     const S = {
+      eventOnly: n => EVENT.has(n),
       copiesOf,
       maxCopies,
       isPD,
@@ -5544,7 +5614,7 @@ function trLog(l) {
             errs.push('unknown ' + n);
             continue;
           }
-          if (!save.owned.has(n)) {
+          if (!save.owned.has(n) || EVENT.has(n)) {
             errs.push(`${n} is locked`);
             continue;
           }
@@ -5615,7 +5685,7 @@ function trLog(l) {
      "## The Host",
      "The Host is the tissue each side defends. Yours has 400 HP; the enemy Host has 80 HP for now.",
      "## Turns and AP",
-     "Each turn you get 4 AP (action points). Playing a cell costs AP, and so does each attack. You can put at most 2 new cells on the board per turn.",
+     "You get 3 AP (action points) on your first 2 turns, then more as the battle goes on, up to 6. Playing a cell costs AP, and so does each attack. You can put at most 2 new cells on the board per turn.",
      "## Pathogen and Disease cards",
      "These are your weapons against the Host. You pay for them with cards, not AP: to play one you discard cards from your hand (the card shows how many). They are not immune cells. They stay on the board, attack the enemy Host every turn, and enemy cells can destroy them. E. coli is your only pathogen for now: new ones come with your victories."
     ]
@@ -5628,7 +5698,7 @@ function trLog(l) {
      "## L'Hôte",
      "L'Hôte est le tissu que chaque camp défend. Le vôtre a 400 PV ; l'Hôte ennemi en a 80 pour l'instant.",
      "## Tours et PA",
-     "À chaque tour vous avez 4 PA (points d'action). Jouer une cellule coûte des PA, et chaque attaque aussi. Vous posez au plus 2 nouvelles cellules par tour.",
+     "Vous avez 3 PA (points d'action) à vos 2 premiers tours, puis davantage au fil du combat, jusqu'à 6. Jouer une cellule coûte des PA, et chaque attaque aussi. Vous posez au plus 2 nouvelles cellules par tour.",
      "## Cartes Pathogène et Maladie",
      "Ce sont vos armes contre l'Hôte. On les paie avec des cartes, pas des PA : pour en jouer une, vous défaussez des cartes de votre main (la carte indique combien). Ce ne sont pas des cellules immunitaires. Elles restent sur le plateau, attaquent l'Hôte ennemi à chaque tour, et les cellules ennemies peuvent les détruire. E. coli est votre seul pathogène pour l'instant : les victoires en apportent d'autres."
     ]
@@ -5862,7 +5932,7 @@ function trLog(l) {
    "deck_limit": 30,
    "player_deck": "Own deck",
    "modifier": "Fever",
-   "first_win_unlock": "Plasmodium falciparum (shop: Memory-like NK, CD56bright NK)",
+   "first_win_unlock": "Plasmodium falciparum (shop: CD56bright NK)",
    "bonus_star_card": "Anti-CD28",
    "ai_kills": 4
   },
@@ -5916,7 +5986,7 @@ function trLog(l) {
    "deck_limit": 40,
    "player_deck": "Own deck",
    "modifier": "Chronic enemies; Intracellular half bonus",
-   "first_win_unlock": "Mycobacterium tuberculosis, Rheumatoid arthritis (shop: Giant cell, Trained macrophage, IL-23, BAFF)",
+   "first_win_unlock": "Mycobacterium tuberculosis, Rheumatoid arthritis (shop: IL-23, BAFF, S1P)",
    "bonus_star_card": "Inflammatory monocyte",
    "ai_kills": 3
   },
@@ -6011,8 +6081,6 @@ function trLog(l) {
   },
   "2": {
    "cards": [
-    "Memory CD4 T cell",
-    "Memory CD8 T cell",
     "Macrophage",
     "Kupffer cell",
     "Saccharomyces cerevisiae"
@@ -6020,7 +6088,7 @@ function trLog(l) {
   },
   "3": {
    "cards": [
-    "Tissue-resident memory CD8 T cell (TRM)",
+    "Tissue-resident CD8 T cell",
     "Candida albicans",
     "IL-2",
     "IFN-g",
@@ -6113,7 +6181,6 @@ function trLog(l) {
    "Germinal center B cell",
    "Plasmablast",
    "Plasma cell",
-   "Memory B cell",
    "Long-lived plasma cell"
   ],
   "8": [
@@ -6124,7 +6191,6 @@ function trLog(l) {
    "NETosis"
   ],
   "9": [
-   "Memory-like NK cell",
    "CD56bright NK cell"
   ],
   "10": [
@@ -6139,7 +6205,6 @@ function trLog(l) {
    "IgA"
   ],
   "12": [
-   "Trained macrophage",
    "IL-23",
    "BAFF",
    "S1P"
@@ -6166,14 +6231,16 @@ function trLog(l) {
     "IL-18",
     "Checkpoint inhibitor",
     "CXCL12",
-    "Perforin"
+    "Perforin",
+    "Tissue-resident CD8 T cell"
    ],
    "after": {
     "1": [
      "Immature dendritic cell"
     ],
     "2": [
-     "Mature dendritic cell"
+     "Mature dendritic cell",
+     "Tissue-resident CD8 T cell"
     ],
     "4": [
      "IL-12",
@@ -6200,7 +6267,6 @@ function trLog(l) {
      "Allergic rhinitis (hay fever)*2"
     ],
     "2": [
-     "Memory B cell",
      "C3b"
     ],
     "3": [
@@ -6233,7 +6299,7 @@ function trLog(l) {
      "Kupffer cell*2"
     ],
     "3": [
-     "M1 macrophage"
+     "M1 macrophage*2"
     ],
     "4": [
      "Atherosclerosis*2"
@@ -6251,7 +6317,15 @@ function trLog(l) {
     ]
    }
   }
- }
+ },
+ "event_only": [
+  "Memory B cell",
+  "Memory CD8 T cell",
+  "Memory CD4 T cell",
+  "Memory-like NK cell",
+  "Trained macrophage"
+ ],
+ "_event_only_note": "v50d: Memory cards are not unlocked, sold or used in campaign decks. They come only as Immune memory event cards after a lost road mission (campaign.js memCards24)."
 } are replaced by data/campaign.json and data/campaign_unlocks.json. */
 // ---------------------------------------------------------------- v24 campaign: 15 missions (v39), unlocks, star shop, hard mode
 const CAMP24 = {
@@ -6302,7 +6376,7 @@ const CAMP24 = {
      "## The Host",
      "The Host is the tissue each side defends. Yours has 400 HP; the enemy Host has 80 HP for now.",
      "## Turns and AP",
-     "Each turn you get 4 AP (action points). Playing a cell costs AP, and so does each attack. You can put at most 2 new cells on the board per turn.",
+     "You get 3 AP (action points) on your first 2 turns, then more as the battle goes on, up to 6. Playing a cell costs AP, and so does each attack. You can put at most 2 new cells on the board per turn.",
      "## Pathogen and Disease cards",
      "These are your weapons against the Host. You pay for them with cards, not AP: to play one you discard cards from your hand (the card shows how many). They are not immune cells. They stay on the board, attack the enemy Host every turn, and enemy cells can destroy them. E. coli is your only pathogen for now: new ones come with your victories."
     ]
@@ -6315,7 +6389,7 @@ const CAMP24 = {
      "## L'Hôte",
      "L'Hôte est le tissu que chaque camp défend. Le vôtre a 400 PV ; l'Hôte ennemi en a 80 pour l'instant.",
      "## Tours et PA",
-     "À chaque tour vous avez 4 PA (points d'action). Jouer une cellule coûte des PA, et chaque attaque aussi. Vous posez au plus 2 nouvelles cellules par tour.",
+     "Vous avez 3 PA (points d'action) à vos 2 premiers tours, puis davantage au fil du combat, jusqu'à 6. Jouer une cellule coûte des PA, et chaque attaque aussi. Vous posez au plus 2 nouvelles cellules par tour.",
      "## Cartes Pathogène et Maladie",
      "Ce sont vos armes contre l'Hôte. On les paie avec des cartes, pas des PA : pour en jouer une, vous défaussez des cartes de votre main (la carte indique combien). Ce ne sont pas des cellules immunitaires. Elles restent sur le plateau, attaquent l'Hôte ennemi à chaque tour, et les cellules ennemies peuvent les détruire. E. coli est votre seul pathogène pour l'instant : les victoires en apportent d'autres."
     ]
@@ -6549,7 +6623,7 @@ const CAMP24 = {
    "deck_limit": 30,
    "player_deck": "Own deck",
    "modifier": "Fever",
-   "first_win_unlock": "Plasmodium falciparum (shop: Memory-like NK, CD56bright NK)",
+   "first_win_unlock": "Plasmodium falciparum (shop: CD56bright NK)",
    "bonus_star_card": "Anti-CD28",
    "ai_kills": 4
   },
@@ -6603,7 +6677,7 @@ const CAMP24 = {
    "deck_limit": 40,
    "player_deck": "Own deck",
    "modifier": "Chronic enemies; Intracellular half bonus",
-   "first_win_unlock": "Mycobacterium tuberculosis, Rheumatoid arthritis (shop: Giant cell, Trained macrophage, IL-23, BAFF)",
+   "first_win_unlock": "Mycobacterium tuberculosis, Rheumatoid arthritis (shop: IL-23, BAFF, S1P)",
    "bonus_star_card": "Inflammatory monocyte",
    "ai_kills": 3
   },
@@ -6699,8 +6773,6 @@ const CAMP24 = {
   },
   "2": {
    "cards": [
-    "Memory CD4 T cell",
-    "Memory CD8 T cell",
     "Macrophage",
     "Kupffer cell",
     "Saccharomyces cerevisiae"
@@ -6708,7 +6780,7 @@ const CAMP24 = {
   },
   "3": {
    "cards": [
-    "Tissue-resident memory CD8 T cell (TRM)",
+    "Tissue-resident CD8 T cell",
     "Candida albicans",
     "IL-2",
     "IFN-g",
@@ -6801,7 +6873,6 @@ const CAMP24 = {
    "Germinal center B cell",
    "Plasmablast",
    "Plasma cell",
-   "Memory B cell",
    "Long-lived plasma cell"
   ],
   "8": [
@@ -6812,7 +6883,6 @@ const CAMP24 = {
    "NETosis"
   ],
   "9": [
-   "Memory-like NK cell",
    "CD56bright NK cell"
   ],
   "10": [
@@ -6827,7 +6897,6 @@ const CAMP24 = {
    "IgA"
   ],
   "12": [
-   "Trained macrophage",
    "IL-23",
    "BAFF",
    "S1P"
@@ -6854,14 +6923,16 @@ const CAMP24 = {
     "IL-18",
     "Checkpoint inhibitor",
     "CXCL12",
-    "Perforin"
+    "Perforin",
+    "Tissue-resident CD8 T cell"
    ],
    "after": {
     "1": [
      "Immature dendritic cell"
     ],
     "2": [
-     "Mature dendritic cell"
+     "Mature dendritic cell",
+     "Tissue-resident CD8 T cell"
     ],
     "4": [
      "IL-12",
@@ -6888,7 +6959,6 @@ const CAMP24 = {
      "Allergic rhinitis (hay fever)*2"
     ],
     "2": [
-     "Memory B cell",
      "C3b"
     ],
     "3": [
@@ -6921,7 +6991,7 @@ const CAMP24 = {
      "Kupffer cell*2"
     ],
     "3": [
-     "M1 macrophage"
+     "M1 macrophage*2"
     ],
     "4": [
      "Atherosclerosis*2"
@@ -6939,7 +7009,15 @@ const CAMP24 = {
     ]
    }
   }
- }
+ },
+ "event_only": [
+  "Memory B cell",
+  "Memory CD8 T cell",
+  "Memory CD4 T cell",
+  "Memory-like NK cell",
+  "Trained macrophage"
+ ],
+ "_event_only_note": "v50d: Memory cards are not unlocked, sold or used in campaign decks. They come only as Immune memory event cards after a lost road mission (campaign.js memCards24)."
 };
 const CS = CampaignState.make(CARDS_RAW, FIXEDDECKS, CAMP24, UNL24),
   M24 = CAMP24.missions;
@@ -6971,7 +7049,7 @@ const AILIST24 = {
   10: {"Neutrophil": 3, "Inflammatory monocyte": 3, "Monocyte": 3, "Kupffer cell": 2, "Immature dendritic cell": 1, "Macrophage": 3, "M1 macrophage": 3, "Trained macrophage": 1, "Alveolar macrophage": 1, "TNF": 3, "IL-1b": 3, "IL-6": 1, "Cytokine storm": 1, "GM-CSF": 1, "CCL2 (MCP-1)": 1, "IFN-g": 1, "DAMP release": 1}, // Yersinia: neutrophils, inflammatory monocytes and a cytokine storm (Myeloid tank)
   11: {"Naive CD4 T cell": 3, "Naive CD8 T cell": 3, "NK cell": 2, "Intraepithelial lymphocyte (IEL)": 1, "Monocyte": 1, "Th1 cell": 3, "Tfh cell": 1, "Cytotoxic T lymphocyte (CTL)": 3, "Memory CD8 T cell": 1, "CAR T cell": 1, "IFN-g": 2, "IL-2": 3, "IL-12": 2, "Ki67": 2, "Perforin": 1, "Anti-CD3": 1, "Mature dendritic cell": 1, "IL-18": 1}, // HIV: CD4-heavy (the CD4 -20 HP rule matters) with CD8 killers
   12: {"Alveolar macrophage": 3, "Monocyte": 3, "Neutrophil": 1, "Naive CD4 T cell": 3, "Macrophage": 3, "M1 macrophage": 3, "Trained macrophage": 1, "Th1 cell": 2, "Cytotoxic T lymphocyte (CTL)": 1, "IFN-g": 3, "TNF": 3, "IL-12": 2, "GM-CSF": 1, "Fibrosis": 1, "CCL2 (MCP-1)": 1, "Inflammatory monocyte": 1}, // TB: granuloma = macrophages + Th1 + giant cells (Myeloid tank)
-  13: {"Naive CD8 T cell": 3, "Naive CD4 T cell": 2, "Naive Treg": 2, "Intraepithelial lymphocyte (IEL)": 2, "Monocyte": 3, "Treg cell": 3, "Cytotoxic T lymphocyte (CTL)": 2, "Tissue-resident memory CD8 T cell (TRM)": 1, "Memory CD8 T cell": 1, "M2 macrophage": 3, "Macrophage": 1, "TGF-b": 3, "IL-2": 1, "IFN-g": 1, "S1P": 1, "Ki67": 1, "Perforin": 1, "CXCL12": 1}, // Melanoma: tumour microenvironment (Treg, M2, TGF-b) around a few T cells
+  13: {"Naive CD8 T cell": 3, "Naive CD4 T cell": 2, "Naive Treg": 2, "Intraepithelial lymphocyte (IEL)": 2, "Monocyte": 3, "Treg cell": 3, "Cytotoxic T lymphocyte (CTL)": 2, "Tissue-resident CD8 T cell": 1, "Memory CD8 T cell": 1, "M2 macrophage": 3, "Macrophage": 1, "TGF-b": 3, "IL-2": 1, "IFN-g": 1, "S1P": 1, "Ki67": 1, "Perforin": 1, "CXCL12": 1}, // Melanoma: tumour microenvironment (Treg, M2, TGF-b) around a few T cells
   14: {"Naive B cell": 3, "B-1 cell": 2, "Marginal zone B cell": 3, "Naive CD4 T cell": 2, "Subcapsular sinus macrophage": 2, "Follicular dendritic cell": 2, "Germinal center B cell": 3, "Plasmablast": 3, "Plasma cell": 3, "Memory B cell": 1, "Tfh cell": 2, "CD40L": 2, "IgG1": 1, "CXCL12": 1, "BAFF": 1, "S1P": 1}, // Lymphoma: a lymph node full of B cells (they turn malignant during the mission)
   15: {'Kupffer cell': 2, 'Inflammatory monocyte': 2, Monocyte: 2, 'NK cell': 3, 'Naive CD8 T cell': 3, 'Naive CD4 T cell': 2, Macrophage: 2, 'M1 macrophage': 1, 'Trained macrophage': 1, 'Activated NK cell': 1, 'Cytotoxic T lymphocyte (CTL)': 3, 'Th1 cell': 2, 'Memory CD8 T cell': 1, 'Bone marrow transplant': 1, 'CAR T cell': 1, 'Cytokine storm': 1, 'IFN-a/b': 2, S1P: 1, CXCL12: 1} // Ebola: the whole immune system at once
 };
@@ -7137,7 +7215,7 @@ const SPECDECK24 = {
     Perforin: 1,
     'Anti-CD28': 1,
     'CAR T cell': 1,
-    'Tissue-resident memory CD8 T cell (TRM)': 1,
+    'Tissue-resident CD8 T cell': 1,
     'Checkpoint inhibitor': 1,
     'Immature dendritic cell': 2,
     'IL-18': 1
@@ -7251,6 +7329,10 @@ let SAVE24 = (() => {
     s.copies = p.copies || s.copies;
     s.extra = p.extra || {};
     s.deck = p.deck || null;
+    s.mem = p.mem || {};
+    // v50d: Memory cells are event cards only in the campaign: drop them from older saves (collection and saved deck)
+    for (const n of [...s.owned]) if (CS.eventOnly(n)) s.owned.delete(n);
+    if (s.deck) for (const n of Object.keys(s.deck)) if (CS.eventOnly(n)) delete s.deck[n];
   }
   return s;
 })();
@@ -7269,7 +7351,8 @@ function save24() {
     extra: SAVE24.extra,
     deck: SAVE24.deck,
     shopBought: SAVE24.shopBought,
-    limit: SAVE24.limit
+    limit: SAVE24.limit,
+    mem: SAVE24.mem || {}
   };
   saveProg();
 }
@@ -7345,6 +7428,13 @@ function playerDeck24(m, baseKey) {
   }
   return playerDeck24x(m, baseKey);
 }
+// v50d: in the campaign the Memory cells of the three archetype lists are swapped for the card that keeps the bot win rate closest (tests: subtest.js)
+const CAMPSUB24 = {
+  'Memory CD8 T cell': 'Tissue-resident CD8 T cell',
+  'Memory CD4 T cell': 'IFN-g',
+  'Memory B cell': 'IgG1',
+  'Trained macrophage': 'Neutrophil'
+};
 function playerDeck24x(m, baseKey) {
   const n = size24(m) - npath24(m),
     loan = /^loan:/.test(m.player_deck),
@@ -7354,7 +7444,9 @@ function playerDeck24x(m, baseKey) {
     if (d.length) return d;
   }
   const base = loan ? LOAN24[m.player_deck.slice(5)] : baseKey && FIXEDDECKS[baseKey] ? baseKey : ARCH24();
-  let pool = expand24(FIXEDDECKS[base]).filter(c => !isPD24(c) && (!own || lockedOK24(c, true)));
+  let pool = expand24(FIXEDDECKS[base])
+    .map(c => (own && CAMPSUB24[c.name] && C[CAMPSUB24[c.name]] ? C[CAMPSUB24[c.name]] : c)) // v50d: Memory cells are event cards in the campaign
+    .filter(c => !isPD24(c) && (!own || lockedOK24(c, true)));
   if (own) {
     pool = capList24(pool, m.id);
     if (m.id <= 2) pool = pool.filter(c => !ban24(c, m.id));
@@ -7576,7 +7668,7 @@ function cfg24(m, hard) {
     apinc: [4, Math.min(ap, 6)],
     nopaid: [0, m.ai_nopaid ? 1 : 0],
     ibonus: /Intracellular/.test(m.modifier || '') ? 0.5 : undefined,
-    bg: m.setting || null // v48s: board background (skin, lung, gut, blood, lymph node, liver, whole body)
+    bg: BOARDBG.pick(m.setting) === 'fluo' ? 'Whole body' : m.setting // v48s/v50d: board background; every campaign mission uses the lab-bench campaign art (a setting with no board of its own, such as Bone marrow or Spleen, takes the whole-body one in Classic mode)
   };
   // v46 mission events (engine: mevInit / mevTurn / mevBegin; banners in mission_events.js)
   if (typeof m.id === 'number' && m.id >= 10) cf.lead = [LEADERKEY[ARCH24()] || null, null]; // v47: your Leader is unlocked at mission 10
@@ -8167,7 +8259,7 @@ function vCamp24() {
     rw = CS.missionRewards(m.id, SAVE24.arch);
   const fr = FRL(),
     hostV = m.ai_host + (hard ? 100 : 0),
-    apV = Math.min((m.ai_ap || 4) + (hard ? 1 : 0), 6),
+    apV = '+' + (Math.min((m.ai_ap || 4) + (hard ? 1 : 0), 6) - APINC), // v50d: AP ramp, the AI's AP is shown as its bonus over yours
     kl = m.kills || '—';
   const wb = m.win_by,
     para =
@@ -8519,7 +8611,7 @@ function specPanel24() {
     hard = !!HS.hard,
     decks = validDecks24(s);
   const hostV = s.ai_host + (hard ? 100 : 0),
-    apV = Math.min(s.ai_ap + (hard ? 1 : 0), 6),
+    apV = '+' + (Math.min(s.ai_ap + (hard ? 1 : 0), 6) - APINC),
     img = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVGS[c.id] || '');
   return (
     '<div class="c24mis c24gold"><h2>' +
@@ -8718,7 +8810,51 @@ function openShop24() {
   });
 }
 // where a card the player does not own yet comes from in this campaign (shown on locked cards of the deck builder)
+// v50d Immune memory: a lost road mission gives Memory event cards (outside the deck) in your starting hand on the next attempt,
+// 1 after the first loss, 2 after more. Cleared when the mission is won. Memory cells are not in campaign decks (campaign_unlocks event_only).
+const MEMC24 = {
+  'T Th1/CD8': ['Memory CD8 T cell', 'Memory CD4 T cell'],
+  'B/Th2/Tfh': ['Memory B cell', 'Memory B cell'],
+  'Myeloid tank': ['Trained macrophage', 'Trained macrophage']
+};
+const MEMMAX24 = 2;
+const memCards24 = id =>
+  (MEMC24[ARCH24()] || MEMC24['T Th1/CD8']).slice(0, Math.min(MEMMAX24, ((SAVE24.mem || {})[id] || 0))).filter(n => C[n]);
+function memLose24(id) {
+  if (typeof id !== 'number') return 0;
+  const M = SAVE24.mem || (SAVE24.mem = {});
+  M[id] = Math.min(MEMMAX24, (M[id] || 0) + 1);
+  save24();
+  return M[id];
+}
+// called by game.js once your starting hand is kept (so the event cards cannot be shuffled away); returns true when it shows the message
+window.afterMull24 = (g, go) => {
+  if (CFG.m24 == null || HOT || !g || g.over) return false;
+  const L = memCards24(CFG.m24);
+  if (!L.length) return false;
+  for (const n of L) g.p[0].hand.push(C[n]);
+  try { L.forEach(n => seen(C[n])); } catch (e) {}
+  L_log24(g, L);
+  render();
+  const fr = FRL(),
+    names = L.map(esc).join(fr ? ' et ' : ' and ');
+  coachCard(
+    fr ? 'Mémoire immunitaire' : 'Immune memory',
+    fr ? 'Vous avez déjà rencontré ce pathogène' : 'You have met this pathogen before',
+    fr
+      ? names + (L.length > 1 ? ' rejoignent' : ' rejoint') + ' votre main, en plus de votre deck. Dans la vraie vie, la deuxième réponse est plus rapide et plus forte.'
+      : names + (L.length > 1 ? ' join' : ' joins') + ' your hand, in addition to your deck. In real life, the second response is faster and stronger.',
+    fr ? 'Compris' : 'Got it',
+    go,
+    'reward'
+  );
+  return true;
+};
+const L_log24 = (g, names) => {
+  try { L(g, 'Immune memory: ' + names.join(', ') + ' added to your hand.'); } catch (e) {}
+};
 function lockNote24(n) {
+  if (CS.eventOnly(n)) return '';
   const fr = FRL(),
     A = (UNL24.arch || {})[ARCH24()] || {};
   for (let m = 1; m <= 15; m++) {
@@ -8743,7 +8879,7 @@ function openBuilder24(mid) {
   const ownedSet = SAVE24.owned;
   const lockOf = c => (ownedSet.has(c.name) ? '' : lockNote24(c.name) || T('Not in this campaign', 'Pas dans cette campagne'));
   const pool = Object.values(C)
-    .filter(c => !c.leader && !/^S\d/.test(c.id) && (ownedSet.has(c.name) || lockNote24(c.name)))
+    .filter(c => !c.leader && !/^S\d/.test(c.id) && !CS.eventOnly(c.name) && (ownedSet.has(c.name) || lockNote24(c.name)))
     .sort((a, b) => {
       const o = c => (c.cat === 'Cell' ? 0 : c.cat === 'Antibody / complement' ? 1 : c.cat === 'Molecule' ? 2 : 3);
       return o(a) - o(b) || a.tier - b.tier || a.bsl - b.bsl || a.name.localeCompare(b.name);
@@ -8897,7 +9033,9 @@ window.onGameOver = (win, g) => {
     save24();
   }
   if (!win) {
-    const s = $('over').querySelector('.stats');
+    const k = memLose24(id),
+      L = memCards24(id),
+      s = $('over').querySelector('.stats');
     if (s)
       s.insertAdjacentHTML(
         'afterend',
@@ -8905,10 +9043,18 @@ window.onGameOver = (win, g) => {
           (FRL()
             ? "Rien n'est perdu. Changez de deck de base ou réessayez."
             : 'Nothing is lost. Change the base deck or try again.') +
-          '</p>'
+          '</p>' +
+          (k
+            ? '<p class="c24res c24mem">' +
+              (FRL()
+                ? 'Mémoire immunitaire : au prochain essai, ' + L.map(esc).join(' et ') + ' dans votre main de départ.'
+                : 'Immune memory: next attempt, ' + L.map(esc).join(' and ') + ' in your starting hand.') +
+              '</p>'
+            : '')
       );
     return;
   }
+  if (SAVE24.mem && SAVE24.mem[id]) delete SAVE24.mem[id]; // the mission is cleared: its immune memory is spent
   const first5 = id === PWGATE24 && !SAVE24.done[PWGATE24],
     first18 = id === LAST24() && !SAVE24.done[LAST24()],
     bonus = (g.p[0].turn || 99) <= CH24[id - 1],
@@ -14177,7 +14323,7 @@ function shareId() {
 function statsSend(row, beacon) {
   if (!SHARE_URL || shareState() !== 'yes' || !row) return;
   try {
-    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v50' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
+    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v51' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
     if (beacon && navigator.sendBeacon) {
       navigator.sendBeacon(SHARE_URL, new Blob([body], {type: 'text/plain;charset=UTF-8'})); // survives a closing tab
       return;
@@ -14465,7 +14611,7 @@ function petri(x,y,blood,dots){ // small dish (half size)
 }
 function sci(x,y,o){
  o=Object.assign({dir:1,step:0,arm:'down',lean:0,bob:0,t:0,tube:true},o);
- const d=o.dir,X=(dx,w=1)=>d>0?x+dx:x-dx-w+1,col={coat:'#20233a',coat2:'#2f3556',skin:'#e8b890',skin2:'#c9946c',beard:'#ecebe4',beard2:'#b8b6aa',hair:'#d6d3ca',shoe:'#0e0e12',pants:'#2b2b36'};
+ const d=o.dir,X=(dx,w=1)=>d>0?x+dx:x-dx-w+1,col={coat:'#232b40',coat2:'#323d5a',skin:'#e8b091',skin2:'#c98f6c',beard:'#a9acaa',beard2:'#74797a',beardhi:'#dcddd9',hair:'#3c3228',hairhi:'#5c4e3b',greyhair:'#9a9d9c',brow:'#25201a',shoe:'#0e0e12',pants:'#2b2b36'};
  y=y+o.bob;
  const s=o.step;
  R(X(-3+s*2,3),y-10,3,8,col.pants);R(X(1-s*2,3),y-10,3,8,col.pants);
@@ -14473,15 +14619,20 @@ function sci(x,y,o){
  const lx=o.lean*d;
  R(X(-6+lx,12),y-26,12,16,col.coat);R(X(-7+lx,14),y-14,14,6,col.coat);R(X(-1+lx,1),y-25,1,16,col.coat2);
  for(let i=0;i<3;i++)P(X(1+lx),y-23+i*4,'#c9a227');
- R(X(-2+lx,4),y-27,4,2,'#f2f0f0');R(X(0+lx,2),y-26,2,2,'#c0283a');
+ R(X(-2+lx,5),y-27,5,2,'#8d9496');R(X(0+lx,3),y-25,3,2,'#b9c1c2');R(X(-1+lx,1),y-23,1,1,'#8d9496'); // grey-blue cravat under the beard
  R(X(-5+lx,3),y-25,3,11,col.coat2);R(X(-5+lx,3),y-14,3,2,col.skin2);
  const hx=lx+o.lean*d, hy=y-35+Math.round(o.lean*0.6);
  R(X(-4+hx,8),hy,8,8,col.skin);
- R(X(-4+hx,9),hy-2,9,3,col.hair);R(X(-5+hx,2),hy,2,5,col.hair);R(X(-3+hx,6),hy+1,6,1,col.hair); // grey hair, no hat
- R(X(-4+hx,9),hy+4,9,4,col.beard);R(X(-5+hx,2),hy+4,2,3,col.beard);R(X(-2+hx,5),hy+7,5,1,col.beard2);
- R(X(1+hx,3),hy+3,2,1,'#e8b890');
- P(X(2+hx),hy+2,'#15151c');R(X(0+hx,5),hy+1,5,1,'#b8b6aa');
- R(X(4+hx,2),hy+3,2,2,col.skin2);
+ // dark brown hair swept forward, grey at the temple that runs down into the beard
+ R(X(-4+hx,9),hy-2,9,3,col.hair);R(X(-2+hx,4),hy-2,4,1,col.hairhi);R(X(3+hx,2),hy,2,1,col.hair);
+ R(X(-5+hx,2),hy,2,3,col.hair);R(X(-5+hx,2),hy+3,2,1,col.greyhair);R(X(-3+hx,4),hy+1,4,1,col.hair);
+ // full grey beard and moustache, one row longer than the old sprite and rounder at the chin
+ R(X(-5+hx,10),hy+4,10,3,col.beard);R(X(-5+hx,2),hy+4,2,4,col.beard2);
+ R(X(-4+hx,9),hy+7,9,1,col.beard);R(X(-3+hx,7),hy+8,7,1,col.beard);R(X(-2+hx,5),hy+9,5,1,col.beard2);
+ R(X(0+hx,6),hy+4,6,1,col.beardhi);R(X(-2+hx,3),hy+6,3,1,col.beardhi);R(X(1+hx,3),hy+8,3,1,col.beard2);R(X(-3+hx,2),hy+8,2,1,col.beard2);
+ R(X(2+hx,4),hy+3,4,1,col.skin2); // moustache shadow under the nose
+ R(X(1+hx,4),hy+1,4,1,col.brow);P(X(2+hx),hy+2,'#2a1a10');P(X(1+hx),hy+3,col.skin2);
+ R(X(4+hx,2),hy+2,2,2,col.skin2);
  const sx=X(4+lx,3);
  if(o.arm==='down'){R(sx,y-25,3,11,col.coat2);R(sx,y-14,3,2,col.skin)}
  else if(['hold','pour','reach','reachup','carry'].includes(o.arm)){
@@ -18040,7 +18191,7 @@ function runBossHTML() {
   const b = runBoss();
   return (
     '<div class="rn rn-board">' + runTop() + '<div class="rn-hd c"><span class="rn-tag bad">THE BOSS</span><h1>' + esc(RUN.bossNode.e) + '</h1><p>' + (RUN.storm ? 'You were driven here by a cytokine storm.' : 'You chose when to stop.') + ' The inflammation you built is now the boss\'s strength.</p></div>' +
-    runClockHTML() + '<div class="rn-bossbox"><div><b>' + b.h + '</b><small>Host</small></div><div><b>' + b.ap + '</b><small>AP per turn</small></div><div><b>' + (RUNBOSS2 ? 'Host' : b.k) + '</b><small>' + (RUNBOSS2 ? 'to win' : 'kills to win') + '</small></div><div><b>' + RUN.relics.length + '</b><small>relics</small></div></div>' + runRelicsHTML() +
+    runClockHTML() + '<div class="rn-bossbox"><div><b>' + b.h + '</b><small>Host</small></div><div><b>' + (b.ap > APINC ? '+' + (b.ap - APINC) : '+0') + '</b><small>extra AP per turn</small></div><div><b>' + (RUNBOSS2 ? 'Host' : b.k) + '</b><small>' + (RUNBOSS2 ? 'to win' : 'kills to win') + '</small></div><div><b>' + RUN.relics.length + '</b><small>relics</small></div></div>' + runRelicsHTML() +
     '<div class="rn-foot"><span class="rn-help">Win to clear the infection. Lose and the run ends, but you still keep memory points.</span><button class="rn-go boss" data-run="bossfight">Fight the boss</button></div>' + runDeckModal() + '</div>'
   );
 }
@@ -18562,7 +18713,7 @@ const D42T1 = {
 };
 const D42T2 = {
   MAC: ['Macrophage', 'M1 macrophage', 'M2 macrophage', 'Trained macrophage', 'Multinucleated giant cell'], DC: ['Mature dendritic cell'], NEU: ['Lupus neutrophil'],
-  CD4: ['Th1 cell', 'Th2 cell', 'Th17 cell', 'Treg cell', 'Tfh cell', 'Memory CD4 T cell'], CD8: ['Cytotoxic T lymphocyte (CTL)', 'Memory CD8 T cell', 'Tissue-resident memory CD8 T cell (TRM)'],
+  CD4: ['Th1 cell', 'Th2 cell', 'Th17 cell', 'Treg cell', 'Tfh cell', 'Memory CD4 T cell'], CD8: ['Cytotoxic T lymphocyte (CTL)', 'Memory CD8 T cell', 'Tissue-resident CD8 T cell'],
   UT: ['Tissue γδ T cell'], B: ['Germinal center B cell', 'Plasmablast', 'Plasma cell', 'Memory B cell'], NK: ['Activated NK cell', 'Memory-like NK cell', 'CD56bright NK cell', 'ILC2', 'Tissue ILC2']
 };
 const D42T3 = {'CAR T cell': 'CD8', 'Bone marrow transplant': 'MAC', 'αβ T cell': 'CD4', 'Long-lived plasma cell': 'B'};

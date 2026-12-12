@@ -892,7 +892,7 @@ function handModes0(g, pi, card) {
         break;
       }
       case 'Epithelial niche': {
-        const f = x => x.cat === 'Cell' && (x.name.includes('(TRM)') || x.name.includes('(IEL)'));
+        const f = x => x.cat === 'Cell' && (x.name.includes('Tissue-resident CD8') || x.name.includes('(IEL)'));
         mode(
           'Play a TRM or an IEL cell from your deck for free',
           null,

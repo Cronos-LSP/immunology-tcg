@@ -5,7 +5,7 @@
 'use strict';
 let LASTW = false,
   NOWR = true,
-  APINC = 4,
+  APINC = 4, // reference income: cfg.apinc values are read as offsets from it (apinc 5 = one AP more than the ramp)
   ALARM = false,
   DANGER = false,
   MACD = 100,
@@ -121,7 +121,7 @@ const RESEARCH = new Set([
   'Saccharomyces cerevisiae',
   'Allergic rhinitis (hay fever)'
 ]);
-const UNTARGET = new Set(['Naive CD4 T cell', 'Naive CD8 T cell', 'Tissue-resident memory CD8 T cell (TRM)']);
+const UNTARGET = new Set(['Naive CD4 T cell', 'Naive CD8 T cell', 'Tissue-resident CD8 T cell']);
 const isPD = c => c.cat === 'Pathogen' || c.cat === 'Disease';
 const posOf = (g, x) => {
   const p = g.p[x.owner];
@@ -943,7 +943,8 @@ function beginTurn(g, pi) {
   p.ap = Math.min(
     MAXAP,
     p.ap +
-      (g.cfg && g.cfg.apinc && g.cfg.apinc[pi] != null ? g.cfg.apinc[pi] : APINC) +
+      apRamp(p.turn) + // v50d AP ramp: 3 AP on turns 1-2, 4 on 3-4, 5 on 5-6, 6 from turn 7; cfg.apinc moves it up or down (campaign and run levers)
+      (g.cfg && g.cfg.apinc && g.cfg.apinc[pi] != null ? g.cfg.apinc[pi] : APINC) - APINC +
       (p.turn === 1 && pi !== g.first ? 1 : 0)
   );
   if (DANGER && p.host <= p.hmax * 0.4) {
@@ -952,6 +953,8 @@ function beginTurn(g, pi) {
   }
   L(g, `--- ${nm(g, pi)}'s turn ${p.turn}: ${p.ap} AP ---`);
 }
+// v50d: AP gained at the start of your Nth turn (all modes)
+const apRamp = t => (t <= 2 ? 3 : t <= 4 ? 4 : t <= 6 ? 5 : 6);
 // ---------------------------------------------------------------- v46 mission events (cfg.mev = {k:'bac'|'wall'|'lym', ...})
 // bac: mission 10, a bacterium (30 HP, inert) sits in the player's immune row from turn 1 (3 immune cards only)
 // wall: mission 12, after turn 1 granuloma walls cut every hit on the enemy Host by 20
@@ -1188,7 +1191,7 @@ function atkExtra(g, pi, x, t) {
   if (n === 'Eosinophil' && ia.has('IgE')) ex += 20;
   if (n === 'Adaptive NK cell' && ia.has('IgG')) ex += 30;
   if (n === 'NK cell' && (t.c.tags.has('Virus') || t.c.tags.has('Cancer'))) ex += 20;
-  if ((n === 'Tissue-resident memory CD8 T cell (TRM)' || n === 'CD103⁺ sentinel TRM') && t.c.tags.has('Virus')) ex += 20;
+  if ((n === 'Tissue-resident CD8 T cell' || n === 'CD103⁺ sentinel TRM') && t.c.tags.has('Virus')) ex += 20;
   if (c.tier === 1 && c.lin === 'Myeloid' && on.has('Neutrophil swarm')) ex += 10; // v47 Leader Neutrophil swarm
   if (n === 'CAR T cell') ign = true;
   return [ex, ign];
@@ -1437,7 +1440,7 @@ const ABPOW = {
   'Long-lived plasma cell': 26,
   'Plasma cell': 22,
   'Memory CD4 T cell': 16,
-  'Tissue-resident memory CD8 T cell (TRM)': 10,
+  'Tissue-resident CD8 T cell': 10,
   'Adaptive NK cell': 8,
   'Germinal center B cell': 14,
   'CAR T cell': 24,
@@ -1496,7 +1499,7 @@ function aiMulligan(g, pi) {
 // disease. It is on while enough cells of its lineage are on the owner's board. Allergic rhinitis, SCID and the Pathogens have none.
 let TRIGGER = true;
 const TRIGDEF = {
-  exh: {n: 2, f: c => c.cat === 'Cell' && (c.tags.has('CD8') || /\(IEL\)|\(TRM\)|Gamma-delta/.test(c.name))},
+  exh: {n: 2, f: c => c.cat === 'Cell' && (c.tags.has('CD8') || /\(IEL\)|Tissue-resident CD8|Gamma-delta/.test(c.name))},
   flare: {n: 3, f: c => c.cat === 'Cell' && /acrophage|Kupffer|onocyte|Neutrophil|giant cell/.test(c.name)},
   shield: {n: 3, f: c => c.cat === 'Cell' && c.tags.has('B cell')}
 };

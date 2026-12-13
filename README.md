@@ -1,11 +1,18 @@
 <div align="center">
 
+<p align="center">
+<a href="https://cronos-lsp.github.io/immunology-tcg/"><img src="docs/play_computer.svg" width="420" alt="PLAY on computer / Jouer sur ordinateur"></a>
+&nbsp;
+<a href="https://cronos-lsp.github.io/immunology-tcg/phone/"><img src="docs/play_phone.svg" width="420" alt="PLAY on phone / Jouer sur téléphone"></a>
+</p>
+<p align="center"><sub>Free · no account · nothing to install · on phone, hold it sideways (turn off the orientation lock) · Gratuit · sans compte · sans installation · sur téléphone, tenez-le à l'horizontale (désactivez le verrouillage de l'orientation)</sub></p>
+
 <h1>Immunology TCG</h1>
 
 <p><b>A card game about the immune system. Beat the pathogen before it beats your host.</b><br>
 <b>Un jeu de cartes sur le système immunitaire. Battez le pathogène avant qu'il ne batte votre hôte.</b></p>
 
-<p><a href="https://cronos-lsp.github.io/immunology-tcg/"><b>▶ Play on computer / Jouer sur ordinateur</b></a> &nbsp;·&nbsp; <a href="https://cronos-lsp.github.io/immunology-tcg/phone/"><b>📱 Play on phone / Jouer sur téléphone</b></a></p>
+
 
 <img src="docs/home.jpg" alt="Immunology TCG home screen" width="720">
 

@@ -18817,6 +18817,9 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
       T('Turn your phone sideways', 'Tournez votre téléphone') +
       '</h2><p>' +
       T('The game is played in landscape.', 'Le jeu se joue à l’horizontale.') +
+      '</p><p class="rotip">' +
+      T('The screen does not turn? On iPhone, open the Control Center (swipe down from the top right corner) and switch off the Portrait Orientation Lock. On Android, switch on Auto-rotate.',
+        'L’écran ne tourne pas ? Sur iPhone, ouvrez le Centre de contrôle (glissez depuis le coin haut droit) et désactivez le verrouillage de l’orientation portrait. Sur Android, activez la rotation automatique.') +
       '</p></div>';
   }
   rotText();

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="120" viewBox="0 0 460 120" role="img" aria-label="PLAY on computer · sur ordinateur">
+<rect x="4" y="10" width="452" height="104" rx="26" fill="#0B0E22" opacity=".35"/>
+<rect x="2" y="4" width="456" height="104" rx="26" fill="#FFD35A" stroke="#14193A" stroke-width="3"/>
+<circle cx="68" cy="56" r="38" fill="#14193A"/><path d="M57 38 L88 56 L57 74Z" fill="#FFD35A"/>
+<text x="126" y="56" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="40" font-weight="800" fill="#14193A">PLAY</text>
+<text x="127" y="86" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="21" font-weight="600" fill="#14193A" opacity=".85">on computer · sur ordinateur</text></svg>

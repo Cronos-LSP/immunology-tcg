@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=924091f537" as="script"><link rel="preload" href="g2.js?v=b893e9bad8" as="script"><link rel="preload" href="g3.js?v=0dd2da0ac8" as="script"><link rel="preload" href="g4.js?v=c151a90eb5" as="script"><link rel="preload" href="g5.js?v=21157589f1" as="script"><link rel="preload" href="g6.js?v=a68c3157ca" as="script"><link rel="preload" href="g7.js?v=5ed5d42017" as="script">
+<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=924091f537" as="script"><link rel="preload" href="g2.js?v=b893e9bad8" as="script"><link rel="preload" href="g3.js?v=0dd2da0ac8" as="script"><link rel="preload" href="g4.js?v=c151a90eb5" as="script"><link rel="preload" href="g5.js?v=21157589f1" as="script"><link rel="preload" href="g6.js?v=a68c3157ca" as="script"><link rel="preload" href="g7.js?v=bc4b6a7d3f" as="script">
 <title>Immunology TCG</title>
 <style>#pload{position:fixed;inset:0;z-index:2147483000;background:#0E1128;display:flex;align-items:center;justify-content:center;font-family:Figtree,system-ui,sans-serif;color:#E8EBFF}.pl-in{width:min(420px,80vw);text-align:center}.pl-t{font:800 34px 'Bricolage Grotesque',system-ui,sans-serif;margin-bottom:18px}.pl-t span{color:#FFD35A}.pl-bar{height:8px;border-radius:4px;background:#262C66;overflow:hidden}.pl-bar i{display:block;height:100%;width:0;background:#FFD35A;transition:width .2s}#pltxt{margin-top:12px;font-size:14px;color:#AEB5E8}/* Immunology TCG redesign, round 2: design tokens (extends round 1; names kept) */
 :root{
@@ -2227,13 +2227,67 @@ html.phone #stage .over.r24 .c24ul.r,html.phone #stage .over .c24ul.r{left:calc(
 /* v50b the result box needs the whole width: the card reader steps aside at the end of a game */
 html.phone body:has(#over[style*="block"]) #preader{display:none!important}
 </style>
-</head>
+<style>/* v52 onboarding (5b_onboard.css) */
+#obwel{position:fixed;inset:0;z-index:100002;background:rgba(8,10,34,.86);display:flex;align-items:center;justify-content:center;padding:16px}
+#obwel .obcard{width:min(600px,94vw);max-height:94vh;overflow:auto;box-sizing:border-box;background:#FFF8E6;color:#14193A;border:4px solid #14193A;border-radius:24px;box-shadow:0 0 0 3px #FFF8E6,0 30px 60px rgba(0,0,0,.6);padding:24px 28px 22px;text-align:center;font-family:var(--font-ui,Figtree,system-ui,sans-serif)}
+#obwel h2{margin:10px 0 8px;font:800 34px/1.08 var(--font-display,system-ui)}
+#obwel p{margin:0 0 6px;font-size:17px;line-height:1.48;color:#2B3060}
+#obwel .obchip{display:inline-block;padding:4px 12px;border-radius:12px;background:#14193A;color:#FFD35A;font:800 12px var(--font-ui);letter-spacing:.14em;text-transform:uppercase}
+#obwel .obsub{margin:18px 0 10px;font:800 13px var(--font-ui);letter-spacing:.12em;text-transform:uppercase;color:#4A4F7A}
+#obwel .oblang{display:flex;gap:12px;justify-content:center}
+#obwel .oblang button{min-width:170px;height:56px;border-radius:28px;border:3px solid #14193A;background:#fff;color:#14193A;font:800 19px var(--font-ui);cursor:pointer}
+#obwel button.pri{background:var(--action,#FFD35A)}
+#obwel .obchoices{display:grid;gap:12px;margin:16px 0 14px}
+#obwel .obch{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px 20px;border-radius:18px;border:3px solid #14193A;background:#fff;color:#14193A;cursor:pointer}
+#obwel .obch b{font:800 21px var(--font-display)}
+#obwel .obch small{font:600 15px var(--font-ui);color:#3A4070}
+#obwel .obch.pri small{color:#2B2205}
+#obwel .obrec{position:absolute;right:14px;top:-12px;padding:3px 10px;border-radius:10px;background:#1D9A63;color:#fff;font:800 11px var(--font-ui);letter-spacing:.1em;text-transform:uppercase}
+#obwel .obnote{font-size:14px;color:#5A5F86;margin-top:6px}
+#obwel button:focus-visible{outline:3px solid #1D9A63;outline-offset:3px}
+/* tutorial coach */
+#obcoach{z-index:96}
+#obcoach.obmove{left:20px!important;top:262px!important;width:330px;padding:14px 16px 14px;border-width:3px}
+#obcoach.obmove h2{font-size:22px}
+#obcoach.obmove p{font-size:15px}
+#obcoach.obmove .tag b{background:#1D9A63;color:#fff}
+#obcoach.obwide{width:560px}
+#obcoach .nav{justify-content:flex-end}
+#obcoach .skip{background:none;border:0;cursor:pointer}
+#obframe{position:absolute;z-index:94;pointer-events:none;border-radius:20px}
+#obframe.obfull{inset:0;background:rgba(8,10,34,.78);pointer-events:auto}
+#obframe.obring{border:4px solid var(--action,#FFD35A);box-shadow:0 0 0 2400px rgba(8,10,34,.7),0 0 0 8px rgba(255,211,90,.28);pointer-events:auto}
+#obframe.obsoft{border:3px solid rgba(255,211,90,.85);box-shadow:0 0 0 6px rgba(255,211,90,.18)}
+.obpulse{outline:4px solid #FFD35A!important;outline-offset:3px;animation:obp 1.1s ease-in-out infinite;position:relative;z-index:5}
+@keyframes obp{0%,100%{box-shadow:0 0 0 0 rgba(255,211,90,.75)}50%{box-shadow:0 0 0 12px rgba(255,211,90,0)}}
+html[data-speed="off"] .obpulse{animation:none}
+.over p.obnext{color:#1D9A63;font-weight:800}
+/* landing call to action and Recommended chip */
+#menu .obcta{display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:12px 22px;border-radius:30px;border:3px solid #14193A;background:var(--action,#FFD35A);color:#14193A;cursor:pointer;font:700 15px var(--font-ui);box-shadow:0 4px 0 #B88A14;position:relative;z-index:3}
+#menu .obcta span{font-weight:700;color:#4A3A08}
+#menu .obcta b{font:800 20px var(--font-display)}
+#menu .obcta small{font:800 13px var(--font-ui);padding:3px 9px;border-radius:10px;background:#14193A;color:#FFD35A}
+#menu .obcta.camp{background:#E8F8F0;box-shadow:0 4px 0 #1D9A63}
+#menu .obcta.camp span{color:#0E4D31}
+.obrecchip{display:block;width:max-content;margin:3px 0 0;padding:1px 6px;border-radius:7px;font-size:9px!important;background:#1D9A63;color:#fff;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+/* one-time tips */
+#obtip{position:absolute;left:20px;top:72px;z-index:93;width:330px;box-sizing:border-box;padding:14px 16px 14px;border-radius:18px;background:#FFF8E6;color:#14193A;border:3px solid #14193A;box-shadow:0 18px 36px rgba(0,0,0,.5);font-family:var(--font-ui)}
+#obtip .obtiptag{display:inline-block;padding:2px 9px;border-radius:9px;background:#14193A;color:#FFD35A;font:800 11px var(--font-ui);letter-spacing:.12em;text-transform:uppercase}
+#obtip h3{margin:6px 0 4px;font:800 21px var(--font-display)}
+#obtip p{margin:0;font-size:15px;line-height:1.42;color:#2B3060}
+#obtip p b{background:#FFE9A0;padding:0 3px;border-radius:4px}
+#obtip button{margin-top:10px;float:right;height:38px;padding:0 18px;border-radius:19px;border:3px solid #14193A;background:var(--action,#FFD35A);color:#14193A;font:800 14px var(--font-ui);cursor:pointer}
+html.phone #obcoach.obmove{width:300px}
+html.phone #obtip{width:300px}
+@media (max-height:520px){#obwel .obcard{padding:14px 20px 14px;border-radius:18px}#obwel h2{font-size:24px;margin:6px 0 4px}#obwel p{font-size:14px;line-height:1.38}#obwel .obsub{margin:10px 0 8px}#obwel .oblang button{height:44px;font-size:16px;min-width:140px}#obwel .obchoices{gap:10px;margin:12px 0 8px}#obwel .obch{padding:10px 16px}#obwel .obch b{font-size:17px}#obwel .obch small{font-size:13px}#obwel .obnote{font-size:12.5px}}
+#menu #nav button.obrec{flex-wrap:wrap;height:auto;min-height:0;padding-top:5px;padding-bottom:5px;row-gap:2px}#menu #nav .obbr{flex-basis:100%;height:0}
+</style></head>
 <body>
 <div id="pload"><div class="pl-in"><div class="pl-t">Immunology <span>TCG</span></div><div class="pl-bar"><i id="plfill"></i></div><div id="pltxt">Loading the cards…</div></div></div>
 <script>
 window.PHONE_BUILD=true;
 (function(){
-var FILES=["g1.js?v=924091f537", "g2.js?v=b893e9bad8", "g3.js?v=0dd2da0ac8", "g4.js?v=c151a90eb5", "g5.js?v=21157589f1", "g6.js?v=a68c3157ca", "g7.js?v=5ed5d42017"], FACES="faces.json?v=c93edcf89a", SIZE=6182156, AUDIO="films_audio.js?v=63df2809fb";
+var FILES=["g1.js?v=924091f537", "g2.js?v=b893e9bad8", "g3.js?v=0dd2da0ac8", "g4.js?v=c151a90eb5", "g5.js?v=21157589f1", "g6.js?v=a68c3157ca", "g7.js?v=bc4b6a7d3f"], FACES="faces.json?v=c93edcf89a", SIZE=6182156, AUDIO="films_audio.js?v=63df2809fb";
 function txt(m){document.getElementById('pltxt').textContent=m}
 function fill(f){document.getElementById('plfill').style.width=Math.min(100,Math.round(f*100))+'%'}
 function fail(){txt('Could not load the game. Check your connection and reload the page.')}

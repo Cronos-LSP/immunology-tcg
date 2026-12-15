@@ -2872,7 +2872,7 @@ window.onPlayerTurn = () => {
         );
     });
   }
-  if (CFG.tutorial && G && G.p[0].turn === 1 && !TUT) {
+  if (CFG.tutorial && !window.OB_TUT && G && G.p[0].turn === 1 && !TUT) {
     FXQ.then(() => {
       if (CFG.tutorial && G && !G.over) {
         TUT = {cur: 0};
@@ -14323,7 +14323,7 @@ function shareId() {
 function statsSend(row, beacon) {
   if (!SHARE_URL || shareState() !== 'yes' || !row) return;
   try {
-    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v51' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
+    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v52' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
     if (beacon && navigator.sendBeacon) {
       navigator.sendBeacon(SHARE_URL, new Blob([body], {type: 'text/plain;charset=UTF-8'})); // survives a closing tab
       return;
@@ -14351,6 +14351,10 @@ function shareRowHTML() {
   );
 }
 function shareAsk() {
+  if (window.OB_HOLD && OB_HOLD()) {
+    setTimeout(shareAsk, 4000);
+    return;
+  }
   if (!SHARE_URL || shareState() || document.getElementById('sharebox')) return;
   const box = document.createElement('div');
   box.id = 'sharebox';
@@ -19097,4 +19101,676 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
   fitAll();
 })();
 
-buildHome();i18nInit();
+/* ---- v52 onboarding ---- */
+/* v52 ONBOARDING (rebuilt 16 Dec 2026 on the v51 build): welcome box on the first visit, a playable coached tutorial
+   with fixed opening hands, a lead into the campaign, one-time tips during duels, and an Options row to show the
+   welcome box again. Everything is in this file (plus 5b_onboard.css and three small text patches in apply_v52.py).
+   Storage: tcg_welcome_v1 (welcome box seen), tcg_tut_done (tutorial finished or skipped), tcg_tips_v1 (tips seen). */
+(function () {
+  const FR = () => typeof LANG !== 'undefined' && LANG === 'fr';
+  const T2 = (en, fr) => (FR() ? fr : en);
+  const ls = {
+    get(k) {
+      try {
+        return localStorage.getItem(k);
+      } catch (e) {
+        return null;
+      }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem(k, v);
+      } catch (e) {}
+    },
+    del(k) {
+      try {
+        localStorage.removeItem(k);
+      } catch (e) {}
+    }
+  };
+  const q = s => document.querySelector(s);
+  const tutDone = () => ls.get('tcg_tut_done') === '1';
+  const cleared = () => {
+    try {
+      return Object.keys((SAVE24 && SAVE24.done) || {}).length;
+    } catch (e) {
+      return 0;
+    }
+  };
+  const OB = (window.OB = {tut: null, welcomeOpen: false});
+  // the sharing question (stats.js) waits while the welcome box is open or the tutorial game is running
+  window.OB_HOLD = () => OB.welcomeOpen || !!(typeof CFG !== 'undefined' && CFG.tutorial && typeof G !== 'undefined' && G && $('game').style.display !== 'none');
+
+  /* ------------------------------------------------------------------ 1. welcome box */
+  function returning() {
+    if (tutDone()) return true;
+    if (ls.get('tcg_share_v1')) return true; // sharing question answered
+    if (ls.get('tcg_stats_v1')) return true; // saved results
+    return false;
+  }
+  function welcome(screen) {
+    if (q('#obwel')) return;
+    OB.welcomeOpen = true;
+    const fr = FR();
+    const nav = (navigator.language || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+    const pre = ls.get('tcg_lang') || nav;
+    const box = document.createElement('div');
+    box.id = 'obwel';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    const s1 =
+      '<div class="obcard" data-s="1"><div class="obtag"><span class="obchip">Beta</span></div>' +
+      '<h2>' + T2('Welcome to Immunology TCG', 'Bienvenue dans Immunology TCG') + '</h2>' +
+      '<p>' + T2('A card game about the immune system. Build your defence from real immune cells, molecules and antibodies, and beat the Pathogen before it beats your Host.',
+        "Un jeu de cartes sur le système immunitaire. Bâtissez votre défense avec de vraies cellules immunitaires, molécules et anticorps, et battez le pathogène avant qu'il ne batte votre hôte.") + '</p>' +
+      '<div class="obsub">' + T2('Choose your language', 'Choisissez votre langue') + '</div>' +
+      '<div class="oblang"><button data-oblang="en" lang="en" class="' + (pre === 'en' ? 'pri' : '') + '">English</button><button data-oblang="fr" lang="fr" class="' + (pre === 'fr' ? 'pri' : '') + '">Français</button></div></div>';
+    const s2 =
+      '<div class="obcard" data-s="2"><div class="obtag"><span class="obchip">Beta</span></div>' +
+      '<h2>' + T2('How do you want to start?', 'Comment voulez-vous commencer ?') + '</h2>' +
+      '<div class="obchoices">' +
+      '<button class="obch pri" data-obstart="tut"><span class="obrec">' + T2('Recommended', 'Recommandé') + '</span><b>' + T2('Start the tutorial', 'Commencer le tutoriel') + '</b><small>' + T2('A real first game, guided step by step · about 3 min', 'Une vraie première partie, guidée pas à pas · environ 3 min') + '</small></button>' +
+      '<button class="obch" data-obstart="skip"><b>' + T2('Skip to the game', 'Aller directement au jeu') + '</b><small>' + T2('I know card games, let me explore', 'Je connais les jeux de cartes, je préfère explorer') + '</small></button></div>' +
+      '<p class="obnote">' + T2('This is a beta: rules and cards can still change. Your progress is saved in this browser.', 'Ceci est une bêta : les règles et les cartes peuvent encore changer. Votre progression est enregistrée dans ce navigateur.') + '</p></div>';
+    box.innerHTML = screen === 2 ? s2 : s1;
+    box._s2 = s2;
+    document.body.appendChild(box);
+    const f = box.querySelector('button.pri') || box.querySelector('button');
+    if (f) f.focus();
+    void fr;
+  }
+  function closeWelcome() {
+    const b = q('#obwel');
+    if (b) b.remove();
+    OB.welcomeOpen = false;
+    ls.set('tcg_welcome_v1', '1');
+  }
+  document.addEventListener('click', e => {
+    const box = q('#obwel');
+    if (!box || !box.contains(e.target)) return;
+    const l = e.target.closest('[data-oblang]');
+    if (l) {
+      const want = l.dataset.oblang;
+      if (want !== (FR() ? 'fr' : 'en')) {
+        ls.set('tcg_lang', want);
+        try {
+          sessionStorage.setItem('tcg_welcome_s2', '1');
+        } catch (er) {}
+        location.reload();
+        return;
+      }
+      ls.set('tcg_lang', want);
+      box.innerHTML = box._s2;
+      const f = box.querySelector('button.pri');
+      if (f) f.focus();
+      return;
+    }
+    const s = e.target.closest('[data-obstart]');
+    if (s) {
+      closeWelcome();
+      if (s.dataset.obstart === 'tut') startTutorial();
+      else if (typeof buildHome === 'function') buildHome();
+    }
+  });
+  document.addEventListener(
+    'keydown',
+    e => {
+      if (e.key === 'Escape' && q('#obwel')) {
+        e.stopPropagation();
+        closeWelcome();
+        if (typeof buildHome === 'function') buildHome();
+      }
+    },
+    true
+  );
+  OB.showWelcome = () => {
+    ls.del('tcg_welcome_v1');
+    welcome(1);
+  };
+  function welcomeAtLoad() {
+    let s2 = false;
+    try {
+      s2 = sessionStorage.getItem('tcg_welcome_s2') === '1';
+      sessionStorage.removeItem('tcg_welcome_s2');
+    } catch (e) {}
+    const force = /[?&#]welcome\b/.test(location.search + location.hash);
+    if (s2) return welcome(2);
+    if (force || (!ls.get('tcg_welcome_v1') && !returning())) welcome(1);
+    else if (!ls.get('tcg_welcome_v1')) ls.set('tcg_welcome_v1', '1');
+  }
+
+  /* ------------------------------------------------------------------ 2. the coached tutorial */
+  const HAND = {
+    me: ['Saccharomyces cerevisiae', 'Monocyte', 'Neutrophil', 'Macrophage', 'Inflammatory monocyte', 'IL-1b'],
+    ai: ['Escherichia coli K-12 (lab strain)', 'Monocyte', 'Inflammatory monocyte', 'Neutrophil', 'Neutrophil', 'M1 macrophage', 'IL-6']
+  };
+  function fixHands(g) {
+    [HAND.me, HAND.ai].forEach((names, i) => {
+      const p = g.p[i];
+      p.deck.push(...p.hand);
+      p.hand = [];
+      for (const n of names) {
+        const c = C[n];
+        if (!c) continue;
+        const k = p.deck.lastIndexOf(c);
+        if (k >= 0) p.deck.splice(k, 1);
+        p.hand.push(c);
+      }
+      shuffle(p.deck);
+      if (g.tm && g.tm[i]) g.tm[i].open = p.hand.map(c => c.name);
+    });
+  }
+  const _newGame = newGame;
+  newGame = function (d0, d1, first, cfg) {
+    if (OB.tut && CFG.tutorial) first = 0;
+    const g = _newGame(d0, d1, first, cfg);
+    if (OB.tut && CFG.tutorial) fixHands(g);
+    return g;
+  };
+  // no starting-hand screen in the tutorial (the hands are fixed) and the AI keeps its hand
+  const _showMull = showMull;
+  showMull = function (pi, done) {
+    if (OB.tut && CFG.tutorial) return done();
+    return _showMull(pi, done);
+  };
+  const _aiMull = aiMulligan;
+  aiMulligan = function (g, pi) {
+    if (OB.tut && CFG.tutorial) return;
+    return _aiMull(g, pi);
+  };
+  // no seat intro on the bench in the tutorial
+  if (typeof BENCH === 'object' && BENCH.intro) {
+    const _intro = BENCH.intro;
+    BENCH.intro = function (done) {
+      if (OB.tut && CFG.tutorial) return done && done();
+      return _intro.apply(this, arguments);
+    };
+  }
+  startTutorial = function () {
+    closeWelcome();
+    if (CFG._lvl == null) CFG._lvl = CFG.level;
+    if (CFG._you == null) CFG._you = CFG.you;
+    CFG.you = 'Myeloid tank';
+    CFG.youList = null;
+    CFG.aiList = missionDeck(MIS[0]);
+    CFG.level = 'student';
+    CFG.mode = 'ai';
+    CFG.mission = null;
+    CFG.tutorial = true;
+    OB.tut = {i: 0, atk0: 0, shown: -1};
+    window.OB_TUT = true;
+    newGameFromCfg();
+  };
+  const me = () => G.p[0];
+  const inHand = id => me().hand.some(c => c.id === id);
+  const T1M = ['C01', 'C02', 'C47'];
+  // step kinds: info (Next button) or move (done when the action happens on the board)
+  const STEPS = [
+    {
+      kind: 'info',
+      center: 1,
+      turn: 1,
+      t: ['Your first game', 'Votre première partie'],
+      x: [
+        'This is a real game against the easiest AI, with a fixed starting hand. I show you one move at a time: when it is <b>your move</b>, do it on the board.',
+        "C'est une vraie partie contre l'IA la plus facile, avec une main de départ fixe. Je vous montre un coup à la fois : quand c'est <b>à vous</b>, jouez-le sur le plateau."
+      ]
+    },
+    {
+      kind: 'info',
+      turn: 1,
+      sel: '[data-host="me"]',
+      t: ['Your Host and how you win', 'Votre hôte et comment gagner'],
+      x: [
+        'This dish is your <b>Host</b>, the body you protect: 400 health. You win by destroying <b>4 enemy Pathogens or Diseases</b>, or by bringing the enemy Host to 0.',
+        "Cette boîte est votre <b>hôte</b>, le corps que vous protégez : 400 points de vie. Vous gagnez en détruisant <b>4 pathogènes ou maladies adverses</b>, ou en faisant tomber l'hôte adverse à 0."
+      ]
+    },
+    {
+      kind: 'move',
+      turn: 1,
+      t: ['Play your Pathogen', 'Jouez votre pathogène'],
+      x: [
+        'Each side has its own Pathogen: it attacks the enemy Host for free every turn. Click <b>Saccharomyces cerevisiae</b> in your hand.',
+        "Chaque camp a son propre pathogène : il attaque l'hôte adverse gratuitement à chaque tour. Cliquez sur <b>Saccharomyces cerevisiae</b> dans votre main."
+      ],
+      done: () => me().pd.length >= 1,
+      can: () => me().pd.length >= 1 || me().hand.some(isPD),
+      pulse: () => ['#hand [data-id="P02"]', '#hand .hand-slot.k-pd']
+    },
+    {
+      kind: 'move',
+      turn: 1,
+      t: ['Place 2 immune cells', 'Posez 2 cellules immunitaires'],
+      x: [
+        'Tier 1 cells cost <b>0 AP</b>, and you can place 2 new cells per turn. Click <b>Monocyte</b>, then <b>Neutrophil</b>.',
+        'Les cellules de niveau 1 coûtent <b>0 PA</b>, et vous pouvez poser 2 nouvelles cellules par tour. Cliquez sur <b>Monocyte</b>, puis sur <b>Neutrophil</b>.'
+      ],
+      done: () => me().im.length >= 2 || (me().tb.newc || 0) >= 2,
+      can: () => me().hand.some(c => T1M.includes(c.id)) && me().im.length < 4,
+      pulse: () => T1M.map(id => '#hand [data-id="' + id + '"]')
+    },
+    {
+      kind: 'move',
+      turn: 1,
+      t: ['End your turn', 'Terminez votre tour'],
+      x: [
+        'That is a good first turn. Press <b>End turn</b>: the AI plays next.',
+        "C'est un bon premier tour. Appuyez sur <b>Fin du tour</b> : l'IA joue ensuite."
+      ],
+      done: () => S.turn === 1,
+      can: () => true,
+      pulse: () => ['#endturn']
+    },
+    {
+      kind: 'info',
+      turn: 2,
+      sel: '#z-opp',
+      side: 'below',
+      t: ['The enemy turn', 'Le tour adverse'],
+      x: [
+        'The AI placed its own Pathogen and cells. During its turn a dashed arrow shows each attack, and the log keeps everything it did.',
+        "L'IA a posé son propre pathogène et ses cellules. Pendant son tour, une flèche en pointillés montre chaque attaque, et le journal garde tout ce qu'elle a fait."
+      ]
+    },
+    {
+      kind: 'info',
+      turn: 2,
+      sel: '[data-pips="me"]',
+      side: 'below',
+      t: ['Action points', "Points d'action"],
+      x: [
+        'Cards and attacks cost <b>AP</b>. You gain 3 AP on your first 2 turns, then more, up to 6 from turn 7. Unspent AP is kept, up to 8.',
+        "Les cartes et les attaques coûtent des <b>PA</b>. Vous gagnez 3 PA à vos 2 premiers tours, puis davantage, jusqu'à 6 à partir du tour 7. Les PA non dépensés sont gardés, jusqu'à 8."
+      ]
+    },
+    {
+      kind: 'move',
+      turn: 2,
+      t: ['Evolve a cell', 'Faites évoluer une cellule'],
+      x: [
+        'A Tier 2 cell is played <b>on top of</b> a Tier 1 cell of its lineage. Click <b>Macrophage</b> in your hand, then your Monocyte or Neutrophil.',
+        'Une cellule de niveau 2 se joue <b>sur</b> une cellule de niveau 1 de sa lignée. Cliquez sur <b>Macrophage</b> dans votre main, puis sur votre Monocyte ou Neutrophil.'
+      ],
+      done: () => me().im.some(x => x.c.id === 'C17'),
+      can: () => inHand('C17') && me().im.some(x => T1M.includes(x.c.id)) && me().ap >= 2,
+      pulse: () => ['#hand [data-id="C17"]']
+    },
+    {
+      kind: 'move',
+      turn: 2,
+      atk: 1,
+      t: ['Attack', 'Attaquez'],
+      x: [
+        'Click a <b>Ready</b> cell, choose an attack, then a highlighted target. If the enemy has a Guard cell, it must be hit first.',
+        "Cliquez sur une cellule <b>Prête</b>, choisissez une attaque, puis une cible en surbrillance. Si l'adversaire a une cellule Garde, elle doit être frappée en premier."
+      ],
+      done: () => G.tm && G.tm[0].atk > OB.tut.atk0,
+      can: () => !!document.querySelector('#stage [data-act]') && !!readyCells().length,
+      pulse: () => readyCells()
+    },
+    {
+      kind: 'move',
+      turn: 2,
+      sel: '#strip',
+      t: ['Your instructions', 'Vos instructions'],
+      x: [
+        'This strip always says what to do next. <b>Undo</b> and <b>End turn</b> are on its right. When you are out of AP or ideas, press End turn.',
+        "Cette bande dit toujours quoi faire ensuite. <b>Annuler</b> et <b>Fin du tour</b> sont à sa droite. Quand vous n'avez plus de PA ou d'idées, appuyez sur Fin du tour."
+      ],
+      done: () => S.turn === 1,
+      can: () => true,
+      pulse: () => ['#endturn']
+    },
+    {
+      kind: 'info',
+      done: 1,
+      center: 1,
+      turn: 3,
+      t: ['You are ready', 'Vous êtes prêt'],
+      x: [
+        'That is the whole turn. Finish this game: destroy 4 enemy Pathogens or Diseases, or empty their Host. The rules are in the top bar (Rules). Then the Campaign waits for you.',
+        "Voilà tout le tour. Terminez cette partie : détruisez 4 pathogènes ou maladies adverses, ou videz leur hôte. Les règles sont dans la barre du haut (Règles). Ensuite, la Campagne vous attend."
+      ]
+    }
+  ];
+  const NSTEP = STEPS.length - 2; // numbered steps (1 to 9)
+  function readyCells() {
+    return [...document.querySelectorAll('#stage #z-me .slot[data-inst]')].filter(el => el.querySelector('.tag.ready'));
+  }
+  function tutEndOB(done) {
+    OB.tut = null;
+    window.OB_TUT = false;
+    ['#obcoach', '#obframe'].forEach(s => {
+      const e = q(s);
+      if (e) e.remove();
+    });
+    clearPulse();
+    if (done) ls.set('tcg_tut_done', '1');
+  }
+  OB.endTutorial = tutEndOB;
+  function clearPulse() {
+    document.querySelectorAll('.obpulse').forEach(e => e.classList.remove('obpulse'));
+  }
+  function coachEl() {
+    let c = q('#obcoach');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'obcoach';
+      c.className = 'coach';
+      $('stage').appendChild(c);
+    }
+    return c;
+  }
+  function frameEl() {
+    let f = q('#obframe');
+    if (!f) {
+      f = document.createElement('div');
+      f.id = 'obframe';
+      $('stage').appendChild(f);
+    }
+    return f;
+  }
+  function hideCoach() {
+    const c = q('#obcoach'),
+      f = q('#obframe');
+    if (c) c.style.display = 'none';
+    if (f) f.style.display = 'none';
+    clearPulse();
+    OB.tut && (OB.tut.shown = -1);
+  }
+  function drawCoach() {
+    const t = OB.tut,
+      s = STEPS[t.i],
+      L = FR() ? 1 : 0,
+      c = coachEl(),
+      f = frameEl();
+    const num = !s.center;
+    c.className = 'coach obc' + (s.center ? ' welcome obwide' : '') + (s.kind === 'move' ? ' obmove' : '');
+    c.innerHTML =
+      (s.done ? '' : '<button class="skip" data-obskip>' + T2('Skip the tutorial', 'Passer le tutoriel') + '</button>') +
+      '<div class="tag"><b>' + (num ? t.i : '★') + '</b>' +
+      (s.kind === 'move' ? T2('Your move', 'À vous') + ' · ' : '') +
+      (num ? T2('Step ', 'Étape ') + t.i + T2(' of ', ' sur ') + NSTEP : s.done ? T2('Finished', 'Terminé') : T2('Tutorial · about 3 minutes', 'Tutoriel · environ 3 minutes')) +
+      '</div><h2>' + s.t[L] + '</h2><p>' + s.x[L] + '</p>' +
+      (s.kind === 'info'
+        ? '<div class="nav"><span class="dots"></span>' +
+          (s.done
+            ? '<button class="b pri" data-obnext>' + T2('Keep playing', 'Continuer la partie') + '</button>'
+            : '<button class="b pri" data-obnext>' + (t.i === 0 ? T2('Let’s go', 'C’est parti') : T2('Next', 'Suivant')) + '</button>')
+          + '</div>'
+        : '');
+    c.style.display = 'block';
+    // frame and position (stage coordinates, 1440 x 900)
+    const el = s.sel ? document.querySelector('#stage ' + s.sel) : null;
+    if (s.center) {
+      f.className = 'obfull';
+      f.style.cssText = 'display:block';
+      c.style.left = 1440 / 2 - 280 + 'px';
+      c.style.top = '260px';
+      return;
+    }
+    if (el && s.kind === 'info') {
+      const r = FX.R(el),
+        p = 10;
+      f.className = 'obring';
+      f.style.cssText = 'display:block;left:' + (r.l - p) + 'px;top:' + (r.t - p) + 'px;width:' + (r.w + p * 2) + 'px;height:' + (r.h + p * 2) + 'px';
+      const cw = 400,
+        ch = c.offsetHeight || 240;
+      let x, y;
+      if (s.side === 'below') {
+        x = r.l + r.w / 2 - cw / 2;
+        y = r.t + r.h + p + 22;
+      } else {
+        x = r.l + r.w + p + 22;
+        y = r.t + r.h / 2 - ch / 2;
+      }
+      if (y + ch > 880) y = r.t - p - 22 - ch;
+      c.style.left = Math.max(20, Math.min(1440 - cw - 20, x)) + 'px';
+      c.style.top = Math.max(70, Math.min(900 - ch - 20, y)) + 'px';
+      return;
+    }
+    // "your move": compact coach on the left of the board, between the two Hosts, the board stays playable
+    f.className = 'obsoft';
+    if (el) {
+      const r = FX.R(el),
+        p = 8;
+      f.style.cssText = 'display:block;left:' + (r.l - p) + 'px;top:' + (r.t - p) + 'px;width:' + (r.w + p * 2) + 'px;height:' + (r.h + p * 2) + 'px';
+    } else f.style.display = 'none';
+    c.style.left = '';
+    c.style.top = '';
+  }
+  function pulse(list) {
+    clearPulse();
+    const valid = document.querySelectorAll('#stage .valid, #stage .ropt:not(.ghost)');
+    let els = [];
+    if (valid.length) els = [...valid];
+    else
+      for (const s of list) {
+        if (typeof s !== 'string') els.push(s);
+        else els.push(...document.querySelectorAll(s));
+        if (els.length) break;
+      }
+    els.forEach(e => e.classList.add('obpulse'));
+  }
+  function tick() {
+    const t = OB.tut;
+    if (!t) return;
+    if (!G || !CFG.tutorial || $('game').style.display === 'none') return tutEndOB(false);
+    if (G.over) {
+      ls.set('tcg_tut_done', '1');
+      return hideCoach();
+    }
+    const turn = G.p[0].turn || 0;
+    // the player's turn number moves the tutorial on even if a step was skipped
+    if (turn >= 3 && t.i < 10) t.i = 10;
+    else if (turn >= 2 && t.i < 5) t.i = 5;
+    const s = STEPS[t.i];
+    const busy = S.turn === 1 || S.busy || (typeof FXN !== 'undefined' && FXN) || (typeof MULL !== 'undefined' && MULL) || document.body.classList.contains('benchintro-on');
+    if (busy || turn < (s.turn || 1)) return hideCoach();
+    if (s.kind === 'move') {
+      if (s.done()) {
+        t.i++;
+        if (STEPS[t.i] && STEPS[t.i].atk) t.atk0 = G.tm ? G.tm[0].atk : 0;
+        return hideCoach();
+      }
+      if (!s.can() && !S.sel && !S.pending) {
+        t.i++;
+        if (STEPS[t.i] && STEPS[t.i].atk) t.atk0 = G.tm ? G.tm[0].atk : 0;
+        return;
+      }
+    }
+    if (t.shown !== t.i || !q('#obcoach') || q('#obcoach').style.display === 'none') {
+      drawCoach();
+      t.shown = t.i;
+    }
+    if (s.kind === 'move') pulse(s.pulse());
+  }
+  setInterval(tick, 250);
+  document.addEventListener('click', e => {
+    if (!OB.tut) return;
+    if (e.target.closest('[data-obskip]')) return tutEndOB(true);
+    if (e.target.closest('[data-obnext]')) {
+      const s = STEPS[OB.tut.i];
+      if (s.done) return tutEndOB(true);
+      OB.tut.i++;
+      if (STEPS[OB.tut.i] && STEPS[OB.tut.i].atk) OB.tut.atk0 = G.tm ? G.tm[0].atk : 0;
+      OB.tut.shown = -1;
+      tick();
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (!OB.tut || !q('#obcoach') || q('#obcoach').style.display === 'none') return;
+    if (e.key === 'Enter' || e.key === 'ArrowRight') {
+      const n = q('[data-obnext]');
+      if (n) {
+        e.preventDefault();
+        n.click();
+      }
+    }
+  });
+  // leaving the game ends the tutorial coach
+  const _onMenu = window.onMenu;
+  window.onMenu = function () {
+    if (OB.tut) tutEndOB(false);
+    hideTip();
+    return _onMenu.apply(this, arguments);
+  };
+
+  /* ------------------------------------------------------------------ 3. lead into the campaign */
+  const _overHTML = overHTML;
+  overHTML = function () {
+    let h = _overHTML();
+    if (CFG.tutorial && !NET && !HOT) {
+      ls.set('tcg_tut_done', '1');
+      h = h.replace(
+        /<div class="btns">[\s\S]*?<\/div><\/div><\/div>$/,
+        '<div class="btns"><button class="btn-outline" data-act="tomenu">' + T2('Go to menu', 'Aller au menu') + '</button><button class="btn-primary" data-obcamp>' + T2('Next: the Campaign ▶', 'Ensuite : la Campagne ▶') + '</button></div></div></div>'
+      );
+      h = h.replace('</h2><p>', '</h2><p class="obnext">' + T2('Tutorial complete. The Campaign teaches the rest, one mission at a time.', 'Tutoriel terminé. La Campagne vous apprend la suite, une mission à la fois.') + '</p><p>');
+    }
+    return h;
+  };
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-obcamp]')) return;
+    toMenu();
+    HS.view = 'camp';
+    buildHome();
+  });
+  function ctaHTML() {
+    if (!tutDone())
+      return '<button class="obcta" data-obtut><span>' + T2('New here?', 'Nouveau ?') + '</span><b>' + T2('Start the tutorial', 'Commencer le tutoriel') + '</b><small>3 min</small></button>';
+    if (cleared() < 2)
+      return '<button class="obcta camp" data-view="camp"><span>' + T2('Recommended next', 'Conseillé ensuite') + '</span><b>' + T2('Play the Campaign', 'Jouer la Campagne') + '</b><small>▶</small></button>';
+    return '';
+  }
+  const _landing = buildLanding;
+  buildLanding = function () {
+    _landing.apply(this, arguments);
+    const l = q('#col .landing');
+    if (l) l.insertAdjacentHTML('beforeend', ctaHTML());
+  };
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-obtut]')) startTutorial();
+  });
+  const _afterView = window.afterView;
+  window.afterView = function () {
+    if (_afterView) _afterView.apply(this, arguments);
+    if (cleared() < 2) {
+      const b = q('#nav [data-view="camp"]:not(.grp)');
+      if (b && !b.querySelector('.obrecchip')) b.classList.add('obrec'), b.insertAdjacentHTML('beforeend', '<i class="obbr"></i><span class="obrecchip">' + T2('Recommended', 'Conseillé') + '</span>');
+    }
+  };
+
+  /* ------------------------------------------------------------------ 4. one-time tips during duels */
+  const TIPS = {
+    guard: {
+      t: ['Guard', 'Garde'],
+      x: [
+        'An enemy cell is on <b>Guard</b> (shield). Your attacks must hit it before any other enemy card or the Host.',
+        "Une cellule adverse est en <b>Garde</b> (bouclier). Vos attaques doivent la frapper avant toute autre carte adverse ou l'hôte."
+      ],
+      when: () => G.p[1].im.some(x => x.fl.guard)
+    },
+    bsl: {
+      t: ['Containment cost', 'Coût de confinement'],
+      x: [
+        'Dangerous Pathogens and Diseases cost cards: to play one, discard <b>1, 2 or 3 cards</b> for BSL 2, 3 or 4. BSL 1 is free.',
+        'Les pathogènes et maladies dangereux coûtent des cartes : pour en jouer un, défaussez <b>1, 2 ou 3 cartes</b> pour un BSL 2, 3 ou 4. Le BSL 1 est gratuit.'
+      ],
+      when: () => me().hand.some(c => isPD(c) && (c.bsl || 1) >= 2)
+    },
+    inf: {
+      t: ['Inflammation', 'Inflammation'],
+      x: [
+        'A card is <b>inflamed</b>: it takes 10 damage per stack at the start of its owner’s turn, for 3 turns. Up to 3 stacks.',
+        'Une carte est <b>enflammée</b> : elle subit 10 dégâts par charge au début du tour de son propriétaire, pendant 3 tours. Jusqu’à 3 charges.'
+      ],
+      when: () => [0, 1].some(i => [...G.p[i].pd, ...G.p[i].im].some(x => x.fl.inf && (x.fl.inf.s || x.fl.inf.n || 1) > 0))
+    },
+    ab: {
+      t: ['Antibodies', 'Anticorps'],
+      x: [
+        'Attach an antibody to an enemy card: it deals 10 per turn while you have a B cell. Or attach it to your own B cell: <b>+20 damage and +20 HP</b>.',
+        "Attachez un anticorps à une carte adverse : il inflige 10 par tour tant que vous avez une cellule B. Ou attachez-le à votre propre cellule B : <b>+20 dégâts et +20 PV</b>."
+      ],
+      when: () => me().hand.some(c => c.cat === 'Antibody / complement' && /^Ig|antibod/i.test(c.name))
+    }
+  };
+  const seenTips = () => {
+    try {
+      return JSON.parse(ls.get('tcg_tips_v1') || '{}');
+    } catch (e) {
+      return {};
+    }
+  };
+  function hideTip() {
+    const t = q('#obtip');
+    if (t) t.remove();
+  }
+  function tipTick() {
+    if (typeof G === 'undefined' || !G || G.over || HOT || NET || $('game').style.display === 'none') return hideTip();
+    if (q('#obtip')) return;
+    if (OB.tut && OB.tut.i < 10) return; // never during the coached steps
+    if (S.turn === 1 || S.busy || (typeof FXN !== 'undefined' && FXN) || (typeof MULL !== 'undefined' && MULL)) return;
+    const cc = $('coach');
+    if ((cc && cc.style.display === 'block') || (q('#obcoach') && q('#obcoach').style.display === 'block')) return;
+    const seen = seenTips();
+    for (const k of Object.keys(TIPS)) {
+      if (seen[k]) continue;
+      let on = false;
+      try {
+        on = TIPS[k].when();
+      } catch (e) {}
+      if (!on) continue;
+      const L = FR() ? 1 : 0,
+        d = document.createElement('div');
+      d.id = 'obtip';
+      d.innerHTML =
+        '<div class="obtiptag">' + T2('Tip', 'Astuce') + '</div><h3>' + TIPS[k].t[L] + '</h3><p>' + TIPS[k].x[L] + '</p><button data-obtipok="' + k + '">' + T2('Got it', 'Compris') + '</button>';
+      $('stage').appendChild(d);
+      return;
+    }
+  }
+  setInterval(tipTick, 900);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-obtipok]');
+    if (!b) return;
+    const s = seenTips();
+    s[b.dataset.obtipok] = 1;
+    ls.set('tcg_tips_v1', JSON.stringify(s));
+    hideTip();
+  });
+
+  /* ------------------------------------------------------------------ 5. Options: show the welcome screen again */
+  if (typeof setHTML === 'function') {
+    const _setHTML = setHTML;
+    setHTML = function () {
+      _setHTML.apply(this, arguments);
+      const body = $('setbody');
+      if (!body || body.querySelector('[data-obwelagain]')) return;
+      const row = document.createElement('div');
+      row.className = 'setrow';
+      row.innerHTML = '<span>' + T2('Welcome screen', "Écran d'accueil") + '</span><div class="seg"><button data-obwelagain aria-pressed="false">' + T2('Show again', 'Revoir') + '</button></div>';
+      const hs = [...body.querySelectorAll('h4')];
+      const h = hs[1]; // the row ends the General group
+      if (h) body.insertBefore(row, h);
+      else body.appendChild(row);
+    };
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-obwelagain]')) return;
+    const m = $('setm');
+    if (m) m.style.display = 'none';
+    OB.showWelcome();
+  });
+
+  // French lines missing from the end screen (v51 showed them in English)
+  if (typeof FR_D === 'object') {
+    const add = {'The AI wins.': "L'IA gagne.", 'You win!': 'Vous gagnez !', 'Draw.': 'Égalité.', 'The Host reached 0.': "L'hôte est tombé à 0.", 'Turn limit reached.': 'Limite de tours atteinte.'};
+    for (const k in add) if (!(k in FR_D)) FR_D[k] = add[k];
+  }
+  OB.init = welcomeAtLoad;
+})();
+
+buildHome();i18nInit();OB.init();

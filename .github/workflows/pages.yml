@@ -24,6 +24,7 @@ jobs:
           cp index.html _site/index.html
           cp -r phone _site/phone
           cp -r demo _site/demo
+          cp -r lab _site/lab
       - uses: actions/configure-pages@v5
         with:
           enablement: true

@@ -2280,7 +2280,7 @@ html.phone #obcoach.obmove{width:300px}
 html.phone #obtip{width:300px}
 @media (max-height:520px){#obwel .obcard{padding:14px 20px 14px;border-radius:18px}#obwel h2{font-size:24px;margin:6px 0 4px}#obwel p{font-size:14px;line-height:1.38}#obwel .obsub{margin:10px 0 8px}#obwel .oblang button{height:44px;font-size:16px;min-width:140px}#obwel .obchoices{gap:10px;margin:12px 0 8px}#obwel .obch{padding:10px 16px}#obwel .obch b{font-size:17px}#obwel .obch small{font-size:13px}#obwel .obnote{font-size:12.5px}}
 #menu #nav button.obrec{flex-wrap:wrap;height:auto;min-height:0;padding-top:5px;padding-bottom:5px;row-gap:2px}#menu #nav .obbr{flex-basis:100%;height:0}
-</style></head>
+</style><style>/* v53 hood lab */#views .v-lab{display:flex;flex-direction:column;min-height:0}.hoodhost{flex:1;min-height:0;display:flex}#hoodf{flex:1;width:100%;min-height:620px;border:0;border-radius:22px;background:#0b0e1c;display:block}html.phone #hoodf{min-height:300px}</style></head>
 <body>
 <div id="tip"></div>
 <div id="gloss" class="modal"><div class="mbox"><h3 style="margin:0 0 8px">Glossary</h3><div id="glossbody"></div><button id="glossx">Close</button></div></div>
@@ -32285,6 +32285,34 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
     for (const k in add) if (!(k in FR_D)) FR_D[k] = add[k];
   }
   OB.init = welcomeAtLoad;
+})();
+
+/* ---- v53 In vitro lab on the hood (Lab > In vitro lab) ----
+   The hood minigame is its own page (lab/hood.html), shown in a frame. Its good results unlock the same rewards as
+   the old lab: the card joins the collection and its silver holo version shows in the Collection. */
+(function () {
+  const SRC = (window.PHONE_BUILD ? '../' : '') + 'lab/hood.html?v=50434855fd';
+  const REAL = {naive: 'C13', th1: 'C21', th2: 'C22', th17: 'C23', treg: 'C24', tfh: 'C32', gd: 'C09'};
+  VIEWS.lab = () =>
+    '<h1>In vitro lab</h1><div id="lhost" class="hoodhost"><iframe id="hoodf" src="' + SRC + '" title="In vitro lab" allow="fullscreen"></iframe></div>';
+  if (window.InvitroLab) {
+    InvitroLab.mount = function () {}; // the old bench stays in the file but is no longer shown
+  }
+  addEventListener('message', e => {
+    const m = e.data;
+    if (!m || m.tcgHood !== 'good' || !REAL[m.id]) return;
+    const f = document.getElementById('hoodf');
+    if (!f || e.source !== f.contentWindow) return;
+    try {
+      const c = CARDS_RAW.find(x => x.id === REAL[m.id]);
+      if (c && typeof SAVE24 !== 'undefined' && !SAVE24.owned.has(c.name)) {
+        SAVE24.owned.add(c.name);
+        save24();
+      }
+      if (m.fresh && c && typeof hubToast === 'function')
+        hubToast((typeof LANG !== 'undefined' && LANG === 'fr' ? 'Nouvelle carte holo : ' : 'New holo card: ') + c.name);
+    } catch (er) {}
+  });
 })();
 
 buildHome();i18nInit();OB.init();</script>

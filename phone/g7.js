@@ -19773,4 +19773,32 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
   OB.init = welcomeAtLoad;
 })();
 
+/* ---- v53 In vitro lab on the hood (Lab > In vitro lab) ----
+   The hood minigame is its own page (lab/hood.html), shown in a frame. Its good results unlock the same rewards as
+   the old lab: the card joins the collection and its silver holo version shows in the Collection. */
+(function () {
+  const SRC = (window.PHONE_BUILD ? '../' : '') + 'lab/hood.html?v=50434855fd';
+  const REAL = {naive: 'C13', th1: 'C21', th2: 'C22', th17: 'C23', treg: 'C24', tfh: 'C32', gd: 'C09'};
+  VIEWS.lab = () =>
+    '<h1>In vitro lab</h1><div id="lhost" class="hoodhost"><iframe id="hoodf" src="' + SRC + '" title="In vitro lab" allow="fullscreen"></iframe></div>';
+  if (window.InvitroLab) {
+    InvitroLab.mount = function () {}; // the old bench stays in the file but is no longer shown
+  }
+  addEventListener('message', e => {
+    const m = e.data;
+    if (!m || m.tcgHood !== 'good' || !REAL[m.id]) return;
+    const f = document.getElementById('hoodf');
+    if (!f || e.source !== f.contentWindow) return;
+    try {
+      const c = CARDS_RAW.find(x => x.id === REAL[m.id]);
+      if (c && typeof SAVE24 !== 'undefined' && !SAVE24.owned.has(c.name)) {
+        SAVE24.owned.add(c.name);
+        save24();
+      }
+      if (m.fresh && c && typeof hubToast === 'function')
+        hubToast((typeof LANG !== 'undefined' && LANG === 'fr' ? 'Nouvelle carte holo : ' : 'New holo card: ') + c.name);
+    } catch (er) {}
+  });
+})();
+
 buildHome();i18nInit();OB.init();

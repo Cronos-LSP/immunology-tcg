@@ -14323,7 +14323,7 @@ function shareId() {
 function statsSend(row, beacon) {
   if (!SHARE_URL || shareState() !== 'yes' || !row) return;
   try {
-    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v52' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
+    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v54' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
     if (beacon && navigator.sendBeacon) {
       navigator.sendBeacon(SHARE_URL, new Blob([body], {type: 'text/plain;charset=UTF-8'})); // survives a closing tab
       return;
@@ -19799,6 +19799,604 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
         hubToast((typeof LANG !== 'undefined' && LANG === 'fr' ? 'Nouvelle carte holo : ' : 'New holo card: ') + c.name);
     } catch (er) {}
   });
+})();
+
+/* ---- v54 AI panel ---- */
+/* v54 demo: AI panel (AP, hand, next-turn forecast) */
+(function(){
+  'use strict';
+  const FRs = () => (typeof FRL === 'function' && FRL());
+  const t = (en, fr) => (FRs() ? fr : en);
+  const KEY = 'tcg_aip_v1';
+  let pref = {fc: 1, old: 0};
+  // v54: the demo's Old view switch is gone; pref.old is always 0
+  try { Object.assign(pref, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  pref.old = 0;
+  const savePref = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) {} };
+  const esc2 = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+  const on = () => typeof G === 'object' && G && !G.over && !(typeof CFG === 'object' && CFG && CFG.tutorial) && typeof HOT !== 'undefined' && !HOT && !(typeof NET !== 'undefined' && NET) && typeof benchOn === 'function' && benchOn();
+  const A = () => 1 - ME;
+
+  // ---------- forecast: play the AI's next turn on a copy of the game, without its hand (hidden information)
+  let sigLast = '', fcLast = null;
+  function sig() {
+    const o = [G.t, S.turn, ME];
+    for (const p of G.p) {
+      o.push(p.host, p.ap, p.hand.length, p.deck.length, p.kills, p.lock || 0, p.mods.length, p.turn);
+      for (const x of p.pd.concat(p.im)) o.push(x.c.name, x.hp, x.fl.att, x.fl.guard ? 1 : 0, x.fl.stun || 0, x.fl.inf ? x.fl.inf.s * 10 + x.fl.inf.t : 0, x.att.length, x.born, x.fl.age || 0);
+    }
+    return o.join('|');
+  }
+  // cloneG shares object-valued fields (cfg, slk, ...) with the live game: copy them too, so the forecast can never change the real game
+  const jc = v => (v == null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
+  function safeClone(g) {
+    const c = cloneG(g);
+    for (const k of Object.keys(c)) if (k !== 'p' && k !== 'log' && k !== 'ev' && k !== 'names') c[k] = jc(c[k]);
+    c.p = c.p.map(q => {
+      const r = Object.assign({}, q);
+      for (const k of Object.keys(r)) if (r[k] && typeof r[k] === 'object' && !Array.isArray(r[k]) && k !== 'leader') r[k] = jc(r[k]);
+      return r;
+    });
+    return c;
+  }
+  function forecast() {
+    const s = sig();
+    if (s === sigLast) return fcLast;
+    sigLast = s; fcLast = null;
+    const keepR = RND;
+    RND = () => 0.5;
+    try {
+      const a = A(), c = safeClone(G);
+      c.fx = false; c.ev = [];
+      const ai = c.p[a], me = c.p[ME];
+      ai.hand = []; ai.deck = []; ai.leader = null;
+      const apNow = G.p[a].ap;
+      const before = new Map();
+      for (const x of me.pd.concat(me.im)) before.set(x, [x.c.name, x.hp]);
+      const h0 = me.host, log0 = c.log.length;
+      beginTurn(c, a);
+      const lv = (typeof LEVELS !== 'undefined' && LEVELS[CFG.level]) || {ap: 0};
+      if (lv.ap && !c.over) ai.ap = Math.max(0, Math.min(MAXAP + 1, ai.ap + lv.ap));
+      const apStart = ai.ap, hostA = me.host;
+      const startLines = c.log.slice(log0 + 1);
+      const log1 = c.log.length;
+      const hpA = new Map();
+      for (const x of me.pd.concat(me.im)) hpA.set(x, x.hp);
+      let n = 0;
+      while (!c.over && n++ < 40) if (!aiImmuneStep(c, a)) break;
+      const atkLines = c.log.slice(log1);
+      const cells = [];
+      for (const [x, [name, hp]] of before) {
+        const alive = me.pd.includes(x) || me.im.includes(x);
+        const sure = !alive ? !hpA.has(x) : x.hp < hp && hpA.get(x) < hp;
+        if (!alive) cells.push({name, from: hp, to: 0, sure: !hpA.has(x)});
+        else if (x.hp < hp) cells.push({name, from: hp, to: x.hp, sure: hpA.get(x) < hp});
+      }
+      const who = [];
+      for (const l of atkLines) { const m = /^(.+?) hits .*Host/.exec(l); if (m && !m[1].startsWith('AI') && !who.includes(m[1])) who.push(m[1]); }
+      fcLast = {apNow, apNext: apStart, apUsed: apStart - ai.ap, host0: h0, hostA, host1: me.host, over: !!c.over, lethal: me.host <= 0, cells, startLines, atkLines, who, pdName: G.p[a].pd[0] ? G.p[a].pd[0].c.name : null, hand: G.p[a].hand.length};
+    } catch (e) {
+      fcLast = null;
+    } finally { RND = keepR; }
+    return fcLast;
+  }
+  window.AIF = {test: f => { sigLast = sig(); fcLast = f; update(); const e = document.getElementById('aip'); return e.getBoundingClientRect().bottom; }, forecast, sig, reset: () => { sigLast = ''; fcLast = null; }};
+
+  // ---------- panel
+  let el = null;
+  function ensure() {
+    const b = document.getElementById('board');
+    if (!b) return null;
+    if (!el || !el.isConnected) {
+      el = document.createElement('div'); el.id = 'aip';
+      b.appendChild(el);
+      el.addEventListener('click', e => {
+        const k = e.target.closest('[data-aip]'); if (!k) return;
+        const v = k.getAttribute('data-aip');
+        if (v === 'fc') pref.fc = pref.fc ? 0 : 1;
+        if (v === 'old') pref.old = 1;
+        if (v === 'new') pref.old = 0;
+        savePref(); if (typeof paint === 'function' && G) paint(); else update();
+      });
+    }
+    return el;
+  }
+  const cardBacks = n => { let s = ''; for (let i = 0; i < Math.min(n, 10); i++) s += '<i></i>'; return '<span class="aipbk" aria-hidden="true">' + s + '</span>'; };
+  const pips = (ap, gain) => {
+    let s = '';
+    for (let i = 0; i < 8; i++) s += '<span class="pip' + (i < ap ? ' on' : i < ap + gain ? ' will' : '') + '"></span>';
+    return '<span class="pips">' + s + '</span>';
+  };
+  function html() {
+    const p = G.p[A()], mine = S.turn === 0, f = mine ? forecast() : null;
+    const lv = (typeof LEVELS !== 'undefined' && LEVELS[CFG.level]) || null;
+    const apShow = p.ap;
+    let h = '<div class="aiph"><b>' + t('AI', 'IA') + '</b>' + (lv && CFG.mode !== 'hot' ? '<span>' + esc2(lv.n) + '</span>' : '') + '</div>';
+    // AP and hand, side by side
+    const gain = f ? Math.max(0, Math.min(8, f.apNext) - Math.min(8, apShow)) : 0;
+    h += '<div class="aipg"><div class="aipc1"><div class="aipl">' + t('Action points', 'Points d’action') + '</div><div class="aipap"><span class="aipn">' + apShow + '</span><span class="aipof">' + t('of', 'sur') + ' 8</span></div>' + pips(Math.min(8, apShow), gain) +
+      '<div class="aips">' + (f ? t('Next turn ', 'Prochain tour ') + '<b>' + Math.min(9, f.apNext) + '</b>' + (f.apNext > apShow ? ' <span>(+' + (f.apNext - apShow) + ')</span>' : '') : t('Playing…', 'Joue…')) + '</div></div>' +
+      '<div class="aipc2"><div class="aipl">' + t('Hand', 'Main') + '</div><div class="aiph2">' + cardBacks(p.hand.length) + '<span class="aipn2">' + p.hand.length + '</span></div><div class="aips">' + (p.hand.length === 1 ? t('card', 'carte') : t('cards', 'cartes')) + ' · ' + t('deck', 'pioche') + ' ' + p.deck.length + '</div></div></div>';
+    // forecast
+    if (f) {
+      h += '<div class="aipr aipF"><div class="aipl"><button class="aipcol" data-aip="fc" aria-expanded="' + (pref.fc ? 'true' : 'false') + '">' + (pref.fc ? '▾' : '▸') + ' ' + t('Next AI turn', 'Prochain tour de l’IA') + '</button></div>';
+      if (pref.fc) {
+        const full = CFG.level === 'student'; // full forecast (worst case, attackers, every cell) only at Student level
+        const dS = f.host0 - f.hostA, dA = f.hostA - f.host1, d = dS + dA, minus = '\u2212';
+        if (f.hostA <= 0) h += '<div class="aipx lethal">' + t('LETHAL: your Host falls to 0', 'MORTEL : votre Hôte tombe à 0') + '</div>';
+        else if (full && (f.lethal || f.over)) h += '<div class="aipx lethal">' + t('Lethal if it attacks', 'Mortel s’il attaque') + '</div>';
+        else if (full && d > 0) h += '<div class="aipx"><span class="aipk">' + t('Your Host', 'Votre Hôte') + '</span> <b>' + f.host0 + '</b> \u2192 <b class="dn">' + f.host1 + '</b> <small>' + t('worst case', 'au pire') + '</small></div>';
+        else if (!full && dS > 0) h += '<div class="aipx"><span class="aipk">' + t('Your Host', 'Votre Hôte') + '</span> <b>' + f.host0 + '</b> \u2192 <b class="dn">' + f.hostA + '</b> <small>' + t('for sure', 'à coup sûr') + '</small></div>';
+        else if (!full) h += '<div class="aipx ok">' + t('No sure hit on your Host', 'Aucun coup sûr sur votre Hôte') + '</div>';
+        else h += '<div class="aipx ok">' + t('Your Host is not hit', 'Votre Hôte n’est pas touché') + '</div>';
+        if (dS > 0) h += '<div class="aipl2 sure"><i></i><span class="aipw">' + t('Start of turn', 'Début de tour') + (f.pdName ? ' \u00b7 ' + esc2(f.pdName) : '') + '</span><b>' + minus + dS + '</b></div>';
+        if (full && dA > 0) h += '<div class="aipl2"><i></i><span class="aipw">' + t('If it attacks', 'S’il attaque') + (f.who.length ? ' \u00b7 ' + esc2(f.who.join(', ')) : '') + '</span><b>' + t('up to ', 'jusqu’à ') + minus + dA + '</b></div>';
+        const cl = full ? f.cells : f.cells.filter(c => c.sure);
+        if (cl.length) {
+          const shown = cl.slice(0, 2).map(c => '<li class="' + (c.sure ? 'sure' : '') + '"><span>' + esc2(c.name) + '</span><b class="' + (c.to <= 0 ? 'dead' : '') + '">' + (c.to <= 0 ? t('destroyed', 'détruit') : c.from + ' \u2192 ' + c.to) + '</b></li>').join('');
+          h += '<ul class="aipc">' + shown + (cl.length > 2 ? '<li class="more">+' + (cl.length - 2) + ' ' + t('more', 'autres') + '</li>' : '') + '</ul>';
+        }
+        const noPD = !G.p[A()].pd.length && f.hand > 0;
+        h += '<div class="aipu">' + (f.hand ? t('Hidden: ', 'Caché : ') + f.hand + ' ' + (f.hand === 1 ? t('card', 'carte') : t('cards', 'cartes')) + ' + ' + t('1 draw', '1 pioche') : t('Hidden: only the next draw', 'Caché : seulement la pioche')) + (noPD ? ' \u00b7 ' + t('a new Pathogen hits at once', 'un nouveau Pathogène frappe aussitôt') : '') + '</div>';
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+  // place the panel under the AI Host box and keep it above your own Host box, dropping detail if the room is short
+  function fit(e, b) {
+    try {
+      const hb = document.querySelector('#z-opp .host'), mb = document.querySelector('#z-me .host');
+      if (!hb || !mb) return;
+      const br = b.getBoundingClientRect(), er0 = e.getBoundingClientRect();
+      const sc = er0.height && e.offsetHeight ? er0.height / e.offsetHeight : 1;
+      const top = (hb.getBoundingClientRect().bottom - br.top) / sc + 8;
+      e.style.top = top + 'px';
+      const avail = (mb.getBoundingClientRect().top - br.top) / sc - top - 8;
+      e.classList.remove('tight', 'tighter');
+      if (e.offsetHeight > avail) e.classList.add('tight');
+      if (e.offsetHeight > avail) e.classList.add('tighter');
+    } catch (x) {}
+  }
+  function update() {
+    const e = ensure(); if (!e) return;
+    const b = document.getElementById('board');
+    if (!on()) { e.style.display = 'none'; b && b.classList.remove('aipon'); return; }
+    if (pref.old) {
+      e.style.display = 'block'; e.className = 'aipold'; e.innerHTML = '<button class="aipt" data-aip="new">' + t('New AI panel', 'Nouveau panneau IA') + '</button>';
+      b.classList.remove('aipon'); return;
+    }
+    e.style.display = 'block'; e.className = ''; b.classList.add('aipon');
+    e.innerHTML = html();
+    fit(e, b);
+  }
+  // original AI rows (tiny AP pips, tiny hand number) are replaced by the panel
+  const hh0 = window.hostHTML || hostHTML;
+  hostHTML = function (p, side, adj) {
+    let s = hh0(p, side, adj);
+    if (side === 'opp' && on() && !pref.old) {
+      s = s.replace(/<div class="hrow"><b class="nm2">[\s\S]*?<\/div><div class="hrow">[\s\S]*?<\/div>/, '<div class="hrow"><b class="nm2">' + esc2(typeof labelOf === 'function' ? labelOf(G.p.indexOf(p)) : 'AI') + '</b></div>');
+    }
+    return s;
+  };
+  const paint0 = paint;
+  paint = function (adj) { const r = paint0.apply(this, arguments); try { update(); } catch (e) { console.warn('aip', e); } return r; };
+})();
+
+/* ---- v54 duel controls ---- */
+/* v54 duel controls: drag to play / evolve / target, drag to attack with damage preview, rewind chip,
+   long-press or right-click to inspect, ready cells pulse. Every drop calls the same engine functions as the clicks. */
+(function () {
+  'use strict';
+  const FRs = () => typeof FRL === 'function' && FRL();
+  const t = (en, fr) => (FRs() ? fr : en);
+  const esc2 = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const $b = () => document.getElementById('board');
+  function geo() {
+    const b = $b(), r = b.getBoundingClientRect();
+    return {b, r, sc: r.width / (b.offsetWidth || 1) || 1};
+  }
+  const toB = (cx, cy) => { const {r, sc} = geo(); return {x: (cx - r.left) / sc, y: (cy - r.top) / sc}; };
+  function rectB(el) {
+    const {r, sc} = geo(), e = el.getBoundingClientRect();
+    return {x: (e.left - r.left) / sc, y: (e.top - r.top) / sc, w: e.width / sc, h: e.height / sc};
+  }
+  const inGame = () => G && document.getElementById('game') && document.getElementById('game').style.display !== 'none';
+  const canAct = () => inGame() && !G.over && !S.busy && S.turn === 0 && !FXN && !S.pending && !S.discard;
+  const idOfInst = x => { for (const k in S.reg) if (S.reg[k] === x) return k; return null; };
+  const tileOf = x => { const id = idOfInst(x); return id ? document.querySelector('#zones .slot[data-inst="' + id + '"]') : null; };
+
+  // ---------------------------------------------------------------- plans (what a dragged card or cell can do)
+  function handPlan(i) {
+    const me = G.p[ME], c = me.hand[i];
+    if (!c) return null;
+    if (isPD(c)) {
+      if (me.pd.length >= 1 || me.hand.length - 1 < pdNeed(c)) return {bad: true};
+      return {c, i, pd: true, free: [], tg: new Map()};
+    }
+    if (costOf(G, ME, c) > me.ap) return {bad: true};
+    const modes = handModes(G, ME, c).filter(m => {
+      if (m.can && !m.can()) return false;
+      if (c.cat === 'Cell' && m.pool === null && !freeSlotFor(me, c)) return false;
+      if (m.pool !== null) return pool(G, ME, m).length >= (m.multi || 1);
+      return true;
+    });
+    if (!modes.length) return {bad: true};
+    const tg = new Map();
+    for (const m of modes)
+      if (m.pool !== null)
+        for (const x of pool(G, ME, m)) {
+          if (!tg.has(x)) tg.set(x, []);
+          tg.get(x).push(m);
+        }
+    return {c, i, free: modes.filter(m => m.pool === null), tg, cell: c.cat === 'Cell'};
+  }
+  const SELF = x => x.c.name === 'Germinal center B cell' || x.c.name === 'Bone marrow transplant';
+  function atkPlan(x) {
+    const me = G.p[ME];
+    let opts = [];
+    if (me.pd.includes(x)) {
+      if (x.born === G.t || x.fl.att === G.t || x.c.atks.length < 2) return null;
+      const a = x.c.atks[1];
+      if (a[1] > me.ap) return null;
+      opts = [{ai: 1, kind: 'pdatk', name: a[0], cost: a[1]}];
+    } else if (me.im.includes(x)) {
+      if (!ready(G, x) || x.fl.att === G.t || SELF(x)) return null;
+      x.c.atks.forEach((a, ai) => {
+        if (a[0] === 'Guard') return;
+        const cs = atkCost(G, ME, x, ai);
+        if (cs > me.ap) return;
+        opts.push({ai, kind: 'atk', name: a[0], cost: cs, gd: x.c.name === 'Tissue γδ T cell' && ai === 1});
+      });
+    } else return null;
+    if (!opts.length) return null;
+    const keep = S.pending, tmap = new Map(), host = [];
+    try {
+      for (const o of opts) {
+        if (o.gd) { host.push(o); continue; }
+        S.pending = {kind: o.kind, x, ai: o.ai};
+        for (const tg of targetsOf()) { if (!tmap.has(tg)) tmap.set(tg, []); tmap.get(tg).push(o); }
+        if (hostValid(G.p[1 - ME])) host.push(o);
+      }
+    } finally { S.pending = keep; }
+    if (!tmap.size && !host.length) return null;
+    return {x, opts, tmap, host};
+  }
+  function dmgOf(x, o, tg) {
+    const keep = S.pending;
+    try {
+      if (tg === 'host') {
+        const hp = G.p[1 - ME].host;
+        const d = o.kind === 'pdatk' ? x.c.atks[1][2] + fuelBonus(G, ME, x) : hostDmg(G, ME, x, o.ai);
+        return {d, ko: d > 0 && d >= hp};
+      }
+      S.pending = {kind: o.kind, x, ai: o.ai};
+      return pvOf(tg);
+    } catch (e) { return null; } finally { S.pending = keep; }
+  }
+
+  // ---------------------------------------------------------------- run (same engine calls as the click flow)
+  function runHand(P, m, tg, from) {
+    if (from) { const r = FX.R(from); S.from = {x: r.x, y: r.y}; }
+    S.modeIdx = P.i; S.modeCard = P.c;
+    if (m.pool === null) {
+      execMode(G, ME, P.c, m, null);
+      clearSel(); setMsg(t(P.c.name + ' played.', P.c.name + ' joué.')); checkEnd();
+      return;
+    }
+    if (m.multi) { chooseMode(P.c, m); onInst(idOfInst(tg)); return; }
+    execMode(G, ME, P.c, m, tg);
+    clearSel(); checkEnd();
+  }
+  function runAtk(x, o, tg) {
+    clearSel();
+    if (o.kind === 'pdatk') pdAttack(G, ME, x, tg);
+    else doAttack(G, ME, x, o.ai, tg);
+    clearSel(); checkEnd();
+  }
+
+  // ---------------------------------------------------------------- overlays
+  let ghost = null, arrow = null, pvBox = null, pop = null;
+  function el(tag, id, cls) { const e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; $b().appendChild(e); return e; }
+  function clearMarks() {
+    document.querySelectorAll('.dz,.dzhot').forEach(e => e.classList.remove('dz', 'dzhot'));
+    const b = $b(); if (b) b.classList.remove('dragging');
+    if (ghost) ghost.remove(); if (arrow) arrow.remove(); if (pvBox) pvBox.remove();
+    ghost = arrow = pvBox = null;
+    document.querySelectorAll('#hand .hand-slot.dsrc').forEach(e => e.classList.remove('dsrc'));
+  }
+  function closePop() { if (pop) { pop.remove(); pop = null; } }
+  function openPop(at, title, items) {
+    closePop();
+    pop = el('div', 'dpop');
+    pop.innerHTML = '<div class="dph">' + esc2(title) + '<button class="dpx" aria-label="Cancel">✕</button></div>' +
+      items.map((it, k) => '<button class="dpo" data-k="' + k + '">' + it.html + '</button>').join('');
+    const r = rectB(at), bw = $b().offsetWidth;
+    pop.style.left = Math.max(8, Math.min(bw - 268, r.x + r.w / 2 - 130)) + 'px';
+    pop.style.top = Math.max(8, r.y - 8) + 'px';
+    pop.style.transform = 'translateY(-100%)';
+    if (r.y < 200) { pop.style.top = r.y + r.h + 8 + 'px'; pop.style.transform = 'none'; }
+    pop.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('.dpo');
+      if (e.target.closest('.dpx')) { closePop(); return; }
+      if (b) { const it = items[+b.dataset.k]; closePop(); if (canAct()) it.go(); }
+    });
+  }
+
+  // ---------------------------------------------------------------- drag
+  let D = null, suppress = 0;
+  const TH = 9;
+  function startDrag() {
+    const b = $b();
+    if (typeof hidePeek === 'function') hidePeek();
+    closePop();
+    if (S.sel || S.modeList) { clearSel(); render(); }
+    b.classList.add('dragging');
+    if (D.kind === 'hand') {
+      const P = D.P;
+      D.src = document.querySelector('#hand .hand-slot[data-hand="' + P.i + '"]');
+      if (D.src) D.src.classList.add('dsrc');
+      if (P.pd) {
+        const s = document.querySelector('#z-me .slot-empty.pd'); if (s) s.classList.add('dz');
+      } else {
+        for (const x of P.tg.keys()) { const e = tileOf(x); if (e) e.classList.add('dz'); }
+        if (P.free.length && P.cell) document.querySelectorAll('#z-me .slot-empty:not(.pd)').forEach(e => e.classList.add('dz'));
+      }
+      ghost = el('div', null, 'dghost');
+      ghost.innerHTML = '<img alt="" src="' + cardURL(P.c.id) + '">';
+      if (P.free.length && !P.cell && !P.pd) setMsg(t('Drop it on the board to play it.', 'Lâchez-la sur le plateau pour la jouer.'));
+      else if (P.pd) setMsg(t('Drop it on your Pathogen or Disease slot.', 'Lâchez-la sur votre emplacement Pathogène ou Maladie.'));
+      else if (P.tg.size && P.free.length) setMsg(t('Drop on a free slot, or on a cell to evolve it.', 'Lâchez sur un emplacement libre, ou sur une cellule pour la faire évoluer.'));
+      else if (P.tg.size) setMsg(t('Drop it on a lit card.', 'Lâchez-la sur une carte éclairée.'));
+      else setMsg(t('Drop it on a free immune slot.', 'Lâchez-la sur un emplacement immunitaire libre.'));
+    } else {
+      const A = D.A;
+      for (const x of A.tmap.keys()) { const e = tileOf(x); if (e) e.classList.add('dz'); }
+      if (A.host.length) { const h = document.querySelector('[data-host="opp"]'); if (h) h.classList.add('dz'); }
+      const src = tileOf(A.x); if (src) src.classList.add('dzsrc');
+      arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      arrow.id = 'datk';
+      arrow.setAttribute('width', b.offsetWidth); arrow.setAttribute('height', b.offsetHeight);
+      arrow.innerHTML = '<defs><marker id="dah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FF6B57"/></marker></defs><path d="" fill="none" stroke="#FF6B57" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 12" marker-end="url(#dah)"/><circle r="9" fill="#FF6B57"/>';
+      b.appendChild(arrow);
+      const r = src ? rectB(src) : {x: 0, y: 0, w: 0, h: 0};
+      D.ax = r.x + r.w / 2; D.ay = r.y + r.h / 2;
+      setMsg(t('Drop on an enemy card' + (A.host.length ? ' or the enemy Host' : '') + '. Numbers show the damage.', 'Lâchez sur une carte ennemie' + (A.host.length ? ' ou l’Hôte ennemi' : '') + '. Les chiffres montrent les dégâts.'));
+    }
+    S.msgDrag = 1;
+  }
+  function hit(cx, cy) {
+    const e = document.elementFromPoint(cx, cy);
+    if (!e) return null;
+    if (D.kind === 'hand') {
+      const P = D.P;
+      const tl = e.closest('#zones .slot[data-inst]');
+      if (tl && !P.pd) { const x = S.reg[tl.dataset.inst]; if (x && P.tg.has(x)) return {el: tl, x, modes: P.tg.get(x)}; }
+      if (P.pd) { const z = e.closest('#z-me'); if (z) return {el: document.querySelector('#z-me .slot-empty.pd') || z, pd: true}; return null; }
+      if (P.free.length) {
+        if (P.cell) {
+          const s = e.closest('#z-me .slot-empty:not(.pd)') || (e.closest('#z-me') && document.querySelector('#z-me .slot-empty:not(.pd)'));
+          if (s) return {el: s, modes: P.free};
+        } else if (!e.closest('.hand-zone') && e.closest('#board')) return {el: null, modes: P.free};
+      }
+      return null;
+    }
+    const A = D.A;
+    const tl = e.closest('#zones .slot[data-inst]');
+    if (tl) { const x = S.reg[tl.dataset.inst]; if (x && A.tmap.has(x)) return {el: tl, x, opts: A.tmap.get(x)}; }
+    const h = e.closest('[data-host="opp"]');
+    if (h && A.host.length) return {el: h, x: 'host', opts: A.host};
+    return null;
+  }
+  function showPv(H) {
+    if (!H || D.kind !== 'atk') { if (pvBox) pvBox.style.display = 'none'; return; }
+    if (!pvBox) pvBox = el('div', null, 'dpv');
+    const rows = H.opts.map(o => {
+      const p = dmgOf(D.A.x, o, H.x);
+      return '<div' + (p && p.ko ? ' class="ko"' : '') + '><span>' + esc2(o.name) + '</span><b>' + (p ? '−' + p.d : '?') + (p && p.ko ? ' KO' : '') + '</b><small>' + (o.cost ? o.cost + ' AP' : t('free', 'gratuit')) + '</small></div>';
+    }).join('');
+    pvBox.innerHTML = rows;
+    pvBox.style.display = 'block';
+    const r = rectB(H.el);
+    pvBox.style.left = r.x + r.w / 2 + 'px';
+    if (r.y < 110) { pvBox.style.top = r.y + r.h + 6 + 'px'; pvBox.style.transform = 'translate(-50%,0)'; }
+    else { pvBox.style.top = r.y - 6 + 'px'; pvBox.style.transform = ''; }
+  }
+  function move(cx, cy) {
+    const p = toB(cx, cy);
+    if (ghost) { ghost.style.left = p.x + 'px'; ghost.style.top = p.y + 'px'; }
+    if (arrow) {
+      const mx = (D.ax + p.x) / 2, my = Math.min(D.ay, p.y) - 60;
+      arrow.querySelector('path:not([d^="M0"])').setAttribute('d', 'M' + D.ax + ' ' + D.ay + ' Q' + mx + ' ' + my + ' ' + p.x + ' ' + p.y);
+      const c = arrow.querySelector('circle'); c.setAttribute('cx', D.ax); c.setAttribute('cy', D.ay);
+    }
+    const H = hit(cx, cy);
+    const hel = H && H.el;
+    if (D.hot !== hel) { if (D.hot) D.hot.classList.remove('dzhot'); if (hel) hel.classList.add('dzhot'); D.hot = hel; }
+    if (ghost) ghost.classList.toggle('ok', !!H);
+    showPv(H);
+  }
+  function drop(cx, cy) {
+    const H = hit(cx, cy), d = D;
+    clearMarks(); S.msgDrag = 0;
+    if (!H) { clearSel(); render(); return; }
+    if (d.kind === 'hand') {
+      const P = d.P;
+      if (P.pd) { const r = FX.R(d.src || H.el); S.from = {x: r.x, y: r.y}; onHand(P.i); return; }
+      const ms = H.modes;
+      const cs = costOf(G, ME, P.c);
+      if (ms.length === 1) { runHand(P, ms[0], H.x || null, d.src); return; }
+      render();
+      openPop(H.el || d.src || $b(), t('Play ', 'Jouer ') + P.c.name, ms.map(m => ({
+        html: esc2(m.label) + ' <span class="cst">' + (cs ? cs + ' AP' : t('free', 'gratuit')) + '</span>',
+        go: () => { const P2 = handPlan(P.i); if (P2 && !P2.bad && P2.c === P.c) runHand(P2, m, H.x || null, null); }
+      })));
+      return;
+    }
+    const A = d.A, os = H.opts;
+    if (os.length === 1) { runAtk(A.x, os[0], H.x); return; }
+    render();
+    openPop(H.el, t('Choose the attack', 'Choisissez l’attaque'), os.map(o => {
+      const p = dmgOf(A.x, o, H.x);
+      return {
+        html: esc2(o.name) + ' <span class="cst">' + (o.cost ? o.cost + ' AP' : t('free', 'gratuit')) + '</span>' + (p ? '<span class="dmgn' + (p.ko ? ' ko' : '') + '">−' + p.d + (p.ko ? ' KO' : '') + '</span>' : ''),
+        go: () => { const A2 = atkPlan(A.x); if (A2) { const o2 = A2.opts.find(z => z.ai === o.ai); if (o2) runAtk(A.x, o2, H.x); } }
+      };
+    }));
+  }
+
+  // ---------------------------------------------------------------- inspect (long press / right click)
+  let zoom = null, lp = null;
+  function closeZoom() { if (zoom) { zoom.remove(); zoom = null; try { placeChip(); } catch (e) {} } }
+  function inspectEl(e) {
+    const h = e.closest('#hand .hand-slot[data-id]') || e.closest('#zones .slot[data-id]') || e.closest('[data-leader] [data-id]');
+    return h ? h.dataset.id : null;
+  }
+  function openZoom(id) {
+    if (!id || typeof cardURL !== 'function') return;
+    closeZoom(); closePop();
+    const st = document.getElementById('stage') || $b();
+    zoom = document.createElement('div');
+    zoom.className = 'zoomc dzoom';
+    zoom.innerHTML = (typeof tiltHtml === 'function' ? tiltHtml(cardURL(id)) : '<img alt="" src="' + cardURL(id) + '">') + '<span>' + t('Tap or press Esc to close', 'Touchez ou appuyez sur Échap pour fermer') + '</span>';
+    zoom.addEventListener('click', e => { e.stopPropagation(); closeZoom(); });
+    st.appendChild(zoom);
+    if (typeof bindTilt === 'function') bindTilt(zoom);
+    if (typeof hidePeek === 'function') hidePeek();
+    if (chip) chip.style.display = 'none';
+  }
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (zoom) { closeZoom(); e.stopPropagation(); } if (pop) closePop(); } }, true);
+  document.addEventListener('contextmenu', e => {
+    if (!inGame()) return;
+    const id = inspectEl(e.target);
+    if (!id) return;
+    e.preventDefault();
+    if (!zoom) openZoom(id);
+  });
+
+  // ---------------------------------------------------------------- pointer wiring
+  document.addEventListener('dragstart', e => { if (e.target && e.target.closest && e.target.closest('#board')) e.preventDefault(); }, true);
+  document.addEventListener('pointerdown', e => {
+    if (!inGame() || e.button > 0) return;
+    if (pop && !e.target.closest('#dpop')) closePop();
+    const iid = inspectEl(e.target);
+    if (iid && e.pointerType !== 'mouse') {
+      if (lp) clearTimeout(lp.id);
+      lp = {x0: e.clientX, y0: e.clientY};
+      lp.id = setTimeout(() => { lp = null; if (D && D.on) return; D = null; suppress = Date.now() + 700; openZoom(iid); }, 480);
+    }
+    if (!canAct()) return;
+    const hs = e.target.closest('#hand .hand-slot[data-hand]');
+    const tl = !hs && e.target.closest('#z-me .slot[data-inst]');
+    if (hs) D = {kind: 'hand', i: +hs.dataset.hand, x0: e.clientX, y0: e.clientY, on: false, pid: e.pointerId};
+    else if (tl) {
+      const x = S.reg[tl.dataset.inst];
+      if (x) D = {kind: 'atk', x, x0: e.clientX, y0: e.clientY, on: false, pid: e.pointerId};
+    }
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (lp && Math.hypot(e.clientX - lp.x0, e.clientY - lp.y0) > 10) { clearTimeout(lp.id); lp = null; }
+    if (!D || e.pointerId !== D.pid) return;
+    if (!D.on) {
+      const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
+      const s = Math.min(innerWidth / 1440, innerHeight / 900) || 1;
+      if (Math.hypot(dx, dy) / s < TH) return;
+      if (D.kind === 'hand' && typeof SWIPE === 'function' && SWIPE() && !(dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.1)) { D = null; return; } // phone: sideways = scroll the hand
+      if (!canAct()) { D = null; return; }
+      if (D.kind === 'hand') {
+        const P = handPlan(D.i);
+        if (!P) { D = null; return; }
+        if (P.bad) { onHand(D.i); clearSel(); D = null; suppress = Date.now() + 500; return; } // shows the reason, plays nothing
+        D.P = P;
+      } else {
+        const A = atkPlan(D.x);
+        if (!A) { D = null; return; }
+        D.A = A;
+      }
+      D.on = true;
+      if (lp) { clearTimeout(lp.id); lp = null; }
+      startDrag();
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    move(e.clientX, e.clientY);
+  }, {capture: true, passive: false});
+  const up = e => {
+    if (lp) { clearTimeout(lp.id); lp = null; }
+    if (!D || e.pointerId !== D.pid) return;
+    const d = D;
+    if (d.on) {
+      suppress = Date.now() + 500;
+      e.stopPropagation();
+      if (e.type === 'pointercancel') { D = null; clearMarks(); render(); return; }
+      try { drop(e.clientX, e.clientY); } catch (err) { console.error(err); clearMarks(); }
+    }
+    D = null;
+  };
+  document.addEventListener('pointerup', up, true);
+  document.addEventListener('pointercancel', up, true);
+  document.addEventListener('click', e => {
+    if (Date.now() < suppress && !(e.target.closest && e.target.closest('#dpop,#rwchip'))) { e.stopPropagation(); e.preventDefault(); suppress = 0; }
+  }, true);
+
+  // ---------------------------------------------------------------- after each paint: ready pulse and rewind chip
+  function diffInst(p, q) {
+    if (!p !== !q) return true;
+    if (!p) return false;
+    return p.c.name !== q.c.name || p.hp !== q.hp || p.fl.att !== q.fl.att || p.att.length !== q.att.length || !!p.fl.guard !== !!q.fl.guard;
+  }
+  function lastSpot() {
+    const prev = UNDO[UNDO.length - 1];
+    if (!prev) return null;
+    for (const [pi, side] of [[ME, 'me'], [1 - ME, 'opp']]) {
+      const a = prev.p[pi], b = G.p[pi];
+      if (diffInst(a.pd[0], b.pd[0])) return document.querySelector('#z-' + side + ' [data-slot="' + side + '-pd"]');
+      for (let k = 0; k < Math.max(a.im.length, b.im.length); k++)
+        if (diffInst(a.im[k], b.im[k])) return document.querySelector('#z-' + side + ' [data-slot="' + side + '-' + (k + 1) + '"]');
+    }
+    if (prev.p[1 - ME].host !== G.p[1 - ME].host) return document.querySelector('[data-host="opp"]');
+    if (prev.p[ME].host !== G.p[ME].host) return document.querySelector('[data-host="me"]');
+    return null;
+  }
+  let chip = null;
+  function placeChip() {
+    const b = $b();
+    if (!b) return;
+    if (!chip || !chip.isConnected) {
+      chip = document.createElement('button');
+      chip.id = 'rwchip';
+      chip.addEventListener('click', e => { e.stopPropagation(); if (typeof canUndo === 'function' && canUndo()) doUndo(); });
+      b.appendChild(chip);
+    }
+    chip.textContent = '↶ ' + t('Undo', 'Annuler');
+    chip.title = t('Take back your last action', 'Reprendre votre dernière action');
+    let at = null;
+    try {
+      if (inGame() && !zoom && !(CFG && CFG.tutorial) && typeof canUndo === 'function' && canUndo() && UNDO.length && !D) at = lastSpot();
+    } catch (e) { at = null; }
+    if (!at) { chip.style.display = 'none'; return; }
+    const r = rectB(at);
+    chip.style.display = 'block';
+    chip.style.left = r.x + r.w / 2 + 'px';
+    chip.style.top = Math.max(4, r.y - 10) + 'px';
+  }
+  function marks() {
+    document.querySelectorAll('#zones .slot[data-inst]').forEach(s => {
+      const own = s.closest('#z-me');
+      s.classList.toggle('rdy', !!own && !!s.querySelector('.tag.ready'));
+      s.classList.toggle('spent', !!own && !!s.querySelector('.tag.used'));
+    });
+  }
+  setInterval(() => { if (chip && (FXN || (G && S.turn !== 0))) chip.style.display = 'none'; }, 250);
+  const paint1 = paint;
+  paint = function () {
+    const r = paint1.apply(this, arguments);
+    try { marks(); placeChip(); } catch (e) { console.warn('ctl', e); }
+    return r;
+  };
+  window.DRAGT = {handPlan, atkPlan, dmgOf, runHand, runAtk, openZoom, lastSpot};
 })();
 
 buildHome();i18nInit();OB.init();

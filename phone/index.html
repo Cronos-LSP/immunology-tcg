@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=924091f537" as="script"><link rel="preload" href="g2.js?v=b893e9bad8" as="script"><link rel="preload" href="g3.js?v=0dd2da0ac8" as="script"><link rel="preload" href="g4.js?v=c151a90eb5" as="script"><link rel="preload" href="g5.js?v=21157589f1" as="script"><link rel="preload" href="g6.js?v=a68c3157ca" as="script"><link rel="preload" href="g7.js?v=7df5ef70d4" as="script">
+<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=924091f537" as="script"><link rel="preload" href="g2.js?v=b893e9bad8" as="script"><link rel="preload" href="g3.js?v=0dd2da0ac8" as="script"><link rel="preload" href="g4.js?v=c151a90eb5" as="script"><link rel="preload" href="g5.js?v=21157589f1" as="script"><link rel="preload" href="g6.js?v=a68c3157ca" as="script"><link rel="preload" href="g7.js?v=f4700e1364" as="script">
 <title>Immunology TCG</title>
 <style>#pload{position:fixed;inset:0;z-index:2147483000;background:#0E1128;display:flex;align-items:center;justify-content:center;font-family:Figtree,system-ui,sans-serif;color:#E8EBFF}.pl-in{width:min(420px,80vw);text-align:center}.pl-t{font:800 34px 'Bricolage Grotesque',system-ui,sans-serif;margin-bottom:18px}.pl-t span{color:#FFD35A}.pl-bar{height:8px;border-radius:4px;background:#262C66;overflow:hidden}.pl-bar i{display:block;height:100%;width:0;background:#FFD35A;transition:width .2s}#pltxt{margin-top:12px;font-size:14px;color:#AEB5E8}/* Immunology TCG redesign, round 2: design tokens (extends round 1; names kept) */
 :root{
@@ -2384,13 +2384,45 @@ html.phone #obtip{width:300px}
 #zones .slot.spent .tag.used{filter:none}
 @media (prefers-reduced-motion:reduce){#zones .slot.rdy{animation:none;box-shadow:0 0 0 4px rgba(95,230,140,.6)}}
 .dzoom{cursor:pointer}
+</style><style>/* v55 phone readability: the tutorial coach and tips keep their original look and place, just bigger (scaled around their top-left corner, then kept inside the board by phoneread.js) */
+html.phone #obcoach,html.phone #obtip{scale:1.75;transform-origin:0 0}
+html.phone #obcoach.welcome{scale:1.9}
+
+/* v55 phone readability: v54 additions (AI panel, Undo chip, damage preview, attack chooser) at a readable size */
+html.phone #rwchip{scale:1.8;transform-origin:50% 100%}
+html.phone .dpv{scale:1.7;transform-origin:50% 100%}
+html.phone .dpv[style*="translate(-50%, 0"]{transform-origin:50% 0}
+html.phone #dpop{scale:1.6;transform-origin:50% 100%}
+html.phone #dpop[style*="transform: none"]{transform-origin:50% 0}
+html.phone #aip{width:326px;padding:8px 12px 10px}
+html.phone #aip .aiph{font-size:20px}
+html.phone #aip .aiph b{font-size:25px}
+html.phone #aip .aiph span{font-size:16px}
+html.phone #aip .aipt{font-size:16px;padding:3px 10px}
+html.phone #aip .aipl{font-size:15px;letter-spacing:.08em}
+html.phone #aip .aipcol{font-size:15px}
+html.phone #aip .aipn{font-size:46px}
+html.phone #aip .aipof{font-size:19px}
+html.phone #aip .pip{width:17px;height:17px}
+html.phone #aip .aipc1 .pip{width:15px;height:15px}
+html.phone #aip .aips{font-size:18px}
+html.phone #aip .aipn2{font-size:44px}
+html.phone #aip .aipdk{font-size:17px}
+html.phone #aip .aipbk i{width:17px;height:25px}
+html.phone #aip .aipx{font-size:21px}
+html.phone #aip .aipx small,html.phone #aip .aipx .aipk{font-size:16px}
+html.phone #aip .aipx.lethal{font-size:19px}
+html.phone #aip .aipsub{font-size:17px}
+html.phone #aip .aipl2{font-size:18px}
+html.phone #aip .aipc{font-size:18px}
+html.phone #aip .aipu{font-size:16px}
 </style></head>
 <body>
 <div id="pload"><div class="pl-in"><div class="pl-t">Immunology <span>TCG</span></div><div class="pl-bar"><i id="plfill"></i></div><div id="pltxt">Loading the cards…</div></div></div>
 <script>
 window.PHONE_BUILD=true;
 (function(){
-var FILES=["g1.js?v=924091f537", "g2.js?v=b893e9bad8", "g3.js?v=0dd2da0ac8", "g4.js?v=c151a90eb5", "g5.js?v=21157589f1", "g6.js?v=a68c3157ca", "g7.js?v=7df5ef70d4"], FACES="faces.json?v=c93edcf89a", SIZE=6182156, AUDIO="films_audio.js?v=63df2809fb";
+var FILES=["g1.js?v=924091f537", "g2.js?v=b893e9bad8", "g3.js?v=0dd2da0ac8", "g4.js?v=c151a90eb5", "g5.js?v=21157589f1", "g6.js?v=a68c3157ca", "g7.js?v=f4700e1364"], FACES="faces.json?v=c93edcf89a", SIZE=6182156, AUDIO="films_audio.js?v=63df2809fb";
 function txt(m){document.getElementById('pltxt').textContent=m}
 function fill(f){document.getElementById('plfill').style.width=Math.min(100,Math.round(f*100))+'%'}
 function fail(){txt('Could not load the game. Check your connection and reload the page.')}

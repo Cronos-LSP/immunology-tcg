@@ -2383,6 +2383,38 @@ html.phone #obtip{width:300px}
 #zones .slot.spent .tag.used{filter:none}
 @media (prefers-reduced-motion:reduce){#zones .slot.rdy{animation:none;box-shadow:0 0 0 4px rgba(95,230,140,.6)}}
 .dzoom{cursor:pointer}
+</style><style>/* v55 phone readability: the tutorial coach and tips keep their original look and place, just bigger (scaled around their top-left corner, then kept inside the board by phoneread.js) */
+html.phone #obcoach,html.phone #obtip{scale:1.75;transform-origin:0 0}
+html.phone #obcoach.welcome{scale:1.9}
+
+/* v55 phone readability: v54 additions (AI panel, Undo chip, damage preview, attack chooser) at a readable size */
+html.phone #rwchip{scale:1.8;transform-origin:50% 100%}
+html.phone .dpv{scale:1.7;transform-origin:50% 100%}
+html.phone .dpv[style*="translate(-50%, 0"]{transform-origin:50% 0}
+html.phone #dpop{scale:1.6;transform-origin:50% 100%}
+html.phone #dpop[style*="transform: none"]{transform-origin:50% 0}
+html.phone #aip{width:326px;padding:8px 12px 10px}
+html.phone #aip .aiph{font-size:20px}
+html.phone #aip .aiph b{font-size:25px}
+html.phone #aip .aiph span{font-size:16px}
+html.phone #aip .aipt{font-size:16px;padding:3px 10px}
+html.phone #aip .aipl{font-size:15px;letter-spacing:.08em}
+html.phone #aip .aipcol{font-size:15px}
+html.phone #aip .aipn{font-size:46px}
+html.phone #aip .aipof{font-size:19px}
+html.phone #aip .pip{width:17px;height:17px}
+html.phone #aip .aipc1 .pip{width:15px;height:15px}
+html.phone #aip .aips{font-size:18px}
+html.phone #aip .aipn2{font-size:44px}
+html.phone #aip .aipdk{font-size:17px}
+html.phone #aip .aipbk i{width:17px;height:25px}
+html.phone #aip .aipx{font-size:21px}
+html.phone #aip .aipx small,html.phone #aip .aipx .aipk{font-size:16px}
+html.phone #aip .aipx.lethal{font-size:19px}
+html.phone #aip .aipsub{font-size:17px}
+html.phone #aip .aipl2{font-size:18px}
+html.phone #aip .aipc{font-size:18px}
+html.phone #aip .aipu{font-size:16px}
 </style></head>
 <body>
 <div id="tip"></div>
@@ -26940,7 +26972,7 @@ function shareId() {
 function statsSend(row, beacon) {
   if (!SHARE_URL || shareState() !== 'yes' || !row) return;
   try {
-    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v54' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
+    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v55' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
     if (beacon && navigator.sendBeacon) {
       navigator.sendBeacon(SHARE_URL, new Blob([body], {type: 'text/plain;charset=UTF-8'})); // survives a closing tab
       return;
@@ -33014,6 +33046,48 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
     return r;
   };
   window.DRAGT = {handPlan, atkPlan, dmgOf, runHand, runAtk, openZoom, lastSpot};
+})();
+
+/* ---- v55 phone readability ---- */
+/* v55 phone readability: keep the enlarged tutorial coach and tips inside the stage (phone only) */
+(function(){
+  if (window.__phRead) return; window.__phRead = 1;
+  const st = document.getElementById('stage'); if (!st) return;
+  const isPh = () => document.documentElement.classList.contains('phone');
+  let busy = 0;
+  function clamp(n) {
+    if (busy || !isPh() || !n.isConnected || getComputedStyle(n).display === 'none') return;
+    busy = 1;
+    try {
+      const k = new DOMMatrix(getComputedStyle(st).transform).a || 1, sr = st.getBoundingClientRect(), r = n.getBoundingClientRect();
+      let dx = 0, dy = 0;
+      if (r.right > sr.right - 6) dx = sr.right - 6 - r.right;
+      if (r.left + dx < sr.left + 6) dx = sr.left + 6 - r.left;
+      if (r.bottom > sr.bottom - 6) dy = sr.bottom - 6 - r.bottom;
+      if (r.top + dy < sr.top + 6) dy = sr.top + 6 - r.top;
+      if (dx || dy) { n.style.left = (n.offsetLeft + dx / k) + 'px'; n.style.top = (n.offsetTop + dy / k) + 'px'; }
+    } finally { setTimeout(() => { busy = 0; }, 0); }
+  }
+  const watch = n => { if (n.nodeType === 1 && (n.id === 'obcoach' || n.id === 'obtip')) {
+    new MutationObserver(() => clamp(n)).observe(n, { attributes: true, attributeFilter: ['style', 'class'], childList: true });
+    setTimeout(() => clamp(n), 450); } };
+  new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(watch); }).observe(st, { childList: true });
+  [].slice.call(st.children).forEach(watch);
+})();
+
+/* v55 phone: keep the scaled attack chooser inside the board */
+(function(){
+  if (window.__phRead2) return; window.__phRead2 = 1;
+  const b = document.getElementById('board'), st = document.getElementById('stage'); if (!b || !st) return;
+  new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1 || n.id !== 'dpop' || !document.documentElement.classList.contains('phone')) return;
+    requestAnimationFrame(() => {
+      const k = new DOMMatrix(getComputedStyle(st).transform).a || 1, pr = n.getBoundingClientRect(), sr = st.getBoundingClientRect();
+      let dx = 0;
+      if (pr.left < sr.left + 4) dx = sr.left + 4 - pr.left; else if (pr.right > sr.right - 4) dx = sr.right - 4 - pr.right;
+      if (dx) n.style.left = (parseFloat(n.style.left) || 0) + dx / k + 'px';
+    });
+  }); }).observe(b, { childList: true });
 })();
 
 buildHome();i18nInit();OB.init();</script>

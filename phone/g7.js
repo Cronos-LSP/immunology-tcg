@@ -14323,7 +14323,7 @@ function shareId() {
 function statsSend(row, beacon) {
   if (!SHARE_URL || shareState() !== 'yes' || !row) return;
   try {
-    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v54' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
+    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v55' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
     if (beacon && navigator.sendBeacon) {
       navigator.sendBeacon(SHARE_URL, new Blob([body], {type: 'text/plain;charset=UTF-8'})); // survives a closing tab
       return;
@@ -20397,6 +20397,48 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
     return r;
   };
   window.DRAGT = {handPlan, atkPlan, dmgOf, runHand, runAtk, openZoom, lastSpot};
+})();
+
+/* ---- v55 phone readability ---- */
+/* v55 phone readability: keep the enlarged tutorial coach and tips inside the stage (phone only) */
+(function(){
+  if (window.__phRead) return; window.__phRead = 1;
+  const st = document.getElementById('stage'); if (!st) return;
+  const isPh = () => document.documentElement.classList.contains('phone');
+  let busy = 0;
+  function clamp(n) {
+    if (busy || !isPh() || !n.isConnected || getComputedStyle(n).display === 'none') return;
+    busy = 1;
+    try {
+      const k = new DOMMatrix(getComputedStyle(st).transform).a || 1, sr = st.getBoundingClientRect(), r = n.getBoundingClientRect();
+      let dx = 0, dy = 0;
+      if (r.right > sr.right - 6) dx = sr.right - 6 - r.right;
+      if (r.left + dx < sr.left + 6) dx = sr.left + 6 - r.left;
+      if (r.bottom > sr.bottom - 6) dy = sr.bottom - 6 - r.bottom;
+      if (r.top + dy < sr.top + 6) dy = sr.top + 6 - r.top;
+      if (dx || dy) { n.style.left = (n.offsetLeft + dx / k) + 'px'; n.style.top = (n.offsetTop + dy / k) + 'px'; }
+    } finally { setTimeout(() => { busy = 0; }, 0); }
+  }
+  const watch = n => { if (n.nodeType === 1 && (n.id === 'obcoach' || n.id === 'obtip')) {
+    new MutationObserver(() => clamp(n)).observe(n, { attributes: true, attributeFilter: ['style', 'class'], childList: true });
+    setTimeout(() => clamp(n), 450); } };
+  new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(watch); }).observe(st, { childList: true });
+  [].slice.call(st.children).forEach(watch);
+})();
+
+/* v55 phone: keep the scaled attack chooser inside the board */
+(function(){
+  if (window.__phRead2) return; window.__phRead2 = 1;
+  const b = document.getElementById('board'), st = document.getElementById('stage'); if (!b || !st) return;
+  new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1 || n.id !== 'dpop' || !document.documentElement.classList.contains('phone')) return;
+    requestAnimationFrame(() => {
+      const k = new DOMMatrix(getComputedStyle(st).transform).a || 1, pr = n.getBoundingClientRect(), sr = st.getBoundingClientRect();
+      let dx = 0;
+      if (pr.left < sr.left + 4) dx = sr.left + 4 - pr.left; else if (pr.right > sr.right - 4) dx = sr.right - 4 - pr.right;
+      if (dx) n.style.left = (parseFloat(n.style.left) || 0) + dx / k + 'px';
+    });
+  }); }).observe(b, { childList: true });
 })();
 
 buildHome();i18nInit();OB.init();

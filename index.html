@@ -6767,7 +6767,8 @@ function hostAtkOk(x, ai) {
   return !x.fl.mal && a[0] !== 'Guard' && a[2] > 0 && x.c.name !== 'Germinal center B cell' && x.c.name !== 'Bone marrow transplant';
 }
 function hostDmg(g, pi, x, ai) {
-  let base = x.c.atks[ai][2] - (x.fl.weak || 0);
+  let base = x.c.atks[ai][2] - (x.fl.weak || 0) + (x.fl.shm || 0); // shm: Somatic hypermutation boost / bnAb aura
+  if (x.c.name === 'Long-lived plasma cell') base += 10 * g.p[pi].kills;
   if (surgeFor(g, pi, x.c)) base += SURGE_DMG;
   const xv = g.cfg && g.cfg.xv;
   if (xv && xv.t2d && x.c.tier === 2) base += xv.t2d;
@@ -6809,10 +6810,8 @@ function doAttack(g, pi, x, ai, t) {
   x.fl.att = g.t;
   L(g, `${nm(g, pi)}'s ${n} uses ${a[0]}.`);
   if (t === 'host') {
-    if (g.cfg && g.cfg.xv) {
-      hostHit(g, pi, x, hostDmg(g, pi, x, ai));
-      x.fl.weak = 0;
-    } else hostHit(g, pi, x, a[2]);
+    hostHit(g, pi, x, hostDmg(g, pi, x, ai)); // v58: the Host takes the same damage as the preview (licence, affinity, Tfh... included)
+    x.fl.weak = 0;
     return;
   }
   if (t) EV(g, {t: 'atk', from: posOf(g, x), to: posOf(g, t), fam: famOf(c)});

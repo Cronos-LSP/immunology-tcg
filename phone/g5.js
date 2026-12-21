@@ -811,6 +811,15 @@ function hostHTML(p, side, adj) {
 let HANDX = 0;
 const SWIPE = () => Math.min(innerWidth / 1440, innerHeight / 900) < 0.6;
 // v31: one short line about what a hand card does, shown on a ribbon at the bottom of the card
+function capShort(t) { // phone: shorter hand captions (the full text is in the card panel)
+  if (!SWIPE()) return t;
+  t = t.replace(/\s*\([^)]*\)/g, '')
+    .replace(/^Au début de votre tour,? ?/i, 'Début de tour : ').replace(/^À la pose,? ?/i, 'À la pose : ').replace(/^Quand (il|elle) attaque,? ?/i, 'À l\'attaque, ')
+    .replace(/^At the start of your turn,? ?/i, 'Turn start: ').replace(/^When played,? ?/i, 'On play: ').replace(/^When (it|this) attacks,? ?/i, 'On attack, ')
+    .replace(/ (jusqu'à|until) .*$/i, '').replace(/ (et|and) (piochez|draw) .*$/i, '').replace(/^Son attaque applique une charge d'inflammation.*$/i, 'Attaque : inflammation').replace(/^Its attack (applies|adds) .*Inflammation.*$/i, 'Attack: Inflammation')
+    .replace(/(\S) ?; .*$/, '$1').replace(/;$/, '');
+  return t.trim();
+}
 function handLine(c) {
   if (c.fx) {
     const t = c.fx.replace(/^Choose one: /, '');
@@ -898,7 +907,7 @@ function handHTML(me) {
         '">' +
         (afford ? lab : 'needs ' + (cs - me.ap)) +
         '</span><span class="fxl">' +
-        esc(handLine(c)) +
+        esc(capShort(handLine(c))) +
         '</span></span></button>'
       );
     })
@@ -1761,6 +1770,19 @@ function hidePeek() {
       el.style.setProperty('--x', x.toFixed(1) + 'px');
       el.classList.toggle('offs', x < 18 - cw * 0.45 || x > 18 + w + 10);
     });
+    document.documentElement.classList.toggle('hswipe', SWIPE());
+    if (SWIPE()) document.querySelectorAll('#hand .hand-slot .tab').forEach(t => { // phone: name fits the card width (shrinks, then ellipsis)
+      const sp = t.querySelector('span'); if (!sp) return;
+      let f = 16; t.style.fontSize = f + 'px'; sp.style.maxWidth = '';
+      while (sp.scrollWidth > sp.clientWidth + 1 && f > 13) { f -= 0.5; t.style.fontSize = f + 'px'; }
+    });
+    // phone: arrows telling that more cards are hidden on that side (scroll the hand sideways)
+    const hz = document.querySelector('.hand-zone');
+    if (hz) {
+      ['l', 'r'].forEach(k => { if (!hz.querySelector('.hmore.' + k)) { const a = document.createElement('div'); a.className = 'hmore ' + k; a.textContent = k === 'l' ? '‹' : '›'; a.setAttribute('aria-hidden', 'true'); hz.appendChild(a); } });
+      hz.querySelector('.hmore.l').classList.toggle('on', SWIPE() && HANDX < -6);
+      hz.querySelector('.hmore.r').classList.toggle('on', SWIPE() && HANDX > w - tot + 6);
+    }
   };
   document.addEventListener('pointerdown', e => {
     if (!G || !SWIPE() || !e.target.closest('.hand-zone')) return;
@@ -1779,6 +1801,7 @@ function hidePeek() {
   const up = () => {
     d = null;
   };
+  { const hd = document.getElementById('hand'); if (hd) new MutationObserver(() => { if (G && SWIPE()) place(); else document.querySelectorAll('.hand-zone .hmore.on').forEach(x => x.classList.remove('on')); }).observe(hd, { childList: true }); }
   document.addEventListener('pointerup', up);
   document.addEventListener('pointercancel', up);
   document.addEventListener(

@@ -5247,6 +5247,7 @@ function frSwap() {
     if (TUTORIALS[k]) Object.assign(TUTORIALS[k], FR_TUT[k]);
   }
   document.title = 'Immunology TCG';
+  if (typeof frCards === 'function') frCards();
 }
 function i18nInit() {
   const b = document.getElementById('langb');
@@ -18967,7 +18968,7 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
       esc(typ) +
       '</div>' +
       (atk ? '<div class="prsec">' + atk + '</div>' : '') +
-      (c.fx ? '<p class="prfx">' + esc(gk(c.fx)) + '</p>' : '') +
+      (c.fx ? '<p class="prfx">' + esc(gk(typeof frFx === 'function' ? frFx(c) : c.fx)) + '</p>' : '') +
       (c.from && c.from.length ? '<p class="prfrom">' + T('Evolves from ', 'Évolue depuis ') + esc(c.from.join(', ')) + '</p>' : '') +
       '<p class="prhint">' + T('Tap the picture to enlarge', 'Touchez l’image pour agrandir') + '</p>'
     );

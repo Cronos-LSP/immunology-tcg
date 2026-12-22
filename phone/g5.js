@@ -882,11 +882,6 @@ function handHTML(me) {
         'px;--ch:' +
         ch +
         'px">' +
-        '<span class="tab"><b aria-hidden="true">' +
-        LETTER[k] +
-        '</b><span>' +
-        esc(TXT59[lang59()][c.id] ? TXT59[lang59()][c.id][0] : plain(c.name)) +
-        '</span></span>' +
         '<span class="cimg"><img alt="" src="' +
         cardURL(c.id) +
         '"><span class="cost pill-ap ' +

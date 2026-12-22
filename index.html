@@ -10105,11 +10105,6 @@ function handHTML(me) {
         'px;--ch:' +
         ch +
         'px">' +
-        '<span class="tab"><b aria-hidden="true">' +
-        LETTER[k] +
-        '</b><span>' +
-        esc(TXT59[lang59()][c.id] ? TXT59[lang59()][c.id][0] : plain(c.name)) +
-        '</span></span>' +
         '<span class="cimg"><img alt="" src="' +
         cardURL(c.id) +
         '"><span class="cost pill-ap ' +
@@ -26954,7 +26949,7 @@ function muTick() {
   }
 }
 // v59b: recorded music. [loop start, loop end] in seconds; the seams are baked in the files (cu/v59b/loops.py, danger.py)
-const MREC = {menu: [42.62, 116.9066], duel: [19.31, 109.31], danger: [23.4435, 53.9245]};
+const MREC = {menu: [42.62, 116.9066], duel: [19.31, 109.31, 1], duel2: [20.07, 54.3533, 2], duel3: [2.43, 37.3408, 2], danger: [23.4435, 53.9245]}; // third number: how many times a duel track plays before the next one
 const MBUF = {}; // key -> AudioBuffer, 'load', or the time of the last failure
 function recLoad(k) {
   if (MBUF[k] === 'load' || MBUF[k] instanceof AudioBuffer) return;
@@ -26975,49 +26970,78 @@ function recLoad(k) {
       muSync(); // offline or one-file copy: the generated music plays instead
     });
 }
-function recStop(sec) {
+function recStop(sec, at) {
   const r = MU.rec;
   if (!r) return;
   MU.rec = null;
-  r.g.gain.setTargetAtTime(0, MU.ctx.currentTime, sec / 3);
-  r.s.stop(MU.ctx.currentTime + sec * 2);
+  const t = at || MU.ctx.currentTime;
+  r.g.gain.setTargetAtTime(0, t, sec / 3);
+  r.s.stop(t + sec * 2);
 }
-function recPlay(k) {
+function recPlay(k, at) {
   if (!muInit()) return;
   if (MU.ctx.state === 'suspended') MU.ctx.resume();
   clearInterval(MU.timer);
   MU.timer = 0;
   MU.theme = null;
   if (!MU.rec || MU.rec.k !== k) {
-    const t = MU.ctx.currentTime,
+    const t = Math.max(at || 0, MU.ctx.currentTime),
       s = MU.ctx.createBufferSource(),
       g = MU.ctx.createGain(),
       first = !MU.rec;
-    recStop(0.9);
+    recStop(0.9, at ? t : 0);
     s.buffer = MBUF[k];
     s.loop = true;
     s.loopStart = MREC[k][0];
     s.loopEnd = MREC[k][1];
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.7, t + (first ? 0.3 : 0.9));
+    g.gain.linearRampToValueAtTime(0.7, t + (at ? 0.04 : first ? 0.3 : 0.9));
     s.connect(g);
     g.connect(MU.out);
-    s.start();
-    MU.rec = {k, s, g};
+    s.start(t);
+    MU.rec = {k, s, g, t0: t};
     for (const o in MBUF) if (o !== k && MBUF[o] instanceof AudioBuffer && (k === 'menu') !== (o === 'menu')) delete MBUF[o]; // keep only the tracks of this screen in memory
   }
   muGain();
+}
+// duel music: three tracks take turns, about 1 min 10 to 1 min 50 each; the change falls on the bar. A new duel, or the return from the tense track, starts with the next one
+const MDUEL = ['duel', 'duel2', 'duel3'];
+const muNext = k => {
+  for (let i = 1; i <= MDUEL.length; i++) {
+    const n = MDUEL[(MDUEL.indexOf(k) + i) % MDUEL.length];
+    if (typeof MBUF[n] !== 'number') return n; // a track that could not be loaded is skipped
+  }
+  return 'duel';
+};
+function muDuel() {
+  const r = MU.rec;
+  if (!r || !MDUEL.includes(r.k)) return MU.nextDuel || (MU.nextDuel = muNext(MU.lastDuel));
+  const [a, b, x] = MREC[r.k], end = r.t0 + b + (x - 1) * (b - a), o = muNext(r.k), now = MU.ctx.currentTime;
+  recLoad(o);
+  if (o !== r.k && MBUF[o] instanceof AudioBuffer && now > end - 1.6) {
+    let at = end;
+    while (at < now + 0.05) at += b - a; // late (page hidden, slow download): wait for the next bar line of the loop
+    if (at - now < 1.6) {
+      recPlay(o, at);
+      return o;
+    }
+  }
+  return r.k;
+}
+// the end of a duel: the music stops so the win or defeat jingle is heard; it comes back with the next duel or the menu
+function muEnded() {
+  return muScreen() === 'game' && typeof G !== 'undefined' && !!G && !!G.over;
 }
 // the tense track: a Host at 25% or less, or a side one kill from the end (it goes back only above 35%)
 function muDanger() {
   if (typeof G === 'undefined' || !G || !G.p) return false;
   const was = MU.rec && MU.rec.k === 'danger';
-  if (G.over) return was;
   return G.p.some((p, i) => p.host <= (p.hmax || HOST) * (was ? 0.35 : 0.25) || (winOf(G, i) > 1 && p.kills === winOf(G, i) - 1));
 }
 setInterval(() => {
-  if (MU.on && MU.set === 'rec' && !MU.preview && !document.hidden && muScreen() === 'game' && !MU.force && MU.ctx) muSync();
-}, 700);
+  if (!MU.on || !MU.ctx || MU.preview || document.hidden || muScreen() !== 'game') return;
+  if (muEnded() ? MU.rec || MU.theme : MU.set === 'rec' && !MU.force) muSync();
+}, 400);
 function muPlay(key) {
   if (!muInit()) return;
   if (MU.ctx.state === 'suspended') MU.ctx.resume();
@@ -27051,11 +27075,21 @@ function muSync() {
     muStop();
     return;
   }
+  if (muEnded()) {
+    muStop();
+    if (MU.out) MU.out.gain.setTargetAtTime(0, MU.ctx.currentTime, 0.12);
+    return;
+  }
   const scr = muScreen();
   if (MU.set === 'rec' && !MU.force) {
-    const k = scr !== 'game' ? 'menu' : muDanger() ? 'danger' : 'duel';
+    let k = scr !== 'game' ? 'menu' : muDanger() ? 'danger' : muDuel();
+    if (MDUEL.includes(k)) {
+      if (typeof MBUF[k] === 'number') k = muNext(k);
+      if (MBUF[k] instanceof AudioBuffer) (MU.lastDuel = k), (MU.nextDuel = null);
+      else MU.nextDuel = k;
+    }
     recLoad(k);
-    if (scr === 'game') recLoad(k === 'duel' ? 'danger' : 'duel');
+    if (scr === 'game') recLoad(k === 'danger' ? muNext(MU.lastDuel) : 'danger');
     if (MBUF[k] instanceof AudioBuffer) return recPlay(k);
     if (MBUF[k] === 'load') return;
   }

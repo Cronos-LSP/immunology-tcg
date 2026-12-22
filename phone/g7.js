@@ -616,8 +616,7 @@ function vDecks() {
     mine = Object.keys(dk),
     tiles = [
       ['Deck builder', 'Constructeur de deck', 'Build a 40-card deck: 8 Pathogen/Disease cards and 32 immune cards.', 'Construisez un deck de 40 cartes : 8 pathogènes/maladies et 32 cartes immunitaires.', 'builder', 'deck', '#5CC8F0'],
-      ['Evolution tree', 'Arbre d’évolution', 'Who evolves from whom, lineage by lineage.', 'Qui évolue de qui, lignée par lignée.', 'tree', 'tree', '#3FBF6F'],
-      ['Card gallery', 'Galerie des cartes', 'All the cards, with a search and a filter by type.', 'Toutes les cartes, avec une recherche et un filtre par type.', 'gallery', 'coll', '#FFD35A']
+      ['Evolution tree', 'Arbre d’évolution', 'Who evolves from whom, lineage by lineage.', 'Qui évolue de qui, lignée par lignée.', 'tree', 'tree', '#3FBF6F']
     ];
   const row = (key, name, sub, ldr, c, play, edit) =>
     '<div class="drow" style="--c:' + c + '">' + (ldr && leaderURL(ldr) ? '<img alt="" src="' + leaderURL(ldr) + '">' : '<i class="dnol"></i>') +
@@ -627,7 +626,7 @@ function vDecks() {
   return (
     '<h1>' + L2('Decks', 'Decks') + '</h1>' +
     '<p class="lead">' + L2('Your decks, the standard decks, and the tools to build and study them.', 'Vos decks, les decks standard, et les outils pour les construire et les étudier.') + '</p>' +
-    '<div class="dgrid dg3">' +
+    '<div class="dgrid dg2">' +
     tiles.map(c => '<button class="case dtile" style="--c:' + c[6] + '" data-hgo="' + c[4] + '"><span class="ic">' + dIcon(c[5]) + '</span><h2>' + (fr ? c[1] : c[0]) + '</h2><p>' + (fr ? c[3] : c[2]) + '</p></button>').join('') +
     '</div><div class="dcols"><section><h3>' + L2('My decks', 'Mes decks') + '</h3>' +
     (mine.length
@@ -1660,6 +1659,7 @@ function vQuiz() {
     document.body.appendChild(zz);
     bindTilt(zz);
   };
+  window.cardZoom = open;
   document.addEventListener('mouseover', e => { const i = e.target.closest && e.target.closest('#menu .thumbs img'); hov = i ? i.src : hov; });
   document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('#menu .thumbs img')) hov = null; });
   document.addEventListener('keydown', e => {
@@ -4948,7 +4948,7 @@ const FR_TUT = {
   },
   'T Th1/CD8': {
     title: 'Amorcer, licencier, épuiser',
-    text: "Préparer, puis frapper fort. Jouez d'abord vos cellules T naïves gratuites et vos cellules dendritiques immatures ; faites évoluer une DC mature et jouez Présentation croisée pour donner la licence à vos cellules CD8 (+20 dégâts, et vous piochez une carte). Une Th1 sur le plateau donne Tueur en série : une cellule CD8 qui détruit une carte peut attaquer encore. IL-2 fait évoluer gratuitement une de vos cellules de niveau 1 en niveau 2 et Anti-CD28 permet à une cellule T qui a déjà attaqué de frapper une seconde fois. Vos maladies (hépatite virale chronique, diabète de type 1) activent l'Épuisement avec 2 cellules CD8 sur le plateau : leur attaque payée étourdit la carte touchée. Les pathogènes coûtent des cartes : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2. Leader : faites évoluer une DC mature en cDC1 ; chaque lymphocyte CD8 que vous posez est licencié aussitôt."
+    text: "Préparer, puis frapper fort. Jouez d'abord vos cellules T naïves gratuites et vos cellules dendritiques immatures ; faites évoluer une DC mature et jouez Présentation croisée pour donner la licence à vos cellules CD8 (+20 dégâts et +20 PV, et vous piochez une carte). Une Th1 sur le plateau donne Tueur en série : une cellule CD8 qui détruit une carte peut attaquer encore. IL-2 fait évoluer gratuitement une de vos cellules de niveau 1 en niveau 2 et Anti-CD28 permet à une cellule T qui a déjà attaqué de frapper une seconde fois. Vos maladies (hépatite virale chronique, diabète de type 1) activent l'Épuisement avec 2 cellules CD8 sur le plateau : leur attaque payée étourdit la carte touchée. Les pathogènes coûtent des cartes : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2. Leader : faites évoluer une DC mature en cDC1 ; chaque lymphocyte CD8 que vous posez est licencié aussitôt."
   }
 };
 // v49g: French for the Immunopedia concept pages and page labels, the card-page game lines, the roguelike start page and the music descriptions
@@ -13829,7 +13829,7 @@ function muTick() {
   }
 }
 // v59b: recorded music. [loop start, loop end] in seconds; the seams are baked in the files (cu/v59b/loops.py, danger.py)
-const MREC = {menu: [42.62, 116.9066], duel: [19.31, 109.31, 1], duel2: [20.07, 54.3533, 2], duel3: [2.43, 37.3408, 2], danger: [23.4435, 53.9245]}; // third number: how many times a duel track plays before the next one
+const MREC = {menu: [42.62, 116.9066, 1], menu2: [22.12, 79.2484, 1], duel: [19.31, 109.31, 1], duel2: [20.07, 54.3533, 2], danger: [23.4435, 53.9245]}; // third number: how many times a track plays before the next one
 const MBUF = {}; // key -> AudioBuffer, 'load', or the time of the last failure
 function recLoad(k) {
   if (MBUF[k] === 'load' || MBUF[k] instanceof AudioBuffer) return;
@@ -13869,30 +13869,47 @@ function recPlay(k, at) {
       s = MU.ctx.createBufferSource(),
       g = MU.ctx.createGain(),
       first = !MU.rec;
-    recStop(0.9, at ? t : 0);
+    const soft = at && MMENU.includes(k); // the menu tracks melt into each other, the duel tracks change on the bar
+    recStop(soft ? 3 : 0.9, at ? t : 0);
     s.buffer = MBUF[k];
     s.loop = true;
     s.loopStart = MREC[k][0];
     s.loopEnd = MREC[k][1];
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.7, t + (at ? 0.04 : first ? 0.3 : 0.9));
+    g.gain.linearRampToValueAtTime(0.7, t + (soft ? 1.2 : at ? 0.04 : first ? 0.3 : 0.9));
     s.connect(g);
     g.connect(MU.out);
     s.start(t);
     MU.rec = {k, s, g, t0: t};
-    for (const o in MBUF) if (o !== k && MBUF[o] instanceof AudioBuffer && (k === 'menu') !== (o === 'menu')) delete MBUF[o]; // keep only the tracks of this screen in memory
+    for (const o in MBUF) if (o !== k && MBUF[o] instanceof AudioBuffer && MMENU.includes(k) !== MMENU.includes(o)) delete MBUF[o]; // keep only the tracks of this screen in memory
   }
   muGain();
 }
-// duel music: three tracks take turns, about 1 min 10 to 1 min 50 each; the change falls on the bar. A new duel, or the return from the tense track, starts with the next one
-const MDUEL = ['duel', 'duel2', 'duel3'];
-const muNext = k => {
-  for (let i = 1; i <= MDUEL.length; i++) {
-    const n = MDUEL[(MDUEL.indexOf(k) + i) % MDUEL.length];
+// duel music: two tracks take turns, about 1 min 30 to 1 min 50 each; the change falls on the bar. A new duel, or the return from the tense track, starts with the next one
+const MDUEL = ['duel', 'duel2'],
+  MMENU = ['menu', 'menu2']; // the menu does the same: about 3 min 15 before anything comes back
+const muNext = (k, L = MDUEL) => {
+  for (let i = 1; i <= L.length; i++) {
+    const n = L[(L.indexOf(k) + i) % L.length];
     if (typeof MBUF[n] !== 'number') return n; // a track that could not be loaded is skipped
   }
-  return 'duel';
+  return L[0];
 };
+function muMenu() {
+  const r = MU.rec;
+  if (!r || !MMENU.includes(r.k)) return muNext(MU.lastMenu, MMENU);
+  const [a, b] = MREC[r.k], end = r.t0 + b, o = muNext(r.k, MMENU), now = MU.ctx.currentTime;
+  if (now > end - 40) recLoad(o); // not before: most visits to the menu are short
+  if (o !== r.k && MBUF[o] instanceof AudioBuffer && now > end - 1.6) {
+    let at = end;
+    while (at < now + 0.05) at += b - a;
+    if (at - now < 1.6) {
+      recPlay(o, at);
+      return o;
+    }
+  }
+  return r.k;
+}
 function muDuel() {
   const r = MU.rec;
   if (!r || !MDUEL.includes(r.k)) return MU.nextDuel || (MU.nextDuel = muNext(MU.lastDuel));
@@ -13919,7 +13936,11 @@ function muDanger() {
   return G.p.some((p, i) => p.host <= (p.hmax || HOST) * (was ? 0.35 : 0.25) || (winOf(G, i) > 1 && p.kills === winOf(G, i) - 1));
 }
 setInterval(() => {
-  if (!MU.on || !MU.ctx || MU.preview || document.hidden || muScreen() !== 'game') return;
+  if (!MU.on || !MU.ctx || MU.preview || document.hidden) return;
+  if (muScreen() !== 'game') {
+    if (MU.set === 'rec' && MU.rec) muSync();
+    return;
+  }
   if (muEnded() ? MU.rec || MU.theme : MU.set === 'rec' && !MU.force) muSync();
 }, 400);
 function muPlay(key) {
@@ -13962,7 +13983,7 @@ function muSync() {
   }
   const scr = muScreen();
   if (MU.set === 'rec' && !MU.force) {
-    let k = scr !== 'game' ? 'menu' : muDanger() ? 'danger' : muDuel();
+    let k = scr !== 'game' ? muMenu() : muDanger() ? 'danger' : muDuel();
     if (MDUEL.includes(k)) {
       if (typeof MBUF[k] === 'number') k = muNext(k);
       if (MBUF[k] instanceof AudioBuffer) (MU.lastDuel = k), (MU.nextDuel = null);
@@ -13970,7 +13991,10 @@ function muSync() {
     }
     recLoad(k);
     if (scr === 'game') recLoad(k === 'danger' ? muNext(MU.lastDuel) : 'danger');
-    if (MBUF[k] instanceof AudioBuffer) return recPlay(k);
+    if (MBUF[k] instanceof AudioBuffer) {
+      if (MMENU.includes(k)) MU.lastMenu = k;
+      return recPlay(k);
+    }
     if (MBUF[k] === 'load') return;
   }
   muPlay(scr === 'game' ? MU.force || MU.game : MU.menu);

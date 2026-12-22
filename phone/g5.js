@@ -7,7 +7,7 @@
  },
  "T Th1/CD8": {
   "title": "Prime, license, exhaust",
-  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage, and you draw a card). A Th1 on the board gives Serial killing: a CD8 cell that destroys a card can attack again. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, and Anti-CD28 lets a T cell that already attacked hit a second time. Your Diseases (Chronic viral hepatitis, Type 1 diabetes) turn on Exhaustion when 2 CD8 cells are on your board: their paid attack stuns the card it hits. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
+  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage and +20 HP, and you draw a card). A Th1 on the board gives Serial killing: a CD8 cell that destroys a card can attack again. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, and Anti-CD28 lets a T cell that already attacked hit a second time. Your Diseases (Chronic viral hepatitis, Type 1 diabetes) turn on Exhaustion when 2 CD8 cells are on your board: their paid attack stuns the card it hits. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
  },
  "T Th17/inflammation": {
   "title": "Mark, then swarm",
@@ -187,7 +187,7 @@ const TUTORIALS = {
  },
  "T Th1/CD8": {
   "title": "Prime, license, exhaust",
-  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage, and you draw a card). A Th1 on the board gives Serial killing: a CD8 cell that destroys a card can attack again. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, and Anti-CD28 lets a T cell that already attacked hit a second time. Your Diseases (Chronic viral hepatitis, Type 1 diabetes) turn on Exhaustion when 2 CD8 cells are on your board: their paid attack stuns the card it hits. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
+  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage and +20 HP, and you draw a card). A Th1 on the board gives Serial killing: a CD8 cell that destroys a card can attack again. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, and Anti-CD28 lets a T cell that already attacked hit a second time. Your Diseases (Chronic viral hepatitis, Type 1 diabetes) turn on Exhaustion when 2 CD8 cells are on your board: their paid attack stuns the card it hits. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
  },
  "T Th17/inflammation": {
   "title": "Mark, then swarm",

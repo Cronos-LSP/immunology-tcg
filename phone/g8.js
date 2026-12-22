@@ -257,3 +257,204 @@ html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30
   window.HUD59 = {run};
   H.classList.add('hud59');
 })();
+/* ---- v62 menus: way back in the Immunopedia, bigger Collection with search and filter, deck guides, deck list as cards, In vitro lab in full screen ---- */
+(function () {
+  const im = n => (C[n] ? '<img class="cz" loading="lazy" alt="' + esc(n) + '" src="' + cardURL(C[n].id) + '">' : '');
+  const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const nm59 = c => (TXT59[lang59()][c.id] ? TXT59[lang59()][c.id][0] : plain(c.name));
+  document.addEventListener('click', e => {
+    const i = e.target.closest && e.target.closest('img.cz');
+    if (i && window.cardZoom) { e.stopPropagation(); cardZoom(i.src); }
+  }, true);
+
+  // ---------- Immunopedia: always a way back (the page before, the Collection, the quiz, or the menu)
+  const PB = [], VN = {coll: ['the collection', 'à la collection'], quiz: ['the quiz', 'au quiz'], tut: ['the tutorial', 'au tutoriel'], gloss: ['the glossary', 'au glossaire'], howto: ['How to play', 'aux règles'], decks: ['the decks', 'aux decks']};
+  const top0 = () => ['.view', '.thumbs', '.article', '.plist', '#plist'].map(s => { const x = document.querySelector('#menu ' + s); return [s, x ? x.scrollTop : 0]; });
+  document.addEventListener('click', e => {
+    const t = e.target, b = t.closest && t.closest('#menu [data-page]');
+    if (b) {
+      if (HS.view === 'pedia' && HS.page === b.dataset.page) return;
+      PB.push({v: HS.view, p: HS.page, s: top0()});
+      if (PB.length > 40) PB.shift();
+    } else if (t.closest && t.closest('#menu #nav [data-view],#menu .rail [data-view]')) PB.length = 0;
+  }, true);
+  document.addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest('[data-pback]')) return;
+    const p = PB.pop();
+    if (p) { HS.view = p.v; HS.page = p.p; }
+    else if (HS.page) HS.page = '';
+    else HS.view = 'home';
+    buildHome();
+    if (p) p.s.forEach(([s, y]) => { const x = document.querySelector('#menu ' + s); if (x) x.scrollTop = y; });
+  });
+  const oP = VIEWS.pedia;
+  VIEWS.pedia = function () {
+    const p = PB[PB.length - 1], l = p ? (p.v === 'pedia' ? L2('Back', 'Retour') : VN[p.v] ? L2('Back to ' + VN[p.v][0], 'Retour ' + VN[p.v][1]) : L2('Back', 'Retour')) : HS.page ? L2('Back', 'Retour') : L2('Back to the menu', 'Retour au menu');
+    return oP().replace(/<article class="article"[^>]*>/, m => m + '<button class="pback" data-pback><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' + l + '</button>');
+  };
+
+  // ---------- Collection: five cards per row, with the search and the filter of the old gallery
+  const CF = [['', 'All', 'Toutes'], ['Cell', 'Cells', 'Cellules'], ['Molecule', 'Molecules', 'Molécules'], ['Antibody / complement', 'Antibodies', 'Anticorps'], ['Pathogen', 'Pathogens', 'Pathogènes'], ['Disease', 'Diseases', 'Maladies']];
+  const thumbs = () => {
+    const f = HS.cf || '', q = fold(HS.cq || '').trim(), L = CARDL.filter(c => (!f || c.cat === f) && (!q || (PROG.seen[c.id] && (fold(c.name).includes(q) || fold(nm59(c)).includes(q)))));
+    return L.length ? L.map(c => (PROG.seen[c.id] ? '<img loading="lazy" alt="' + esc(c.name) + '" title="' + esc(nm59(c)) + '" data-page="' + esc(c.name) + '" data-jump src="' + cardURL(c.id) + '">' : silHTML(c))).join('') : '<p class="cnone">' + L2('No discovered card matches.', 'Aucune carte découverte ne correspond.') + '</p>';
+  };
+  const oC = VIEWS.coll;
+  VIEWS.coll = function () {
+    const h = oC(), i = h.indexOf('<div class="thumbs">');
+    return h.slice(0, i).replace(/<p class="lead">[^<]*<\/p>/, '<p class="lead">' + (matchMedia('(hover:none)').matches ? L2('Cards you have played. Tap one to open its Immunopedia page.', 'Les cartes que vous avez jouées. Touchez-en une pour ouvrir sa page d’Immunopédia.') : L2('Cards you have played. Click one to open its Immunopedia page, or press Z over it to enlarge it.', 'Les cartes que vous avez jouées. Cliquez pour ouvrir leur page d’Immunopédia, ou appuyez sur Z pour les agrandir.')) + '</p>') +
+      '<div class="cwrap"><div class="ctool"><div class="cfchips" role="group">' + CF.map(c => '<button data-cf="' + c[0] + '" aria-pressed="' + ((HS.cf || '') === c[0]) + '">' + L2(c[1], c[2]) + '</button>').join('') + '</div><input id="cq" type="search" placeholder="' + L2('Search a card', 'Chercher une carte') + '" aria-label="' + L2('Search a card', 'Chercher une carte') + '" value="' + esc(HS.cq || '') + '"></div><div class="thumbs">' + thumbs() + '</div></div></div>';
+  };
+  const reTh = () => { const x = document.querySelector('#menu .thumbs'); if (x) { x.innerHTML = thumbs(); x.scrollTop = 0; } };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-cf]');
+    if (!b) return;
+    HS.cf = b.dataset.cf;
+    b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    reTh();
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'cq') { HS.cq = e.target.value; reTh(); } });
+
+  // ---------- Learn the decks: three steps with their cards, the combos, the weak point. Texts: [English, French]
+  const CTL = 'Cytotoxic T lymphocyte (CTL)';
+  const LRN = {
+    'Myeloid tank': {
+      goal: ['Outlast the enemy behind Guard cells, set their board on fire with Inflammation, then cash it in.', 'Tenez bon derrière vos cellules Garde, enflammez le plateau adverse, puis encaissez.'],
+      steps: [
+        [['Build the wall', 'Monter le mur'], ['Kupffer cell', 'Alveolar macrophage', 'Inflammatory monocyte'], ['Your Tier 1 cells are free. Play two each turn and keep one on Guard: enemies must attack it first, and Guard heals your Host by 10.', 'Vos cellules de palier 1 sont gratuites. Posez-en deux par tour et gardez-en une en Garde : l’ennemi doit l’attaquer d’abord, et la Garde soigne votre hôte de 10.']],
+        [['Spread Inflammation', 'Propager l’inflammation'], ['M1 macrophage', 'Trained macrophage', 'TNF'], ['Evolve into M1 or Trained macrophages: 50 damage, plus one Inflammation stack. Each stack deals 10 damage a turn, up to 3 stacks. TNF also hits the enemy Host for 20.', 'Évoluez en macrophages M1 ou entraînés : 50 dégâts, plus une charge d’inflammation. Chaque charge inflige 10 dégâts par tour, 3 charges au maximum. Le TNF touche aussi l’hôte adverse pour 20.']],
+        [['Cash it in', 'Encaisser'], ['Cytokine storm', 'Vascular leak', 'Multinucleated giant cell'], ['Cytokine storm: 30 damage per stack, 60 on Pathogens and Diseases. Vascular leak: 20 to the enemy Host per stack, 60 at most.', 'Tempête de cytokines : 30 dégâts par charge, 60 sur les pathogènes et maladies. Fuite vasculaire : 20 à l’hôte adverse par charge, 60 au maximum.']]],
+      combos: [
+        [['Flare', 'Poussée'], ['Atherosclerosis', 'Macrophage'], ['With 3 macrophages, monocytes or neutrophils on your board, Atherosclerosis and Rheumatoid arthritis hit 20 harder.', 'Avec 3 macrophages, monocytes ou neutrophiles en jeu, Athérosclérose et Polyarthrite rhumatoïde frappent 20 plus fort.']],
+        [['Unbreakable wall', 'Mur incassable'], ['Granuloma formation', 'Kupffer cell'], ['Your Guard cells heal 20 and take 20 less damage until your next turn.', 'Vos cellules Garde se soignent de 20 et subissent 20 dégâts de moins jusqu’à votre prochain tour.']],
+        [['Comeback', 'Retour en force'], ['Emergency haematopoiesis', 'Monocyte'], ['Fewer cells than the enemy? Two Tier 1 cells come from your deck for free.', 'Moins de cellules que l’ennemi ? Deux cellules de palier 1 sortent du deck gratuitement.']]],
+      weak: ['Slow damage in the first turns. Don’t spend your Guard cells on small attacks.', 'Peu de dégâts au début. Ne gaspillez pas vos cellules Garde dans de petites attaques.']
+    },
+    'T Th1/CD8': {
+      goal: ['Prime your T cells, license the killers, then finish in one or two big turns.', 'Amorcez vos cellules T, habilitez les tueuses, puis concluez en un ou deux gros tours.'],
+      steps: [
+        [['Prime', 'Amorcer'], ['Naive CD8 T cell', 'Immature dendritic cell', 'Mature dendritic cell'], ['Naive T cells and Immature dendritic cells are free. Evolve one into a Mature dendritic cell: your Tier 1 and 2 T cells then cost 1 AP less.', 'Les T naïves et les cellules dendritiques immatures sont gratuites. Faites-en évoluer une en cellule dendritique mature : vos T de palier 1 et 2 coûtent alors 1 PA de moins.']],
+        [['License', 'Habiliter'], ['Th1 cell', 'Cross-presentation', CTL], ['Put your CD8 cells on the board first, then play Th1 or Cross-presentation: +20 damage and +20 HP for the rest of the game, once per card.', 'Posez d’abord vos cellules CD8, puis jouez Th1 ou Présentation croisée : +20 dégâts et +20 PV pour le reste de la partie, une seule fois par carte.']],
+        [['Finish', 'Conclure'], ['CAR T cell', 'Immunopathology', 'cDC1'], ['A licensed CTL hits for 90. The CAR T ignores Guard, and its leftover damage hits the Host. Immunopathology: 20 to the Host per CD8 cell, 60 at most.', 'Un CTL habilité frappe à 90. La CAR T ignore la Garde, et ses dégâts en trop touchent l’hôte. Immunopathologie : 20 à l’hôte par cellule CD8, 60 au maximum.']]],
+      combos: [
+        [['Serial killing', 'Tueur en série'], ['Th1 cell', CTL], ['With a Th1 on your board, a CD8 cell that destroys a card can attack once more.', 'Avec une Th1 en jeu, une cellule CD8 qui détruit une carte peut attaquer encore une fois.']],
+        [['Second strike', 'Deuxième frappe'], ['Anti-CD28', CTL], ['A T cell that has already attacked hits a second time this turn.', 'Une cellule T qui a déjà attaqué frappe une deuxième fois ce tour.']],
+        [['Exhaustion', 'Épuisement'], ['Chronic viral hepatitis', 'Naive CD8 T cell'], ['With 2 CD8 cells on your board, its paid attack stuns the cell it hits.', 'Avec 2 cellules CD8 en jeu, son attaque payante étourdit la cellule touchée.']]],
+      weak: ['Naive T cells are fragile (40 HP). Keep an Immature dendritic cell on Guard while you set up.', 'Les T naïves sont fragiles (40 PV). Gardez une cellule dendritique immature en Garde pendant la préparation.']
+    },
+    'B/Th2/Tfh': {
+      goal: ['Survive the start, cover the board with antibodies, and let them do the work.', 'Survivez au début, couvrez le plateau d’anticorps, et laissez-les travailler.'],
+      steps: [
+        [['Hold on', 'Tenir'], ['Naive B cell', 'Subcapsular sinus macrophage', 'Marginal zone B cell'], ['Free cells that bring antibodies: the Subcapsular sinus macrophage finds one each time it Guards, the Marginal zone B cell when it is played.', 'Des cellules gratuites qui apportent des anticorps : le macrophage sous-capsulaire en trouve un à chaque Garde, la B de la zone marginale quand elle est posée.']],
+        [['Arm', 'Armer'], ['IgG1', 'Plasmablast', 'Plasma cell'], ['An antibody on your B cell: +20 damage and +20 HP, two at most. On an enemy: 10 damage a turn while you have a B cell. A Plasma cell attaches one for free each turn and hits the Host for 10.', 'Un anticorps sur votre cellule B : +20 dégâts et +20 PV, deux au maximum. Sur un ennemi : 10 dégâts par tour tant que vous avez une cellule B. Le plasmocyte en attache un par tour et touche l’hôte pour 10.']],
+        [['Collect', 'Récolter'], ['Opsonization', 'Membrane attack complex', 'IgM plasmablast'], ['Opsonization turns every antibody and Complement card on enemies into 20 damage. The Membrane attack complex deals 100 to a target that carries IgM, IgG or C3b.', 'L’opsonisation change chaque anticorps et complément posé sur l’ennemi en 20 dégâts. Le complexe d’attaque membranaire inflige 100 à une cible qui porte IgM, IgG ou C3b.']]],
+      combos: [
+        [['Execution', 'Exécution'], ['IgM', 'Membrane attack complex'], ['IgM on the target gives Complement cards +40: the attack complex then deals 140.', 'L’IgM sur la cible donne +40 aux cartes Complément : le complexe d’attaque inflige alors 140.']],
+        [['Shield', 'Bouclier'], ['Autoimmune haemolytic anaemia (AIHA)', 'Naive B cell'], ['With 3 B cells on your board, your Host takes 10 less damage from each attack.', 'Avec 3 cellules B en jeu, votre hôte subit 10 dégâts de moins à chaque attaque.']],
+        [['Comeback', 'Retour en force'], ['Memory recall', 'Plasma cell'], ['A destroyed Tier 2 cell returns with full HP.', 'Une cellule de palier 2 détruite revient avec tous ses PV.']]],
+      weak: ['The slowest start of the three decks. Use Guard early, and Anergy to stop one strong enemy cell for a turn.', 'Le départ le plus lent des trois decks. Utilisez la Garde tôt, et l’Anergie pour bloquer une cellule ennemie forte pendant un tour.']
+    }
+  };
+  const oT = VIEWS.tut;
+  VIEWS.tut = function () {
+    const h = oT(), i = h.indexOf('<div class="feature"');
+    const L = PLAYDECKS(), k = L.includes(HS.deck) ? HS.deck : L[0], R = LRN[k], d = DMETA[k], X = a => esc(L2(a[0], a[1]));
+    if (HS.tab !== 'decks' || i < 0 || !R) return h;
+    const ld = LEADERKEY[k], lc = ld && leadCard(ld);
+    return h.slice(0, i) + '<div class="lrn" style="--c:' + d.c + '"><div class="lhead">' + (lc ? '<figure><img class="cz" alt="' + esc(ld) + '" src="' + leaderURL(ld) + '"><figcaption>Leader</figcaption></figure>' : '') +
+      '<div><h2>' + esc(d.n) + (d.sub ? ' <em>' + esc(d.sub) + '</em>' : '') + '</h2><p class="lgoal">' + X(R.goal) + '</p>' +
+      (lc && lc.from ? '<p class="lldr">' + L2('Your Leader waits outside the 40 cards: evolve ', 'Votre Leader attend hors des 40 cartes : faites évoluer ') + lc.from.map(n => '<b>' + esc(C[n] ? nm59(C[n]) : n) + '</b>').join(L2(' or ', ' ou ')) + L2(' into it.', '.') + '</p>' : '') +
+      '<div class="lbtn"><button class="pill pgo" data-playdeck="' + esc(k) + '">' + L2('Play with this deck', 'Jouer avec ce deck') + '</button><button class="pill" data-vdeck="' + esc(k) + '" data-side="youdeck">' + L2('Deck list', 'Liste du deck') + '</button>' + (MOVIES[k] ? '<button class="pill" data-intro="' + esc(k) + '">▶ ' + L2('Watch the intro', 'Voir l’intro') + ' · 13 s</button>' : '') + '</div></div>' +
+      '<aside><b>' + L2('Weak point', 'Point faible') + '</b><p>' + X(R.weak) + '</p></aside></div><div class="lsteps">' +
+      R.steps.map((s, n) => '<section><h3><i>' + (n + 1) + '</i>' + X(s[0]) + '</h3><div class="lcards">' + s[1].map(im).join('') + '</div><p>' + X(s[2]) + '</p></section>').join('') +
+      '</div><h3 class="lh">' + L2('Combos to look for', 'Combos à chercher') + '</h3><div class="lcombo">' +
+      R.combos.map(c => '<div><span class="lpair">' + c[1].map(im).join('') + '</span><div><b>' + X(c[0]) + '</b><p>' + X(c[2]) + '</p></div></div>').join('') + '</div></div>';
+  };
+
+  // ---------- Deck list: the cards themselves, grouped, with the number of copies
+  dlRender = function () {
+    const list = DL.list, my = DL.name.startsWith('My deck: '), D = DMETA[DL.name], im1 = c => c.cat === 'Cell', cnt = new Map();
+    list.forEach(c => { const o = cnt.get(c.id) || {c, n: 0}; o.n++; cnt.set(c.id, o); });
+    const all = [...cnt.values()].sort((a, b) => a.c.ap - b.c.ap || a.c.name.localeCompare(b.c.name)), ld = my ? customLeader(DL.name.slice(9), list) : LEADERKEY[DL.name], G4 = [
+      [L2('Tier 1 cells', 'Cellules de palier 1'), c => im1(c) && c.tier === 1], [L2('Tier 2 cells', 'Cellules de palier 2'), c => im1(c) && c.tier === 2], [L2('Tier 3 cells', 'Cellules de palier 3'), c => im1(c) && c.tier === 3],
+      [L2('Molecules', 'Molécules'), c => c.cat === 'Molecule'], [L2('Antibodies and Complement', 'Anticorps et complément'), c => c.cat === 'Antibody / complement'], [L2('Pathogens and Diseases', 'Pathogènes et maladies'), isPD]];
+    const num = f => list.filter(f).length, cost = [0, 1, 2, 3].map(a => num(c => !isPD(c) && (a === 3 ? c.ap >= 3 : c.ap === a))), mx = Math.max(...cost, 1);
+    $('dlist').classList.add('dl62');
+    $('dlist').style.setProperty('--c', (D && D.c) || '#3FBF6F');
+    $('dltitle').innerHTML = esc(my ? DL.name.slice(9) : D ? D.n : DL.name) + (D && D.sub ? ' <em>' + esc(D.sub) + '</em>' : '');
+    $('dlsum').innerHTML = [[list.length, L2('cards', 'cartes')], [num(im1), L2('cells', 'cellules')], [num(c => c.cat === 'Molecule'), L2('molecules', 'molécules')], [num(c => c.cat === 'Antibody / complement'), L2('antibodies', 'anticorps')], [num(isPD), L2('Pathogens and Diseases', 'pathogènes et maladies')]].filter(x => x[0]).map(x => '<span><b>' + x[0] + '</b> ' + x[1] + '</span>').join('') +
+      '<span class="dlcost" title="' + L2('Immune cards by AP cost', 'Cartes immunitaires par coût en PA') + '">' + cost.map((n, i) => '<i style="--h:' + n / mx + '"><u></u>' + i + (i === 3 ? '+' : '') + '</i>').join('') + '<small>' + L2('AP cost', 'Coût en PA') + '</small></span>';
+    $('dlbody').innerHTML = (ld && leadCard(ld) ? '<section class="dlg lead"><h4>Leader</h4><div><button data-dll="' + esc(ld) + '"><img alt="' + esc(ld) + '" src="' + leaderURL(ld) + '"></button></div></section>' : '') +
+      G4.map(([t, f]) => { const r = all.filter(o => f(o.c)); return r.length ? '<section class="dlg"><h4>' + t + ' <small>' + r.reduce((a, o) => a + o.n, 0) + '</small></h4><div>' + r.map(o => '<button data-dl="' + o.c.id + '" aria-label="' + esc(nm59(o.c)) + ', ' + o.n + '"><img loading="lazy" alt="" src="' + cardURL(o.c.id) + '">' + (o.n > 1 ? '<b>×' + o.n + '</b>' : '') + '</button>').join('') + '</div></section>' : ''; }).join('');
+    $('dlnew').style.display = my || FIXEDDECKS[DL.name] ? 'none' : '';
+    $('dlplay').textContent = L2('Play with this deck', 'Jouer avec ce deck'); $('dlclose').textContent = L2('Close', 'Fermer');
+    if (!$('dlcard').innerHTML) { const c0 = all[0] && all[0].c; $('dlcard').innerHTML = ld && leadCard(ld) ? '<img alt="" src="' + leaderURL(ld) + '">' : c0 ? '<img alt="" src="' + cardURL(c0.id) + '">' : ''; }
+    $('dlbody').scrollTop = 0;
+  };
+  document.addEventListener('mouseover', e => {
+    const r = e.target.closest && e.target.closest('#dlist [data-dll]');
+    if (r && DL) $('dlcard').innerHTML = '<img alt="" src="' + leaderURL(r.dataset.dll) + '">';
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('dlist').style.display === 'flex' && !document.querySelector('.zoomc')) $('dlist').style.display = 'none'; });
+
+  // ---------- In vitro lab in full screen
+  const oL = VIEWS.lab, X9 = '<button class="labx" data-labx>✕ ' + '</button>';
+  VIEWS.lab = () => oL().replace(/<h1>([^<]*)<\/h1>/, '<div class="labh"><h1>$1</h1><button class="pill pgo" data-labfs><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>' + L2('Play in full screen', 'Jouer en plein écran') + '</button></div>').replace('</iframe>', '</iframe><button class="labx" data-labx>✕ ' + L2('Leave full screen', 'Quitter le plein écran') + '</button>');
+  const over = () => { // no full screen on this device (iPhone): the lab covers the whole page instead; its progress is saved by the lab itself
+    const f = document.getElementById('hoodf');
+    if (!f) return;
+    const o = document.createElement('div');
+    o.id = 'labover';
+    const g = document.createElement('iframe');
+    g.src = f.src; g.title = f.title; f.remove(); g.id = 'hoodf';
+    o.append(g);
+    o.insertAdjacentHTML('beforeend', '<button class="labx" data-labx>✕ ' + L2('Leave full screen', 'Quitter le plein écran') + '</button>');
+    document.body.appendChild(o);
+  };
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (!t.closest) return;
+    if (t.closest('[data-labfs]')) {
+      const h = document.getElementById('lhost'), rq = h && (h.requestFullscreen || h.webkitRequestFullscreen);
+      if (!rq) return over();
+      try { const p = rq.call(h); if (p && p.catch) p.catch(over); } catch (er) { over(); }
+    } else if (t.closest('[data-labx]')) {
+      const o = document.getElementById('labover');
+      if (o) { o.remove(); buildHome(); }
+      else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    }
+  });
+
+  const st = document.createElement('style');
+  st.textContent = `
+.zoomc.hubz .ztilt{height:min(72vh,600px)}html.phone .zoomc.hubz .ztilt{height:82vh}html.phone .zoomc.hubz>span{display:none}img.cz{cursor:zoom-in}
+#menu .article{position:relative}#menu .pback{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px 0 11px;margin-bottom:10px;border-radius:19px;background:#14193A;color:#fff;font:800 14.5px var(--font-ui);cursor:pointer;border:0;align-self:start;position:sticky;top:0;z-index:2}#menu .pback:hover{background:#1F78C8}
+#menu .cwrap{display:flex;flex-direction:column;min-height:0;min-width:0;gap:12px}#menu .ctool{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}#menu .cfchips{display:flex;gap:6px;flex-wrap:wrap}
+#menu .cfchips button{height:36px;padding:0 13px;border-radius:18px;border:2px solid var(--line);color:var(--ink-2);font:800 14px var(--font-ui);cursor:pointer}#menu .cfchips button[aria-pressed=true]{background:#fff;color:#14193A;border-color:#fff}
+#menu #cq{width:170px;height:38px;padding:0 15px;border-radius:19px;border:2px solid var(--line);background:rgba(10,13,36,.6);color:#fff;font:600 15px var(--font-ui)}#menu #cq::placeholder{color:var(--ink-4)}
+#menu .thumbs{grid-template-columns:repeat(5,1fr);gap:14px;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:#4A5499 transparent}#menu .thumbs div.sil{font-size:17px}#menu .thumbs div.sil small{font-size:13px}#menu .cnone{grid-column:1/-1;color:var(--ink-3);font-size:16px}
+#menu .dgrid.dg2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1240px}#menu .dgrid.dg2 .case{min-height:0;padding:16px 18px}#menu .dgrid.dg2 .case .ic{width:52px;height:52px;border-radius:15px}#menu .dgrid.dg2 .case .ic svg{width:28px;height:28px}
+#menu .lrn{margin-top:14px;display:flex;flex-direction:column;gap:14px}#menu .lrn h2{font:800 30px/1.1 var(--font-display);margin:0}#menu .lrn h2 em{font-style:normal;color:color-mix(in srgb,var(--c) 55%,#fff);margin-left:6px}
+#menu .lhead{display:grid;grid-template-columns:auto 1fr 270px;gap:22px;align-items:center;padding:16px 20px;border-radius:20px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 42%,#171B40),#171B40 70%);border:1.5px solid color-mix(in srgb,var(--c) 60%,#4A5499)}
+#menu .lhead figure{margin:0;text-align:center}#menu .lhead figure img{height:134px;border-radius:9px;display:block;box-shadow:0 8px 20px rgba(0,0,0,.45)}#menu .lhead figcaption{font:800 12px var(--font-ui);color:#FFD35A;margin-top:5px}
+#menu .lgoal{font-size:18px;line-height:1.4;margin:8px 0 0;color:#fff;max-width:60ch}#menu .lldr{font-size:15px;margin:6px 0 0;color:var(--ink-2)}#menu .lbtn{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}#menu .lrn .pgo,#menu .labh .pgo{background:#FFD35A;color:#14193A;border-color:#FFD35A}
+#menu .lhead aside{padding:12px 15px;border-radius:14px;background:rgba(8,10,28,.5)}#menu .lhead aside b{color:#FFB199;font:800 15px var(--font-ui)}#menu .lhead aside p{margin:4px 0 0;font-size:15px;line-height:1.42;color:var(--ink-2)}
+#menu .lsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#menu .lsteps section{padding:14px 16px 15px;border-radius:18px;background:rgba(23,27,64,.86);border:1.5px solid var(--line)}
+#menu .lsteps h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:800 20px var(--font-display)}#menu .lsteps h3 i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font:800 16px var(--font-ui)}
+#menu .lcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#menu .lcards img,#menu .lpair img{width:100%;display:block;border-radius:8px;box-shadow:0 5px 12px rgba(0,0,0,.4)}#menu .lcards img:hover,#menu .lpair img:hover{box-shadow:0 0 0 3px #FFD35A}#menu .lsteps p{margin:11px 0 0;font-size:15.5px;line-height:1.45;color:var(--ink-2)}
+#menu .lh{margin:4px 0 -4px;font:800 18px var(--font-display)}#menu .lcombo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-bottom:12px}#menu .lcombo>div{display:grid;grid-template-columns:122px 1fr;gap:13px;align-items:center;padding:11px 13px;border-radius:16px;background:rgba(23,27,64,.7);border:1.5px solid var(--line)}
+#menu .lpair{display:grid;grid-template-columns:1fr 1fr;gap:6px}#menu .lcombo b{font:800 16.5px var(--font-ui);color:#FFD35A}#menu .lcombo p{margin:3px 0 0;font-size:14.5px;line-height:1.4;color:var(--ink-2)}
+#dlist.dl62 .mbox{width:min(95vw,1260px);max-width:none!important;max-height:92vh;display:flex;flex-direction:column;border-top:6px solid var(--c);overflow:hidden}#dlist.dl62 .mbox>div:first-child{align-items:center!important;gap:16px!important;margin-bottom:12px!important}#dlist.dl62 #dltitle{font:800 27px var(--font-display)!important}#dlist.dl62 #dltitle em{font-style:normal;color:color-mix(in srgb,var(--c) 50%,#fff)}
+#dlist.dl62 #dlsum{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;color:var(--ink-2)!important;font-size:14.5px!important}#dlist.dl62 #dlsum>span{padding:5px 12px;border-radius:15px;background:rgba(255,255,255,.08)}#dlist.dl62 #dlsum>span>b{color:#fff}
+#dlist.dl62 .dlcost{margin-left:auto;display:flex;align-items:flex-end;gap:7px;background:none!important}#dlist.dl62 .dlcost i{font:700 12px/1 var(--font-ui);font-style:normal;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:42px}#dlist.dl62 .dlcost u{display:block;width:18px;height:calc(3px + var(--h)*26px);border-radius:4px;background:#FFD35A}#dlist.dl62 .dlcost small{color:var(--mut);font-size:12.5px}
+#dlist.dl62 .mbox>div:nth-child(2){flex:1;min-height:0;flex-wrap:nowrap!important;align-items:stretch!important;gap:20px!important}#dlist.dl62 #dlbody{flex:1 1 auto!important;max-height:none!important;display:flex;flex-wrap:wrap;gap:9px 24px;align-content:flex-start;padding:3px 8px 6px 3px;scrollbar-width:thin;scrollbar-color:#4A5499 transparent}
+#dlist.dl62 #dlcard{width:330px!important;flex:0 0 330px!important}#dlist.dl62 #dlcard img,#dlist.dl62 #dlcard svg{width:100%!important;height:auto;display:block;border-radius:13px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#dlist.dl62 .dlg h4{margin:0 0 4px;font:800 14.5px var(--font-ui);color:var(--ink-2)}#dlist.dl62 .dlg h4 small{font:inherit;color:#FFD35A;margin-left:3px}#dlist.dl62 .dlg.lead h4{color:#FFD35A}#dlist.dl62 .dlg>div{display:flex;flex-wrap:wrap;gap:8px}
+#dlist.dl62 .dlg button{position:relative;width:84px;padding:0;border:0;background:none;border-radius:8px}#dlist.dl62 .dlg button img{width:100%;display:block;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.4)}#dlist.dl62 .dlg button:hover img,#dlist.dl62 .dlg button:focus-visible img{box-shadow:0 0 0 3px #FFD35A}#dlist.dl62 .dlg button>b{position:absolute;right:-5px;bottom:-4px;min-width:30px;height:25px;padding:0 6px;border-radius:13px;background:#FFD35A;color:#14193A;border:2px solid #14193A;display:grid;place-items:center;font:800 14px var(--font-ui)}
+html.phone #dlist.dl62 .mbox{width:calc(97vw / .62);max-width:none!important;height:calc(95vh / .62);max-height:none;padding:12px 18px}html.phone #dlist.dl62 #dlcard{width:250px!important;flex-basis:250px!important}
+#menu .labh{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}#menu .labh h1{margin:0}#menu .labh .pill{display:inline-flex;align-items:center;gap:8px}.labx{display:none}
+.hoodhost:fullscreen,.hoodhost:-webkit-full-screen,#labover{background:#070a12}.hoodhost:fullscreen #hoodf{border-radius:0;height:100%;min-height:0}.hoodhost:-webkit-full-screen #hoodf{border-radius:0;height:100%;min-height:0}
+.hoodhost:fullscreen .labx,.hoodhost:-webkit-full-screen .labx,#labover .labx{display:block!important;position:absolute!important;right:14px;top:12px;height:38px!important;padding:0 16px!important;border-radius:19px!important;background:#14193A!important;border:1.5px solid rgba(255,255,255,.55)!important;color:#fff!important;font:800 14px Figtree,system-ui,sans-serif!important;cursor:pointer;z-index:3}
+#labover{position:fixed;inset:0;z-index:900}#labover iframe{width:100%;height:100%;border:0;min-height:0;border-radius:0}`;
+  document.head.append(st);
+})();

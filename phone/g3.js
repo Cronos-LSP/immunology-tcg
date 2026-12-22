@@ -361,7 +361,7 @@ function calc(g, spi, tgt, base, tags, srccat, ignore) {
   if (n === 'SARS-CoV-2' && tags.has('Cytokine')) d = 0;
   if (n === 'Melanoma' && tgt.fl.pdl1 !== false && !ignore && (srccat === 'Cell' || srccat === 'Molecule'))
     d -= 10;
-  if (n === 'B-cell lymphoma' && tags.has('CD8')) d = 0;
+  if (n === 'B-cell lymphoma' && tags.has('CD8') && !tags.has('CAR')) d = 0;
   if (n === 'Relapsing-remitting MS' && tgt.hp < c.hp / 2) d -= 20;
   if (tgt.fl.dr30) d -= 30;
   if ((tgt.fl.biofilm || 0) > 0 && tags.has('Phagocyte')) d -= 20;
@@ -969,6 +969,7 @@ function beginTurn(g, pi) {
     p.ap = Math.max(0, p.ap - p.apx);
     p.apx = 0;
     L(g, `${nm(g, pi)} loses 2 AP (CTLA-4).`);
+    EV(g, {t: 'lab', pi, txt: 'CTLA-4: −2 AP'});
   }
   if (DANGER && p.host <= p.hmax * 0.4) {
     p.ap = Math.min(MAXAP, p.ap + 1);
@@ -1142,7 +1143,7 @@ function canHit(g, x, t) {
   if (t.fl.inert && t.owner !== x.owner) return false;
   const gd = g.p[t.owner].im.filter(y => y.fl.guard);
   if (gd.length && !gd.includes(t) && n !== 'CAR T cell') return false;
-  if (t.c.name === 'B-cell lymphoma' && x.c.tags.has('CD8')) return false;
+  if (t.c.name === 'B-cell lymphoma' && x.c.tags.has('CD8') && !x.c.tags.has('CAR')) return false;
   if (
     n === 'Engineered Treg' &&
     !(t.c.cat === 'Disease' && (t.c.tags.has('Autoimmune') || t.c.tags.has('Allergy')))
@@ -1433,10 +1434,9 @@ function doAttack(g, pi, x, ai, t) {
   x.fl.weak = 0;
   if (n === 'Treg cell') t.fl.weak = 10;
   const hp0 = t.hp,
-    cell0 = g.p[t.owner].im.includes(t),
     dealt = applyDamage(g, pi, t, d, n, x);
-  if (n === 'CAR T cell' && cell0 && !onBoard(g, t) && dealt > hp0 && !g.over) {
-    // v58 Bystander damage
+  if (n === 'CAR T cell' && !onBoard(g, t) && dealt > hp0 && !g.over) {
+    // v58 Bystander damage (v59b: Pathogens and Diseases too)
     const o = g.p[1 - pi],
       sp = wallCut(g, 1 - pi, dealt - hp0);
     if (sp > 0) {

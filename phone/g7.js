@@ -13723,6 +13723,7 @@ const MU = {
   vol: PREFS.mvol == null ? 0.5 : PREFS.mvol,
   menu: PREFS.mmenu || 'lab',
   game: PREFS.mgame || 'pulse',
+  set: PREFS.mset === 'retro' ? 'retro' : 'rec', // v59b: 'rec' = recorded tracks (default), 'retro' = the generated 8-bit themes
   duck: 1,
   noise: null,
   preview: null,
@@ -13827,9 +13828,75 @@ function muTick() {
     MU.next += spb;
   }
 }
+// v59b: recorded music. [loop start, loop end] in seconds; the seams are baked in the files (cu/v59b/loops.py, danger.py)
+const MREC = {menu: [42.62, 116.9066], duel: [19.31, 109.31], danger: [23.4435, 53.9245]};
+const MBUF = {}; // key -> AudioBuffer, 'load', or the time of the last failure
+function recLoad(k) {
+  if (MBUF[k] === 'load' || MBUF[k] instanceof AudioBuffer) return;
+  if (typeof MBUF[k] === 'number' && Date.now() - MBUF[k] < 60000) return;
+  MBUF[k] = 'load';
+  fetch('../sfx/' + 'music_' + k + '.mp3')
+    .then(r => {
+      if (!r.ok) throw 0;
+      return r.arrayBuffer();
+    })
+    .then(b => new Promise((ok, no) => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 32000).decodeAudioData(b, ok, no))) // 32 kHz: a third less memory on phones
+    .then(b => {
+      MBUF[k] = b;
+      muSync();
+    })
+    .catch(() => {
+      MBUF[k] = Date.now();
+      muSync(); // offline or one-file copy: the generated music plays instead
+    });
+}
+function recStop(sec) {
+  const r = MU.rec;
+  if (!r) return;
+  MU.rec = null;
+  r.g.gain.setTargetAtTime(0, MU.ctx.currentTime, sec / 3);
+  r.s.stop(MU.ctx.currentTime + sec * 2);
+}
+function recPlay(k) {
+  if (!muInit()) return;
+  if (MU.ctx.state === 'suspended') MU.ctx.resume();
+  clearInterval(MU.timer);
+  MU.timer = 0;
+  MU.theme = null;
+  if (!MU.rec || MU.rec.k !== k) {
+    const t = MU.ctx.currentTime,
+      s = MU.ctx.createBufferSource(),
+      g = MU.ctx.createGain(),
+      first = !MU.rec;
+    recStop(0.9);
+    s.buffer = MBUF[k];
+    s.loop = true;
+    s.loopStart = MREC[k][0];
+    s.loopEnd = MREC[k][1];
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.7, t + (first ? 0.3 : 0.9));
+    s.connect(g);
+    g.connect(MU.out);
+    s.start();
+    MU.rec = {k, s, g};
+    for (const o in MBUF) if (o !== k && MBUF[o] instanceof AudioBuffer && (k === 'menu') !== (o === 'menu')) delete MBUF[o]; // keep only the tracks of this screen in memory
+  }
+  muGain();
+}
+// the tense track: a Host at 25% or less, or a side one kill from the end (it goes back only above 35%)
+function muDanger() {
+  if (typeof G === 'undefined' || !G || !G.p) return false;
+  const was = MU.rec && MU.rec.k === 'danger';
+  if (G.over) return was;
+  return G.p.some((p, i) => p.host <= (p.hmax || HOST) * (was ? 0.35 : 0.25) || (winOf(G, i) > 1 && p.kills === winOf(G, i) - 1));
+}
+setInterval(() => {
+  if (MU.on && MU.set === 'rec' && !MU.preview && !document.hidden && muScreen() === 'game' && !MU.force && MU.ctx) muSync();
+}, 700);
 function muPlay(key) {
   if (!muInit()) return;
   if (MU.ctx.state === 'suspended') MU.ctx.resume();
+  recStop(0.6);
   if (MU.theme !== key) {
     MU.theme = key;
     MU.step = 0;
@@ -13840,6 +13907,7 @@ function muPlay(key) {
   muGain();
 }
 function muStop() {
+  recStop(0.6);
   clearInterval(MU.timer);
   MU.timer = 0;
   MU.theme = null;
@@ -13859,6 +13927,13 @@ function muSync() {
     return;
   }
   const scr = muScreen();
+  if (MU.set === 'rec' && !MU.force) {
+    const k = scr !== 'game' ? 'menu' : muDanger() ? 'danger' : 'duel';
+    recLoad(k);
+    if (scr === 'game') recLoad(k === 'duel' ? 'danger' : 'duel');
+    if (MBUF[k] instanceof AudioBuffer) return recPlay(k);
+    if (MBUF[k] === 'load') return;
+  }
   muPlay(scr === 'game' ? MU.force || MU.game : MU.menu);
 }
 window.musicDuck = on => {
@@ -13870,6 +13945,7 @@ function muSave() {
   PREFS.mvol = MU.vol;
   PREFS.mmenu = MU.menu;
   PREFS.mgame = MU.game;
+  PREFS.mset = MU.set;
   savePrefs();
 }
 function setHTML() {
@@ -13917,11 +13993,14 @@ function setHTML() {
     '">Off</button></div><input type="range" id="muvol" min="0" max="100" value="' +
     Math.round(MU.vol * 100) +
     '" aria-label="Music volume" style="flex:1"></div>' +
-    '<p class="setnote">The music is generated in the page, so the game stays one offline file. Choose one theme for the menus and one for the game.</p>' +
-    '<h4>Menu music</h4>' +
-    row('menu', MU.menu) +
-    '<h4>Game music</h4>' +
-    row('game', MU.game) +
+    '<div class="setrow"><span>' + (LANG === 'fr' ? 'Style de musique' : 'Music style') + '</span><div class="seg"><button data-mset="rec" aria-pressed="' + (MU.set === 'rec') + '">' + (LANG === 'fr' ? 'Nouvelle' : 'New') + '</button><button data-mset="retro" aria-pressed="' + (MU.set !== 'rec') + '">' + (LANG === 'fr' ? 'Rétro 8 bits' : 'Retro 8-bit') + '</button></div></div>' +
+    (MU.set === 'rec'
+      ? '<p class="setnote">' + (LANG === 'fr' ? 'Une musique pour les menus, une pour les duels, et une plus tendue quand la fin du duel approche.' : 'One track for the menus, one for duels, and a tenser one when the end of a duel is near.') + '</p>'
+      : '<p class="setnote">' + (LANG === 'fr' ? 'Choisissez un thème pour les menus et un pour la partie.' : 'Choose one theme for the menus and one for the game.') + '</p>' +
+        '<h4>Menu music</h4>' +
+        row('menu', MU.menu) +
+        '<h4>Game music</h4>' +
+        row('game', MU.game)) +
     (typeof shareRowHTML === 'function' ? shareRowHTML() : '') +
     '<div class="setdanger"><h4>Danger zone</h4><p>New game erases campaign progress, the collection, saved decks and the minigames. Sound settings are kept.</p><button id="setreset" class="btn-danger">New game</button></div>' +
     '<p style="margin-top:14px"><button id="setx">Close</button></p>';
@@ -13975,6 +14054,14 @@ $('setm').addEventListener('click', e => {
   }
   if ((b = t.closest('[data-mus]'))) {
     MU.on = b.dataset.mus === '1';
+    MU.preview = null;
+    muSave();
+    muSync();
+    setHTML();
+    return;
+  }
+  if ((b = t.closest('[data-mset]'))) {
+    MU.set = b.dataset.mset;
     MU.preview = null;
     muSave();
     muSync();

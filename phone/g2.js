@@ -300,8 +300,6 @@ var FX = (function () {
   SND.guard.sfx = ['guard', 1, 0.6];
   SND.inf.sfx = ['inf', 1, 0.5];
   SND.evo.sfx = ['evo', 1, 0.55];
-  SND.spend.sfx = ['plink', 0.8, 0.35];
-  SND.gain.sfx = ['plink', 1.2, 0.35];
   SND.turnme.sfx = ['turn', 1, 0.4];
   SND.turnai.sfx = ['turn', 0.78, 0.35];
   SND.win.sfx = ['win', 1, 0.6];
@@ -2293,7 +2291,6 @@ var FX = (function () {
       lo = Math.min(e.from, e.to),
       hi = Math.max(e.from, e.to),
       last = null;
-    tone(spend ? SND.spend : SND.gain);
     for (var i = lo; i < hi && i < pips.length; i++) {
       var p = R(pips[i]),
         k = i - lo;

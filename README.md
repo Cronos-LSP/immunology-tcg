@@ -41,7 +41,7 @@
 
 ### What it is
 
-Immunology TCG teaches how the immune system works by letting you play it. You build a deck from 136 cards: immune cells, cytokines, antibodies, molecules, pathogens and diseases. Cards follow the real biology: a naive T cell has to be primed before it becomes an effector, a B cell becomes a plasma cell, and a leader cell shapes the response. The goal is to protect your host while the pathogen attacks.
+Immunology TCG teaches how the immune system works by letting you play it. You build a deck from 145 cards: immune cells, cytokines, antibodies, molecules, pathogens and diseases. Cards follow the real biology: a naive T cell has to be primed before it becomes an effector, a B cell becomes a plasma cell, and a leader cell shapes the response. The goal is to protect your host while the pathogen attacks.
 
 It was made for teaching, for students and for anyone curious about immunology, and it needs no account or installation.
 
@@ -132,7 +132,7 @@ Made with Claude AI and Midjourney, for teaching purposes. The game can send ano
 
 ### De quoi s'agit-il
 
-Immunology TCG explique le fonctionnement du système immunitaire en le faisant jouer. Vous construisez un deck parmi 136 cartes : cellules immunitaires, cytokines, anticorps, molécules, pathogènes et maladies. Les cartes suivent la vraie biologie : un lymphocyte T naïf doit être activé avant de devenir effecteur, un lymphocyte B devient plasmocyte, et une cellule leader oriente la réponse. Le but est de protéger votre hôte pendant que le pathogène attaque.
+Immunology TCG explique le fonctionnement du système immunitaire en le faisant jouer. Vous construisez un deck parmi 145 cartes : cellules immunitaires, cytokines, anticorps, molécules, pathogènes et maladies. Les cartes suivent la vraie biologie : un lymphocyte T naïf doit être activé avant de devenir effecteur, un lymphocyte B devient plasmocyte, et une cellule leader oriente la réponse. Le but est de protéger votre hôte pendant que le pathogène attaque.
 
 Le jeu a été conçu pour l'enseignement, pour les étudiants et pour toute personne curieuse d'immunologie. Il ne demande ni compte ni installation.
 

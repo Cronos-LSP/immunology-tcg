@@ -307,7 +307,7 @@ function deckEntries() {
         short: 'Random',
         c: '#6E78B8',
         lin: '*',
-        tag: 'A surprise: any legal deck. Good for learning the whole card pool.',
+        tag: 'A surprise: one of the decks you have unlocked.',
         sig: []
       }
     ];
@@ -2245,7 +2245,7 @@ const MOVIES = {
         7800,
         2200,
         'Killer T cells and macrophages are licensed.',
-        'In the game: +20 damage for the rest of the game'
+        'In the game: +20 damage and +20 HP for the rest of the game'
       ],
       [10200, 1800, 'Now they finish the job.']
     ]
@@ -2919,7 +2919,7 @@ addEventListener('resize', () => {
 /* FRENCH: FR_D (exact-text dictionary), FR_RX (regex patterns for texts with numbers), tr() = translate one string,
   frSwap/frNode = translate the DOM, trLog() = translate engine log lines (FR_LOG).
   English is the source language: a missing translation just shows the English text. */
-const FR_D = {
+const FR_D = {"20 damage to the enemy Host per CD8 cell on your board (max 60)":"20 dégâts à l'hôte adverse par cellule CD8 sur votre plateau (max 60)","20 damage to the enemy Host per Inflammation stack on enemy cards (max 60)":"20 dégâts à l'hôte adverse par charge d'inflammation sur les cartes ennemies (max 60)","An enemy Tier 1-2 cell can't attack, Guard or evolve next turn":"Une cellule ennemie de palier 1 ou 2 ne peut ni attaquer, ni utiliser Garde, ni évoluer au prochain tour","Your opponent has 2 fewer AP next turn":"Votre adversaire a 2 PA de moins au prochain tour","Your opponent's next Molecule card within 2 turns has no effect":"La prochaine carte Molécule de l'adversaire dans les 2 tours n'a aucun effet","An enemy immune cell deals 0 damage for the rest of the game":"Une cellule immunitaire ennemie inflige 0 dégât jusqu'à la fin de la partie","Bring back a destroyed Tier 2 cell":"Faire revenir une cellule de palier 2 détruite","Play up to 2 Tier 1 cells from your deck for free":"Jouer gratuitement jusqu'à 2 cellules de palier 1 de votre deck","40 damage to every immune cell on both boards":"40 dégâts à toutes les cellules immunitaires des deux plateaux","Your CD8 cells are licensed (+20 damage and +20 HP for the rest of the game); draw a card":"Vos cellules CD8 sont habilitées (+20 dégâts et +20 PV pour le reste de la partie) ; piochez une carte","Needs a CD8 cell on your board.":"Il faut une cellule CD8 sur votre plateau.","Already active: your opponent loses 2 AP next turn.":"Déjà actif : votre adversaire perd 2 PA au prochain tour.","A decoy receptor is already waiting.":"Un récepteur leurre attend déjà.","The opponent has no immune cell to exhaust.":"L'adversaire n'a aucune cellule immunitaire à épuiser.","Needs a free immune slot.":"Il faut un emplacement immunitaire libre.","None of your Tier 2 cells has been destroyed.":"Aucune de vos cellules de palier 2 n'a été détruite.","Only when you have fewer immune cells than your opponent.":"Seulement si vous avez moins de cellules immunitaires que l'adversaire.","Needs a free immune slot and a Tier 1 cell in your deck.":"Il faut un emplacement immunitaire libre et une cellule de palier 1 dans votre deck.","The opponent has no immune cell on the board.":"L'adversaire n'a aucune cellule immunitaire sur le plateau.","−2 AP next turn":"−2 PA au prochain tour","Exhausted":"Épuisée","Anergic":"Anergique","No effect":"Aucun effet","Attack again":"Attaque encore","Serial killing":"Tueur en série","Exhausted: deals 0 damage for the rest of the game":"Épuisée : inflige 0 dégât jusqu'à la fin de la partie","Anergic: no attack, Guard or evolution this turn":"Anergique : ni attaque, ni Garde, ni évolution pendant son tour","Serial killing: this cell can attack once more this turn":"Tueur en série : cette cellule peut attaquer une fois de plus ce tour","Decoy receptor: the next Molecule has no effect":"Récepteur leurre : la prochaine Molécule n'a aucun effet","T cells that clear an infection can also destroy the tissue they protect.":"Les cellules T qui éliminent une infection peuvent aussi détruire le tissu qu'elles protègent.","In viral hepatitis, most of the liver damage comes from the T cell response, not from the virus.":"Dans l'hépatite virale, l'essentiel des lésions du foie vient de la réponse T, pas du virus.","Turns a full board of CD8 cells into damage on the enemy Host.":"Transforme un plateau rempli de cellules CD8 en dégâts sur l'hôte adverse.","TNF, IL-1β and histamine loosen the junctions between endothelial cells, so plasma leaves the vessel.":"Le TNF, l'IL-1β et l'histamine desserrent les jonctions entre cellules endothéliales : le plasma quitte le vaisseau.","In septic shock the leak lowers the blood pressure.":"Dans le choc septique, cette fuite fait chuter la tension.","Spread Inflammation first, then cash it in on the enemy Host.":"Répandez d'abord l'inflammation, puis encaissez-la sur l'hôte adverse.","A T cell that sees its antigen without co-stimulation (CD28) becomes unresponsive.":"Une cellule T qui voit son antigène sans costimulation (CD28) ne répond plus.","Anergy is one of the ways the body keeps self-reactive T and B cells quiet.":"L'anergie est l'un des moyens de garder au calme les cellules T et B autoréactives.","Buys one turn against a dangerous cell. In the game it works on any immune cell of Tier 1 or 2.":"Fait gagner un tour contre une cellule dangereuse. Dans le jeu, elle agit sur toute cellule immunitaire de palier 1 ou 2.","CTLA-4 binds CD80 and CD86 more strongly than CD28 does, and takes them away.":"CTLA-4 se lie à CD80 et CD86 plus fortement que CD28, et les lui retire.","Blocking CTLA-4 (ipilimumab) was the first checkpoint therapy against melanoma.":"Bloquer CTLA-4 (ipilimumab) a été la première thérapie par point de contrôle contre le mélanome.","Slows the opponent for one turn: best just before their big turn.":"Ralentit l'adversaire pendant un tour : idéal juste avant son gros tour.","Soluble receptors bind a cytokine before it reaches the cell.":"Les récepteurs solubles captent une cytokine avant qu'elle n'atteigne la cellule.","IL-1R2 is a natural decoy; etanercept, a soluble TNF receptor, is used against rheumatoid arthritis.":"IL-1R2 est un leurre naturel ; l'étanercept, un récepteur soluble du TNF, traite la polyarthrite rhumatoïde.","Your opponent still pays for the blocked Molecule. Antibodies and complement are not blocked.":"L'adversaire paie quand même la Molécule bloquée. Les anticorps et le complément ne sont pas bloqués.","After weeks of antigen, T cells keep PD-1 and other inhibitory receptors on and lose their functions.":"Après des semaines d'antigène, les cellules T gardent PD-1 et d'autres récepteurs inhibiteurs et perdent leurs fonctions.","It happens in chronic infections and in tumours.":"Cela arrive dans les infections chroniques et les tumeurs.","The answer to one strong enemy cell, even a Leader. The cell can still use Guard and keeps its passive abilities.":"La réponse à une cellule ennemie forte, même un Leader. La cellule peut encore utiliser Garde et garde ses capacités passives.","Memory cells survive for years and respond faster the second time.":"Les cellules mémoire survivent des années et répondent plus vite la seconde fois.","They are the reason why vaccines work.":"C'est grâce à elles que les vaccins fonctionnent.","Choose which destroyed Tier 2 cell returns. It cannot attack on the turn it comes back.":"Choisissez la cellule de palier 2 détruite qui revient. Elle ne peut pas attaquer le tour de son retour.","In severe infection the bone marrow makes blood cells faster, above all myeloid cells.":"Lors d'une infection grave, la moelle osseuse fabrique plus vite les cellules du sang, surtout myéloïdes.","Cytokines such as G-CSF and IL-6 give the order.":"Des cytokines comme le G-CSF et l'IL-6 donnent l'ordre.","Refills an empty board when you are behind.":"Remplit un plateau vide quand vous êtes mené.","Methotrexate blocks dihydrofolate reductase, so dividing cells cannot make DNA.":"Le méthotrexate bloque la dihydrofolate réductase : les cellules qui se divisent ne peuvent plus fabriquer d'ADN.","High doses treat leukaemia; low doses calm rheumatoid arthritis.":"À forte dose il traite la leucémie ; à faible dose il calme la polyarthrite rhumatoïde.","Hits both boards: play it when your opponent has more to lose. Cells with 40 HP or less die at once.":"Touche les deux plateaux : jouez-le quand l'adversaire a plus à perdre. Les cellules à 40 PV ou moins meurent aussitôt.",
   or: 'ou',
   'MHC I missing': 'CMH I absent',
   "Watch the intro · 13 s": "Voir l'intro · 13 s",
@@ -2941,7 +2941,7 @@ const FR_D = {
   "Antibodies on everything: B cells, plasmablasts and plasma cells. AIHA carries Shield: with 3 B cells on your board, your Host takes 10 less damage from each attack. Slow start, strong late.":
     "Des anticorps partout : lymphocytes B, plasmablastes et plasmocytes. L'AHAI porte le Bouclier : avec 3 lymphocytes B en jeu, votre hôte subit 10 dégâts de moins par attaque. Départ lent, fin de partie forte.",
   "Your custom deck.": "Votre deck personnalisé.",
-  "A surprise: any legal deck. Good for learning the whole card pool.": "Une surprise : n'importe quel deck légal. Idéal pour découvrir toutes les cartes.",
+  "A surprise: one of the decks you have unlocked.": "Une surprise : un des decks que vous avez débloqués.",
   'Export play data': 'Exporter les données de jeu',
   'Made by Corentin Le Saos Patrinos': 'Créé par Corentin Le Saos Patrinos',
   'using Claude AI': 'avec Claude AI',
@@ -3961,6 +3961,7 @@ const FR_D = {
     'Pathogènes et maladies adverses détruits. Le VIH et le diabète de type 1 comptent aussi, puis retournent une fois dans la main de leur propriétaire.'
 };
 const FR_RX = [
+  ["^Bring back (.+)$", (m, a) => "Faire revenir : " + tr(a)],
   ['^(\\d+) games saved to a file$','$1 parties enregistrées dans un fichier'],
   ['^Turn (\\d+) / (\\d+)$', 'Tour $1 / $2'],
   ['^Bonus star: win within (\\d+) of your turns$', 'Étoile bonus : gagnez en $1 de vos tours maximum'],
@@ -4820,7 +4821,8 @@ const FR_G = [
   ["Déclencheur", "Certaines maladies portent un déclencheur, écrit sur la carte. Il est actif tant qu'assez de cellules correspondantes sont sur votre plateau. Épuisement (2 cellules CD8, IEL, TRM ou T γδ) : l'attaque payante de cette maladie étourdit la cellule touchée. Poussée (3 macrophages, monocytes ou neutrophiles) : son attaque payante inflige +20. Bouclier (3 cellules B) : votre hôte subit 10 dégâts de moins par attaque. La rhinite allergique, les maladies qui sont des Leaders et les pathogènes n'en ont pas."],
   ["Leader", "Chaque deck fixe a un Leader hors de ses 40 cartes : le bouton doré CELLULE LEADER sous votre hôte. La plupart des Leaders évoluent d'une cellule nommée sur leur carte : cliquez le bouton, choisissez Évoluer, puis cette cellule. Les Leaders des decks des scientifiques se jouent une fois, quand la condition de leur carte est remplie. Un Leader a une aura qui définit le deck ; s'il est détruit, il compte comme une élimination pour l'adversaire et ne revient pas. S1P et CXCL12 le renvoient dans sa zone."],
   ["Réponse rapide", "Les cellules T γδ, les cellules T γδ tissulaires et les cellules NKT ne comptent pas dans la limite de 2 nouvelles cellules par tour."],
-  ["Licence", "Cellule Th1 : quand elle est jouée, vos cellules CD8 et vos cellules de type macrophage déjà sur le plateau gagnent +20 dégâts pour le reste de la partie (une licence par carte, conservée quand elles évoluent)."],
+  ["Licence", "Cellule Th1 : quand elle est jouée, vos cellules CD8 et vos cellules de type macrophage déjà sur le plateau gagnent +20 dégâts et +20 PV pour le reste de la partie (une licence par carte, conservée quand elles évoluent)."],
+  ["Tueur en série", "Tant que votre cellule Th1 est sur le plateau, une cellule CD8 qui détruit une carte ennemie peut attaquer une fois de plus ce tour. Elle repaie ses PA, une fois par tour et par cellule."],
   ["Essaim", "Neutrophile : +20 dégâts à une cible qui a de l'inflammation."],
   ["Chaîne du complément", "Chaque carte de complément déjà attachée à une cible ajoute +10 dégâts à la suivante."],
   ["Maturation d'affinité", "Les cellules B-1 et les cellules B mémoire infligent +10 dégâts de plus au début de chacun de vos tours sur le plateau (B-1 jusqu'à +30, B mémoire jusqu'à +60)."],
@@ -4946,7 +4948,7 @@ const FR_TUT = {
   },
   'T Th1/CD8': {
     title: 'Amorcer, licencier, épuiser',
-    text: "Préparer, puis frapper fort. Jouez d'abord vos cellules T naïves gratuites et vos cellules dendritiques immatures ; faites évoluer une DC mature et jouez Présentation croisée pour donner la licence à vos cellules CD8 (+20 dégâts, et vous piochez une carte). Une Th1 donne la licence aux CD8 arrivées plus tard. IL-2 fait évoluer gratuitement une de vos cellules de niveau 1 en niveau 2, IL-12 va chercher des cellules, et Anti-CD28 permet à une cellule T qui a déjà attaqué de frapper une seconde fois. Vos maladies (hépatite virale chronique, diabète de type 1) activent l'Épuisement avec 2 cellules CD8 sur le plateau : leur attaque payée étourdit la carte touchée. Les pathogènes coûtent des cartes : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2. Leader : faites évoluer une DC mature en cDC1 ; chaque lymphocyte CD8 que vous posez est licencié aussitôt."
+    text: "Préparer, puis frapper fort. Jouez d'abord vos cellules T naïves gratuites et vos cellules dendritiques immatures ; faites évoluer une DC mature et jouez Présentation croisée pour donner la licence à vos cellules CD8 (+20 dégâts, et vous piochez une carte). Une Th1 sur le plateau donne Tueur en série : une cellule CD8 qui détruit une carte peut attaquer encore. IL-2 fait évoluer gratuitement une de vos cellules de niveau 1 en niveau 2 et Anti-CD28 permet à une cellule T qui a déjà attaqué de frapper une seconde fois. Vos maladies (hépatite virale chronique, diabète de type 1) activent l'Épuisement avec 2 cellules CD8 sur le plateau : leur attaque payée étourdit la carte touchée. Les pathogènes coûtent des cartes : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2. Leader : faites évoluer une DC mature en cDC1 ; chaque lymphocyte CD8 que vous posez est licencié aussitôt."
   }
 };
 // v49g: French for the Immunopedia concept pages and page labels, the card-page game lines, the roguelike start page and the music descriptions
@@ -4971,7 +4973,7 @@ Object.assign(FR_D, {
  "Inflammation is a status on a card. Each application adds one stack (maximum 3) and resets the timer to 3 turns. At the start of its owner's turn the card takes 10 damage per stack. Neutrophils deal +20 to inflamed targets, and the Naive Treg removes one stack per turn.": "L'inflammation est un statut posé sur une carte. Chaque application ajoute une pile (3 au maximum) et remet le compteur à 3 tours. Au début du tour de son propriétaire, la carte subit 10 dégâts par pile. Les neutrophiles infligent +20 aux cibles enflammées, et la Treg naïve retire une pile par tour.",
  "Damage over time stands for the collateral damage of a lasting inflammatory response.": "Des dégâts sur la durée représentent les dommages collatéraux d'une réponse inflammatoire qui dure.",
  "Th1 cells make interferon-gamma (IFN-γ), which switches macrophages into a state that kills what they have engulfed. CD4 T cell help also supports strong killer (CD8) T cell responses.": "Les cellules Th1 produisent de l'interféron gamma (IFN-γ), qui fait passer les macrophages dans un état où ils tuent ce qu'ils ont avalé. L'aide des cellules T CD4 soutient aussi des réponses fortes des cellules T tueuses (CD8).",
- "When a Th1 cell is played, your CD8 cells and Macrophage-type cells already on the board get +20 damage for the rest of the game. A card carries at most one licence and keeps it when it evolves.": "Quand une cellule Th1 est jouée, vos cellules CD8 et vos cellules de type macrophage déjà sur le plateau gagnent +20 dégâts pour le reste de la partie. Une carte porte au plus une licence et la garde quand elle évolue.",
+ "When a Th1 cell is played, your CD8 cells and Macrophage-type cells already on the board get +20 damage and +20 HP for the rest of the game. A card carries at most one licence and keeps it when it evolves.": "Quand une cellule Th1 est jouée, vos cellules CD8 et vos cellules de type macrophage déjà sur le plateau gagnent +20 dégâts et +20 PV pour le reste de la partie. Une carte porte au plus une licence et la garde quand elle évolue.",
  "The help is given once and then lasts, like an activated macrophage that stays activated. Play your killers first, then the Th1 cell.": "L'aide est donnée une fois puis dure, comme un macrophage activé qui reste activé. Jouez d'abord vos tueuses, puis la cellule Th1.",
  "Antibodies can bind a virus or a toxin and block the site it uses to attach to our cells. The antibody does not need to kill anything: the pathogen simply cannot enter or act.": "Les anticorps peuvent se fixer à un virus ou à une toxine et bloquer le site qu'il utilise pour s'attacher à nos cellules. L'anticorps n'a rien besoin de tuer : le pathogène ne peut simplement plus entrer ni agir.",
  "Neutralization is not a separate rule in the game. Antibodies mark a pathogen so that other cards hit it harder, or they ride on one of your own B cells (+20 damage and +20 HP).": "La neutralisation n'est pas une règle à part dans le jeu. Les anticorps marquent un pathogène pour que d'autres cartes le frappent plus fort, ou ils renforcent une de vos propres cellules B (+20 dégâts et +20 PV).",
@@ -5289,6 +5291,18 @@ function frWatch(root) {
 
 /* ---- French game log (v30): engine log lines are English templates; translate by pattern, card names via tr() ---- */
 const FR_LOG = [
+  [/^(Immunopathology|Vascular leak) hits (.+)'s Host for (\d+)\.$/, (c, o, d) => c + ' inflige ' + d + " à l'hôte de " + o + '.'],
+  [/^(.+) becomes anergic: no attack, Guard or evolution next turn\.$/, c => c + ' devient anergique : ni attaque, ni Garde, ni évolution au prochain tour.'],
+  [/^(.+) will have 2 fewer AP next turn\.$/, o => o + ' aura 2 PA de moins au prochain tour.'],
+  [/^(.+) loses 2 AP \(CTLA-4\)\.$/, o => o + ' perd 2 PA (CTLA-4).'],
+  [/^Decoy receptors wait for (.+)'s next Molecule card\.$/, o => 'Des récepteurs leurres attendent la prochaine Molécule de ' + o + '.'],
+  [/^The decoy receptor catches (.+): no effect\.$/, c => 'Le récepteur leurre capte ' + c + ' : aucun effet.'],
+  [/^(.+) is exhausted: it deals 0 damage for the rest of the game\.$/, c => c + " est épuisée : elle inflige 0 dégât jusqu'à la fin de la partie."],
+  [/^(.+) comes back to (.+)'s board with full HP\.$/, (c, o) => c + ' revient sur le plateau de ' + o + ' avec tous ses PV.'],
+  [/^Serial killing: (.+) can attack again\.$/, c => 'Tueur en série : ' + c + ' peut attaquer encore.'],
+  [/^Bystander damage: (.+)'s Host takes (\d+)\.$/, (o, d) => "Dégâts collatéraux : l'hôte de " + o + ' subit ' + d + '.'],
+  [/^The Plasma cell's antibodies hit (.+)'s Host for (\d+)\.$/, (o, d) => "Les anticorps du plasmocyte infligent " + d + " à l'hôte de " + o + '.'],
+
   [
     /^--- (.+)'s turn (\d+): (\d+) AP ---$/,
     (n, t, a) => '--- Tour ' + t + ' de ' + n + ' : ' + a + ' PA ---'
@@ -5377,7 +5391,8 @@ function trLog(l) {
 // Pathogens, Diseases) is owned in copies: a mission reward gives one copy, the shop sells extra copies.
 (function (root) {
   const FINISHERS = ['Cytokine storm'], // v48z28: Degranulation parked
-    CONTROL = ['S1P', 'CXCL12', 'Fibrosis'];
+    CONTROL = ['S1P', 'CXCL12', 'Fibrosis', 'Immune exhaustion', 'Memory recall', 'Emergency haematopoiesis', 'Methotrexate'],
+    DISR = ['Anergy', 'CTLA-4', 'Decoy receptor']; // v58: disruption cards, 1 star each
   function make(CARDS, DECKS, CAMP, UNL) {
     const byName = {};
     CARDS.forEach(c => (byName[c.name] = c));
@@ -5421,7 +5436,7 @@ function trLog(l) {
         .filter(n => {
           const c = byName[n];
           if (!c || isPD(c)) return false;
-          if (FINISHERS.includes(n) || CONTROL.includes(n) || STARS.has(n)) return false;
+          if (FINISHERS.includes(n) || CONTROL.includes(n) || DISR.includes(n) || STARS.has(n)) return false;
           if (mode === 'tier1')
             return c.cat !== 'Molecule' && c.cat !== 'Antibody / complement' && c.tier <= 1 && !hasGuard(c);
           if (mode === 'starter') return c.tier <= 2;
@@ -7020,6 +7035,14 @@ const CAMP24 = {
  ],
  "_event_only_note": "v50d: Memory cards are not unlocked, sold or used in campaign decks. They come only as Immune memory event cards after a lost road mission (campaign.js memCards24)."
 };
+{
+  const A = UNL24.arch, add = (k, v) => (A[k].extras = A[k].extras.concat(v)); // v58
+  add('T Th1/CD8', ['IL-12']);
+  add('Myeloid tank', ['GM-CSF', 'NETosis', 'Methotrexate']);
+  add('B/Th2/Tfh', ['IgG3', 'C1q']);
+  UNL24.shop[6] = (UNL24.shop[6] || []).concat(['CTLA-4', 'Decoy receptor', 'Anergy']);
+  UNL24.shop[9] = (UNL24.shop[9] || []).concat(['Immune exhaustion', 'Emergency haematopoiesis', 'Memory recall', 'Methotrexate']);
+}
 const CS = CampaignState.make(CARDS_RAW, FIXEDDECKS, CAMP24, UNL24),
   M24 = CAMP24.missions;
 const LAST24 = () => M24.length,
@@ -7060,7 +7083,7 @@ const LOAN24 = {
   NK: 'NK / innate lymphoid',
   Th17: 'T Th17/inflammation'
 };
-const CONTROL24 = ['S1P', 'CXCL12', 'Fibrosis'], // v48z28: Fingolimod parked
+const CONTROL24 = ['S1P', 'CXCL12', 'Fibrosis', 'Anergy', 'CTLA-4', 'Decoy receptor', 'Immune exhaustion', 'Memory recall', 'Emergency haematopoiesis', 'Methotrexate'], // v48z28: Fingolimod parked
   AICTRL24 = {
     13: ['S1P', 'CXCL12'],
     14: ['CXCL12', 'S1P'],
@@ -14123,6 +14146,7 @@ document.addEventListener('visibilitychange', () => {
   const KEYS = [
     'tcg_progress_v1',
     'tcg_decks_v1',
+    'tcg_v58',
     'tcg_mice24',
     'tcg_lab24',
     'mice_room_demo_v2',
@@ -14211,8 +14235,8 @@ function statsRecord(w, g, st, beacon) {
       mode: NET ? 'lan' : CFG.m24 != null ? 'campaign' : 'free',
       mission: CFG.m24 != null ? CFG.m24 : null,
       level: NET ? null : CFG.level,
-      you: CFG.you,
-      opp: NET ? null : CFG.ai,
+      you: CFG.you === 'Random legal deck' && LASTDK[0] ? LASTDK[0] : CFG.you,
+      opp: NET ? null : CFG.ai === 'Random legal deck' && LASTDK[1] ? LASTDK[1] : CFG.ai,
       won: st ? null : w === ME,
       end: st ? 'unfinished' : g.over[1],
       turns: a.turn,
@@ -14324,7 +14348,7 @@ function shareId() {
 function statsSend(row, beacon) {
   if (!SHARE_URL || shareState() !== 'yes' || !row) return;
   try {
-    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v55' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
+    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v58' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
     if (beacon && navigator.sendBeacon) {
       navigator.sendBeacon(SHARE_URL, new Blob([body], {type: 'text/plain;charset=UTF-8'})); // survives a closing tab
       return;

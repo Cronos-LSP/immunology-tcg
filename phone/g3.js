@@ -301,6 +301,10 @@ const canFrom = (p, f) => {
     ? findDeck(p, f) >= 0
     : RAPIDON && findDeck(p, x => f(x) && RAPID.has(x.name)) >= 0;
 };
+// v58: a licence gives +20 damage and +20 HP; HP limit of a card with its bonuses (licence, antibodies, Tfh help); healing never lowers HP
+const giveLic = x => { if (!x.fl.lic) { x.fl.lic = 1; x.hp += 20; } };
+const mxHp = x => x.c.hp + 20 * ((x.fl.lic ? 1 : 0) + (x.ab ? x.ab.length : 0) + (x.fl.tfhhp ? 1 : 0));
+const healTo = (x, n) => Math.max(x.hp, Math.min(mxHp(x), x.hp + n));
 const licensable = c => c.tags.has('CD8') || /acrophage|Kupffer/.test(c.name);
 function attTags(inst) {
   const t = new Set();
@@ -452,6 +456,7 @@ function destroy(g, inst, by, src) {
     if (g.p[1 - inst.owner].kills >= winOf(g, 1 - inst.owner) && !g.over) g.over = [1 - inst.owner, 'kills'];
   } else {
     p.disc.push(c);
+    if (c.cat === 'Cell' && c.tier === 2) p.rip = (p.rip || []).concat(c); // v58 Memory recall
     if (c.name === 'Plasmablast') {
       const k2 = p.deck.findIndex(x => x.name === 'Plasma cell');
       if (k2 >= 0) {
@@ -591,7 +596,8 @@ function newCell(g, pi, card, old, old2) {
     const k = p.im.indexOf(old);
     inst = new Inst(card, pi, old.born);
     if (card.name === 'Memory CD8 T cell') inst.fl.rcl = g.t;
-    if (old.fl.lic) inst.fl.lic = 1;
+    if (old.fl.lic) giveLic(inst);
+    if (old.fl.exh) inst.fl.exh = 1; // v58 Immune exhaustion stays
     if (old.ab && old.ab.length && card.tags.has('B cell')) {
       inst.ab = old.ab;
       inst.hp += ABBC * old.ab.length;
@@ -612,7 +618,7 @@ function newCell(g, pi, card, old, old2) {
     p.im.push(inst);
     if (!(RAPIDON && RAPID.has(card.name))) p.tb.newc = (p.tb.newc || 0) + 1;
   }
-  if (card.tags.has('CD8') && p.im.some(x => x.c.name === 'cDC1')) inst.fl.lic = 1; // v47 Leader cDC1: CD8 cells arrive licensed
+  if (card.tags.has('CD8') && p.im.some(x => x.c.name === 'cDC1')) giveLic(inst); // v47 Leader cDC1: CD8 cells arrive licensed
   g.lastNew = inst;
   EV(g, old ? {t: 'evolve', pos: posOf(g, inst), from: old.c, card} : {t: 'play', pos: posOf(g, inst), card});
   L(g, `${nm(g, pi)} plays ${card.name}${old ? ' (evolving)' : ''}.`);
@@ -624,9 +630,9 @@ function newCell(g, pi, card, old, old2) {
     p.tb.th1 = (p.tb.th1 || 0) + 10;
   } else if (n === 'Th2 cell') g.th2ev++;
   else if (n === 'Th1 cell' && LIC) {
-    for (const x of p.im) if (x !== inst && licensable(x.c)) x.fl.lic = 1;
+    for (const x of p.im) if (x !== inst && licensable(x.c)) giveLic(x);
   } else if (n === 'cDC1') {
-    for (const x of p.im) if (x !== inst && x.c.tags.has('CD8')) x.fl.lic = 1;
+    for (const x of p.im) if (x !== inst && x.c.tags.has('CD8')) giveLic(x);
     L(g, `${nm(g, pi)}'s Leader awakens: the CD8 cells are licensed.`);
   } else if (n === 'CD103⁺ sentinel TRM') {
     const tg = o.pd.filter(z => !z.fl.inert);
@@ -715,7 +721,7 @@ function startTurn(g, pi) {
     }
   }
   if (p.im.some(x => x.c.name === 'Multinucleated giant cell'))
-    for (const x of p.im) if (x.c.atks.some(z => z[0] === 'Guard') && x.hp < x.c.hp) x.hp = Math.min(x.c.hp, x.hp + 10); // v47 Leader aura Smouldering wall
+    for (const x of p.im) if (x.c.atks.some(z => z[0] === 'Guard') && x.hp < x.c.hp) x.hp = healTo(x, 10); // v47 Leader aura Smouldering wall
   if (p.im.some(x => x.c.name === 'IgM plasmablast')) {
     const k = p.hand.findIndex(cd => cd.tags.has('Complement') && !['Membrane attack complex', 'C1q', 'Opsonization'].includes(cd.name));
     if (k >= 0) {
@@ -740,7 +746,7 @@ function startTurn(g, pi) {
       const dm = p.im.filter(y => y.hp < y.c.hp);
       if (dm.length) {
         const y = dm.reduce((m, z) => (z.hp / z.c.hp < m.hp / m.c.hp ? z : m));
-        y.hp = Math.min(y.c.hp, y.hp + 10);
+        y.hp = healTo(y, 10);
       }
     }
   }
@@ -790,6 +796,17 @@ function startTurn(g, pi) {
               'pas'
             );
   }
+  for (const x of p.im)
+    if (x.c.name === 'Plasma cell' && !x.fl.exh && !g.over) {
+      // v58: serum antibodies reach the enemy Host
+      const d = wallCut(g, 1 - pi, 10);
+      if (d > 0) {
+        o.host -= d;
+        EV(g, {t: 'host', pi: 1 - pi, d, src: null});
+        L(g, `The Plasma cell's antibodies hit ${nm(g, 1 - pi)}'s Host for ${d}.`);
+        hostDown(g, pi, o);
+      }
+    }
   if (p.im.some(x => PLASMAN.has(x.c.name))) {
     const k = p.hand.findIndex(
       cd =>
@@ -947,6 +964,12 @@ function beginTurn(g, pi) {
       (g.cfg && g.cfg.apinc && g.cfg.apinc[pi] != null ? g.cfg.apinc[pi] : APINC) - APINC +
       (p.turn === 1 && pi !== g.first ? 1 : 0)
   );
+  if (p.apx) {
+    // v58 CTLA-4
+    p.ap = Math.max(0, p.ap - p.apx);
+    p.apx = 0;
+    L(g, `${nm(g, pi)} loses 2 AP (CTLA-4).`);
+  }
   if (DANGER && p.host <= p.hmax * 0.4) {
     p.ap = Math.min(MAXAP, p.ap + 1);
     draw(g, pi, 1);
@@ -1197,6 +1220,7 @@ function atkExtra(g, pi, x, t) {
   return [ex, ign];
 }
 function atkDmg(g, pi, x, t, ai) {
+  if (x.fl.exh) return 0; // v58 Immune exhaustion
   const a = x.c.atks[ai];
   let base = a[2];
   if (x.c.name === 'Long-lived plasma cell') base += 10 * g.p[pi].kills;
@@ -1274,7 +1298,7 @@ function pwEffer(g, pi) {
   const hit = [];
   for (const x of p.im)
     if (x.c.lin.includes('Myeloid')) {
-      x.hp = Math.min(x.c.hp + 20 * (x.ab ? x.ab.length : 0), x.hp + EFF_HP);
+      x.hp = healTo(x, EFF_HP);
       hit.push(posOf(g, x));
     }
   EV(g, {t: 'surge', pi, pos: hit, label: 'EFFEROCYTOSIS'});
@@ -1324,6 +1348,7 @@ function hostAtkOk(x, ai) {
   return !x.fl.mal && a[0] !== 'Guard' && a[2] > 0 && x.c.name !== 'Germinal center B cell' && x.c.name !== 'Bone marrow transplant';
 }
 function hostDmg(g, pi, x, ai) {
+  if (x.fl.exh) return 0;
   let base = x.c.atks[ai][2] - (x.fl.weak || 0) + (x.fl.shm || 0); // shm: Somatic hypermutation boost / bnAb aura
   if (x.c.name === 'Long-lived plasma cell') base += 10 * g.p[pi].kills;
   if (surgeFor(g, pi, x.c)) base += SURGE_DMG;
@@ -1399,7 +1424,7 @@ function doAttack(g, pi, x, ai, t) {
   if (n === 'Bone marrow transplant') {
     if (p.im.length) {
       const y = p.im.reduce((m, z) => (z.hp / z.c.hp < m.hp / m.c.hp ? z : m));
-      y.hp = Math.min(y.c.hp, y.hp + 50);
+      y.hp = healTo(y, 50);
       L(g, `${y.c.name} is healed by 50.`);
     }
     return;
@@ -1407,12 +1432,32 @@ function doAttack(g, pi, x, ai, t) {
   const d = atkDmg(g, pi, x, t, ai);
   x.fl.weak = 0;
   if (n === 'Treg cell') t.fl.weak = 10;
-  applyDamage(g, pi, t, d, n, x);
+  const hp0 = t.hp,
+    cell0 = g.p[t.owner].im.includes(t),
+    dealt = applyDamage(g, pi, t, d, n, x);
+  if (n === 'CAR T cell' && cell0 && !onBoard(g, t) && dealt > hp0 && !g.over) {
+    // v58 Bystander damage
+    const o = g.p[1 - pi],
+      sp = wallCut(g, 1 - pi, dealt - hp0);
+    if (sp > 0) {
+      o.host -= sp;
+      EV(g, {t: 'host', pi: 1 - pi, d: sp, src: null});
+      L(g, `Bystander damage: ${nm(g, 1 - pi)}'s Host takes ${sp}.`);
+      hostDown(g, pi, o);
+    }
+  }
+  // v58 Serial killing: with a Th1 cell on the board, a CD8 cell that destroys an enemy card can attack once more (once per turn)
+  if (c.tags.has('CD8') && x.fl.sk !== g.t && !g.over && !onBoard(g, t) && onBoard(g, x) && p.im.some(y => y.c.name === 'Th1 cell')) {
+    x.fl.sk = g.t;
+    x.fl.att = 0;
+    EV(g, {t: 'lab', pos: posOf(g, x), txt: 'Serial killing'});
+    L(g, `Serial killing: ${n} can attack again.`);
+  }
   if (INFATK.has(n) && onBoard(g, t)) applyInf(g, t);
   else if (c.atks.some(z => z[0] === 'Guard') && p.im.some(z => z.c.name === 'Multinucleated giant cell') && onBoard(g, t)) applyInf(g, t); // v47 Leader aura Smouldering wall
   if (n === 'M2 macrophage' && p.im.length) {
     const y = p.im.reduce((m, z) => (z.hp / z.c.hp < m.hp / m.c.hp ? z : m));
-    y.hp = Math.min(y.c.hp, y.hp + 10);
+    y.hp = healTo(y, 10);
   }
   if (n === 'Neutrophil' && a[0].startsWith('NET') && p.im.includes(x)) destroy(g, x, 1 - pi);
   if (n === 'Lupus neutrophil' && p.im.includes(x)) {

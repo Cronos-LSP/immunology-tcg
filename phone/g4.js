@@ -91,7 +91,7 @@ function handModes0(g, pi, card) {
   const healWorst = amt => {
     if (p.im.length) {
       const y = p.im.reduce((m, z) => (z.hp / z.c.hp < m.hp / m.c.hp ? z : m));
-      y.hp = Math.min(y.c.hp, y.hp + amt);
+      y.hp = healTo(y, amt);
     }
   };
   if (n === 'Opsonization') {
@@ -131,14 +131,15 @@ function handModes0(g, pi, card) {
       mode(
         'Evolve',
         'own',
-        t => t.c.cat === 'Cell' && evOk(card, t.c) && !(card.tier === 3 && g.cfg.xv && g.cfg.xv.t3cap && p.im.some(y => y.c.tier === 3)),
+        t => t.c.cat === 'Cell' && evOk(card, t.c) && t.fl.noevo !== g.t && !(card.tier === 3 && g.cfg.xv && g.cfg.xv.t3cap && p.im.some(y => y.c.tier === 3)),
         t => newCell(g, pi, card, t),
         t => {
           const lic =
             LIC && card.name === 'Th1 cell'
               ? p.im.filter(x => x !== t && licensable(x.c) && !x.fl.lic).length * 9
               : 0;
-          const g_ = cellPower(card) - cellPower(t.c) * (t.hp / Math.max(1, t.c.hp)) + lic + (card.leader ? 30 : 0); // v47: the AI wants its Leader out
+          const sk = card.name === 'Th1 cell' && !p.im.some(x => x.c.name === 'Th1 cell') ? p.im.filter(x => x !== t && x.c.tags.has('CD8') && x.c.tier >= 2).length * 5 : 0; // v58 Serial killing
+          const g_ = sk + cellPower(card) - cellPower(t.c) * (t.hp / Math.max(1, t.c.hp)) + lic + (card.leader ? 30 : 0); // v47: the AI wants its Leader out
           return g_ > 4 ? g_ * 1.1 : 0;
         }
       );
@@ -188,7 +189,7 @@ function handModes0(g, pi, card) {
         mode(
           'Evolve a Tier 1 cell from your deck for free',
           'own',
-          t => t.c.cat === 'Cell' && t.c.tier === 1 && evK(t) >= 0,
+          t => t.c.cat === 'Cell' && t.c.tier === 1 && t.fl.noevo !== g.t && evK(t) >= 0,
           t => {
             const k = evK(t);
             if (k >= 0) newCell(g, pi, p.deck.splice(k, 1)[0], t);
@@ -203,7 +204,7 @@ function handModes0(g, pi, card) {
           'own',
           t => t.hp < t.c.hp - 10,
           t => {
-            t.hp = Math.min(t.c.hp, t.hp + 40);
+            t.hp = healTo(t, 40);
           },
           t => Math.min(14, (t.c.hp - t.hp) / 3)
         );
@@ -268,7 +269,7 @@ function handModes0(g, pi, card) {
                 t = pickAttachTarget(g, pi, cd);
               if (t) t.att.push([cd, pi]);
               else p.disc.push(cd);
-              for (const x of p.im) if (x.c.name === 'Th2 cell') x.hp = Math.min(x.c.hp, x.hp + 10);
+              for (const x of p.im) if (x.c.name === 'Th2 cell') x.hp = healTo(x, 10);
               g.th2ev++;
             },
             () => 12
@@ -280,7 +281,7 @@ function handModes0(g, pi, card) {
           'own',
           t => t.hp < t.c.hp,
           t => {
-            t.hp = Math.min(t.c.hp, t.hp + 30);
+            t.hp = healTo(t, 30);
             draw(g, pi, 1);
           },
           t => 10 + (t.c.hp - t.hp > 15 ? 8 : 0) + (t.hp / t.c.hp < 0.5 ? 3 : 0)
@@ -304,7 +305,7 @@ function handModes0(g, pi, card) {
             if (v.length) o.mods.splice(o.mods.indexOf(v[v.length - 1]), 1);
             for (const x of p.im)
               if (x.c.name === 'Treg cell' || x.c.name === 'Naive Treg' || x.c.name === 'Engineered Treg')
-                x.hp = Math.min(x.c.hp, x.hp + 10);
+                x.hp = healTo(x, 10);
             const y = [...p.pd, ...p.im]
               .filter(z => z.fl.inf && z.fl.inf.s > 0)
               .sort((a, b) => b.fl.inf.s - a.fl.inf.s)[0];
@@ -397,7 +398,7 @@ function handModes0(g, pi, card) {
           null,
           () => {
             p.tb.nk = (p.tb.nk || 0) + 20;
-            for (const x of p.im) if (x.c.tags.has('NK')) x.hp = Math.min(x.c.hp, x.hp + 10);
+            for (const x of p.im) if (x.c.tags.has('NK')) x.hp = healTo(x, 10);
             draw(g, pi, 1);
           },
           () => nready(c => c.tags.has('NK')) * 16 + 7
@@ -412,7 +413,7 @@ function handModes0(g, pi, card) {
             p.tb.eos = (p.tb.eos || 0) + 20;
             g.th2ev++;
             for (const x of p.im)
-              if (x.c.name === 'Eosinophil' || x.c.name === 'ILC2') x.hp = Math.min(x.c.hp, x.hp + 10);
+              if (x.c.name === 'Eosinophil' || x.c.name === 'ILC2') x.hp = healTo(x, 10);
             draw(g, pi, 1);
           },
           () => nready(c => c.name === 'Eosinophil' || c.name === 'ILC2') * 16 + 7
@@ -500,7 +501,7 @@ function handModes0(g, pi, card) {
             const tt = pickAttachTarget(g, pi, p.hand[k]);
             if (tt) tt.att.push([p.hand.splice(k, 1)[0], pi]);
           }
-          if (t) t.hp = Math.min(t.c.hp, t.hp + 20);
+          if (t) t.hp = healTo(t, 20);
           p.tb.bcell = (p.tb.bcell || 0) + 10;
         };
         const il21v = () =>
@@ -532,7 +533,7 @@ function handModes0(g, pi, card) {
             const bt = p.im
               .filter(x => x.c.tags.has('B cell') && x.hp < x.c.hp)
               .sort((a, b) => a.hp / a.c.hp - b.hp / b.c.hp)[0];
-            if (bt) bt.hp = Math.min(bt.c.hp, bt.hp + 20);
+            if (bt) bt.hp = healTo(bt, 20);
           },
           () => nready(c => c.tags.has('B cell')) * 10 + 4
         );
@@ -543,7 +544,7 @@ function handModes0(g, pi, card) {
           null,
           null,
           () => {
-            for (const x of p.im) if (x.c.lin.includes('Myeloid')) x.hp = Math.min(x.c.hp, x.hp + 20);
+            for (const x of p.im) if (x.c.lin.includes('Myeloid')) x.hp = healTo(x, 20);
             p.tb.myel = (p.tb.myel || 0) + 10;
             const k = findDeck(p, x => x.name === 'Monocyte' || x.name === 'Inflammatory monocyte');
             if (k >= 0) addHand(g, p, p.deck.splice(k, 1)[0]);
@@ -689,6 +690,152 @@ function handModes0(g, pi, card) {
           {why: 'The opponent has no T, B or NK cell to trap.'}
         );
         break;
+      // ---- v58: Host damage, disruption (1 AP, early) and comeback cards (late)
+      case 'Immunopathology':
+      case 'Vascular leak': {
+        const amt = () =>
+          Math.min(
+            60,
+            20 *
+              (n === 'Immunopathology'
+                ? p.im.filter(x => x.c.tags.has('CD8')).length
+                : o.pd.concat(o.im).reduce((s, x) => s + (x.fl.inf ? x.fl.inf.s : 0), 0))
+          );
+        mode(
+          n === 'Immunopathology' ? '20 damage to the enemy Host per CD8 cell on your board (max 60)' : '20 damage to the enemy Host per Inflammation stack on enemy cards (max 60)',
+          null,
+          null,
+          () => {
+            const d = wallCut(g, 1 - pi, amt());
+            o.host -= d;
+            EV(g, {t: 'host', pi: 1 - pi, d, src: null});
+            L(g, `${n} hits ${nm(g, 1 - pi)}'s Host for ${d}.`);
+            hostDown(g, pi, o);
+          },
+          () => (amt() >= o.host ? 500 : amt() >= 40 ? amt() * 0.8 : 0),
+          {can: () => amt() > 0, why: n === 'Immunopathology' ? 'Needs a CD8 cell on your board.' : 'Needs an enemy card with Inflammation.'}
+        );
+        break;
+      }
+      case 'Anergy':
+        mode(
+          "An enemy Tier 1-2 cell can't attack, Guard or evolve next turn",
+          'eany',
+          t => !isPD(t.c) && t.c.cat === 'Cell' && t.c.tier <= 2 && !(t.fl.stun > 0),
+          t => {
+            t.fl.stun = 1;
+            t.fl.guard = false;
+            t.fl.noevo = g.t + 1;
+            EV(g, {t: 'lab', pos: posOf(g, t), txt: 'Anergy'});
+            L(g, `${t.c.name} becomes anergic: no attack, Guard or evolution next turn.`);
+          },
+          t => (t.c.atks.length ? Math.max(...t.c.atks.map(a => a[2])) : 0) * 0.5 + 5 + (t.fl.guard && o.pd.length ? 5 : 0),
+          {why: 'The opponent has no Tier 1 or Tier 2 immune cell on the board.'}
+        );
+        break;
+      case 'CTLA-4':
+        mode(
+          'Your opponent has 2 fewer AP next turn',
+          null,
+          null,
+          () => {
+            o.apx = 2;
+            EV(g, {t: 'lab', pi: 1 - pi, txt: '−2 AP next turn'});
+            L(g, `${nm(g, 1 - pi)} will have 2 fewer AP next turn.`);
+          },
+          () => (o.hand.length >= 2 || o.im.length >= 2 ? 9 : 4),
+          {can: () => !o.apx, why: 'Already active: your opponent loses 2 AP next turn.'}
+        );
+        break;
+      case 'Decoy receptor':
+        mode(
+          "Your opponent's next Molecule card within 2 turns has no effect",
+          null,
+          null,
+          () => {
+            o.decoy = g.t + 4;
+            EV(g, {t: 'lab', pi: 1 - pi, txt: 'Decoy receptor'});
+            L(g, `Decoy receptors wait for ${nm(g, 1 - pi)}'s next Molecule card.`);
+          },
+          () => (o.hand.length >= 3 ? 9 : 4),
+          {can: () => !(o.decoy > g.t), why: 'A decoy receptor is already waiting.'}
+        );
+        break;
+      case 'Immune exhaustion': {
+        const dm = t => (t.c.atks.length ? Math.max(...t.c.atks.map(a => a[2])) : t.c.name === 'Plasma cell' ? 25 : 0);
+        mode(
+          'An enemy immune cell deals 0 damage for the rest of the game',
+          'eany',
+          t => !isPD(t.c) && t.c.cat === 'Cell' && !t.fl.exh,
+          t => {
+            t.fl.exh = 1;
+            EV(g, {t: 'lab', pos: posOf(g, t), txt: 'Exhausted'});
+            L(g, `${t.c.name} is exhausted: it deals 0 damage for the rest of the game.`);
+          },
+          t => (dm(t) > 0 ? dm(t) * 0.8 * (t.hp / t.c.hp + 0.3) + (t.c.tier === 3 ? 8 : 0) : 0),
+          {why: 'The opponent has no immune cell to exhaust.'}
+        );
+        break;
+      }
+      case 'Memory recall': {
+        const names = [...new Set((p.rip || []).filter(c => p.disc.includes(c)).map(c => c.name))].sort((a, b) => cellPower(C[b]) - cellPower(C[a])).slice(0, 3);
+        const room = () => p.im.length < 4 - (p.lock || 0);
+        const back = nmc => () => {
+          const k = p.disc.findIndex(c => c.name === nmc);
+          if (k < 0 || !room()) return;
+          const c = p.disc[k],
+            i = p.rip.findIndex(z => z.name === nmc),
+            nc = p.tb.newc;
+          p.disc.splice(k, 1);
+          p.rip = p.rip.filter((z, j) => j !== i);
+          newCell(g, pi, c);
+          p.tb.newc = nc; // the returning cell does not count toward the 2 new cells per turn
+          L(g, `${nmc} comes back to ${nm(g, pi)}'s board with full HP.`);
+        };
+        for (const x of names) mode('Bring back ' + x, null, null, back(x), () => cellPower(C[x]) + 6, {can: room, why: 'Needs a free immune slot.'});
+        if (!names.length) mode('Bring back a destroyed Tier 2 cell', null, null, () => {}, null, {can: () => false, why: 'None of your Tier 2 cells has been destroyed.'});
+        break;
+      }
+      case 'Emergency haematopoiesis': {
+        const f = x => x.cat === 'Cell' && x.tier === 1,
+          cells = q => q.im.filter(x => !x.fl.inert).length,
+          room = () => 4 - (p.lock || 0) - p.im.length;
+        mode(
+          'Play up to 2 Tier 1 cells from your deck for free',
+          null,
+          null,
+          () => {
+            const nc = p.tb.newc;
+            for (let i = 0; i < 2 && room() > 0; i++) {
+              const k = findDeck(p, f);
+              if (k < 0) break;
+              newCell(g, pi, p.deck.splice(k, 1)[0]);
+            }
+            p.tb.newc = nc; // free cells: they do not count toward the 2 new cells per turn
+          },
+          () => 9 * Math.min(2, room()) + 3,
+          {
+            can: () => cells(p) < cells(o) && room() > 0 && findDeck(p, f) >= 0,
+            why: cells(p) >= cells(o) ? 'Only when you have fewer immune cells than your opponent.' : 'Needs a free immune slot and a Tier 1 cell in your deck.'
+          }
+        );
+        break;
+      }
+      case 'Methotrexate': {
+        const all = q => q.im.filter(x => x.c.cat === 'Cell' && !x.fl.inert && !x.fl.p2),
+          sc = x => (x.hp <= 40 ? cellPower(x.c) + 6 + (x.c.leader ? 30 : 0) : cellPower(x.c) * 0.35);
+        mode(
+          '40 damage to every immune cell on both boards',
+          null,
+          null,
+          () => {
+            for (const t of [...all(o), ...all(p)]) if (!g.over && onBoard(g, t)) applyDamage(g, pi, t, 40, n, null, 'mol');
+          },
+          () => all(o).reduce((s, x) => s + sc(x), 0) - all(p).reduce((s, x) => s + sc(x), 0),
+          {can: () => all(o).length > 0, why: 'The opponent has no immune cell on the board.'}
+        );
+        break;
+      }
       case 'Fibrosis':
         mode(
           'Scarring: the opponent has one fewer immune slot for 2 turns',
@@ -709,7 +856,7 @@ function handModes0(g, pi, card) {
         mode(
           'Perforin: destroy a damaged enemy card with ' + PERF + ' HP or less',
           'eany',
-          t => !UNTARGET.has(t.c.name) && t.hp < t.c.hp && t.hp <= PERF,
+          t => !UNTARGET.has(t.c.name) && t.hp < mxHp(t) && t.hp <= PERF,
           t => {
             L(g, `Perforin punches through ${t.c.name}.`);
             destroy(g, t, pi);
@@ -880,11 +1027,11 @@ function handModes0(g, pi, card) {
       case 'Cross-presentation': {
         const un = () => p.im.filter(x => x.c.tags.has('CD8') && !x.fl.lic);
         mode(
-          'Your CD8 cells are licensed (+20 damage for the rest of the game); draw a card',
+          'Your CD8 cells are licensed (+20 damage and +20 HP for the rest of the game); draw a card',
           null,
           null,
           () => {
-            for (const x of un()) x.fl.lic = 1;
+            for (const x of un()) giveLic(x);
             draw(g, pi, 1);
           },
           () => 6 + un().length * 10
@@ -911,7 +1058,7 @@ function handModes0(g, pi, card) {
           'own',
           t => t.c.tier === 2 && t.c.tags.has('T cell'),
           t => {
-            t.hp = Math.min(t.c.hp, t.hp + 30);
+            t.hp = healTo(t, 30);
             t.fl.prot = g.t;
           },
           t => 6 + Math.min(30, t.c.hp - t.hp) / 3 + (t.hp < t.c.hp * 0.6 ? 6 : 0)
@@ -955,7 +1102,7 @@ function handModes0(g, pi, card) {
           null,
           () => {
             for (const x of gd()) {
-              x.hp = Math.min(x.c.hp, x.hp + 20);
+              x.hp = healTo(x, 20);
               x.fl.gran = g.t;
             }
           },
@@ -1382,6 +1529,13 @@ function execMode(g, pi, card, m, target) {
     L(g, `${nm(g, pi)} plays ${card.name}: ${m.label}.`);
   }
   if (typeof pwCytokine === 'function') pwCytokine(g, pi, card);
+  if (card.cat === 'Molecule' && !wasLead && p.decoy > g.t) {
+    // v58 Decoy receptor: the card is paid and discarded, nothing happens
+    p.decoy = 0;
+    EV(g, {t: 'lab', pi, txt: 'No effect'});
+    L(g, `The decoy receptor catches ${card.name}: no effect.`);
+    m = Object.assign({}, m, {run: () => {}});
+  }
   m.run(target);
   if (!m.keep && card.cat !== 'Cell' && !wasLead) p.disc.push(card);
 }

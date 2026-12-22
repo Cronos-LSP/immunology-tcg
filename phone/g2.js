@@ -153,8 +153,58 @@ var FX = (function () {
     });
   }
   /* ---------- sound hints (WebAudio, no files). Off unless setSound(true) ---------- */
+  /* v56: recorded sound effects (sfx/*.mp3). Each SND entry may carry .sfx = [file, rate, gain]; the old beeps stay as the fallback */
+  var SFXDIR = '../sfx/',
+    SFXB = {},
+    SFXL = {};
+  function sfxLoad(n) {
+    if (SFXL[n]) return;
+    SFXL[n] = 1;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      fetch(SFXDIR + n + '.mp3')
+        .then(function (r) {
+          if (!r.ok) throw 0;
+          return r.arrayBuffer();
+        })
+        .then(function (b) {
+          return new Promise(function (ok, no) {
+            AC.decodeAudioData(b, ok, no);
+          });
+        })
+        .then(function (buf) {
+          SFXB[n] = buf;
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  function sfxPreload() {
+    for (var k in SND) if (SND[k].sfx) sfxLoad(SND[k].sfx[0]);
+    for (var u in UISFX) sfxLoad(UISFX[u][0]);
+  }
+  function samplePlay(m) {
+    var b = SFXB[m[0]];
+    if (!b) return false;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state !== 'running') AC.resume();
+      var s = AC.createBufferSource(),
+        g = AC.createGain();
+      s.buffer = b;
+      s.playbackRate.value = m[1] || 1;
+      g.gain.value = m[2] == null ? 0.6 : m[2];
+      s.connect(g);
+      g.connect(AC.destination);
+      s.start();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  var UISFX = {ui_click: ['ui_click', 1, 0.35], ui_back: ['ui_back', 1, 0.35], ui_confirm: ['ui_confirm', 1, 0.4]};
   function tone(seq) {
     if (!snd || !eff()) return;
+    if (seq.sfx && samplePlay(seq.sfx)) return;
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
       seq.forEach(function (s) {
@@ -225,8 +275,39 @@ var FX = (function () {
       [262, 220, 'triangle', 200],
       [196, 420, 'triangle', 420]
     ],
-    draw: [[600, 50, 'sine', 0, 900]]
+    draw: [[600, 50, 'sine', 0, 900]],
+    hitHeavy: [[150, 160, 'square', 0, 70]],
+    surge: [
+      [260, 700, 'sine', 0, 760],
+      [520, 160, 'triangle', 700],
+      [880, 260, 'sine', 780]
+    ],
+    gz: [
+      [180, 200, 'square', 0, 120],
+      [900, 70, 'sawtooth', 380, 140],
+      [160, 380, 'sine', 470, 70]
+    ]
   };
+  SND.draw.sfx = ['launch', 1.35, 0.3];
+  SND.play.sfx = ['play', 1, 0.6];
+  SND.launch.sfx = ['launch', 1, 0.45];
+  SND.hit.sfx = ['dmg', 1, 0.6];
+  SND.hitHeavy.sfx = ['dmg_heavy', 1, 0.7];
+  SND.kill.sfx = ['kill', 1, 0.5]; // Pathogens and Diseases
+  SND.death = SND.kill.slice(); // v58: cells
+  SND.death.sfx = ['cell_death', 1, 0.6];
+  SND.heal.sfx = ['heal', 1, 0.45];
+  SND.guard.sfx = ['guard', 1, 0.6];
+  SND.inf.sfx = ['inf', 1, 0.5];
+  SND.evo.sfx = ['evo', 1, 0.55];
+  SND.spend.sfx = ['plink', 0.8, 0.35];
+  SND.gain.sfx = ['plink', 1.2, 0.35];
+  SND.turnme.sfx = ['turn', 1, 0.4];
+  SND.turnai.sfx = ['turn', 0.78, 0.35];
+  SND.win.sfx = ['win', 1, 0.6];
+  SND.lose.sfx = ['lose', 1, 0.6];
+  SND.surge.sfx = ['surge', 1, 0.55];
+  SND.gz.sfx = ['gz', 1, 0.55];
   /* ---------- sprites: flat fills + ink outline + one white highlight. Readable on cream AND dark art ---------- */
   function svg(w, h, b) {
     return (
@@ -963,7 +1044,7 @@ var FX = (function () {
       flash(el);
       return wait(200);
     }
-    tone(SND.hit);
+    tone(e.d >= 40 ? SND.hitHeavy : SND.hit);
     if (e.src === 'DAMP release') {
       /* Inflammation flares: the flames burst upward */
       flames(c, 9, 300, 1);
@@ -1378,8 +1459,9 @@ var FX = (function () {
     }
     var c = R(el),
       pd = el.classList.contains('k-P');
-    tone(SND.kill);
+    tone(pd ? SND.kill : SND.death);
     if (pd) pending.push(killPip(e.pos.indexOf('opp') === 0 ? 'me' : 'opp', c));
+    if (window.FX2 && FX2.use()) return FX2.kill(el, t, c, pd);
     if (pd) {
       ring(c, '#FF6B57', 250, 360, {w: 8});
       ring(c, '#ffd0c4', 160, 300, {w: 3});
@@ -1472,14 +1554,16 @@ var FX = (function () {
     var c = R(h),
       p;
     p =
-      a && !rm
+      a && !rm && window.FX2 && FX2.can({}, a)
+        ? (tone(SND.launch), FX2.atk({}, a, h))
+        : a && !rm
         ? a.classList.contains('k-P')
           ? pathFx(e.pf || 'virus', e.paid, a, h, true)
           : cellFx({B: 'ab', M: 'sq', N: 'sq'}[a.dataset.lin] || 'cyto', a, h, a.dataset.lin)
         : Promise.resolve();
     return p.then(function () {
       var big = e.d >= 40;
-      tone(SND.hit);
+      tone(big ? SND.hitHeavy : SND.hit);
       if (!rm) {
         impact(h, c, '#FF6B57', e.d >= 50 ? 60 : e.d);
         flash(h);
@@ -1589,7 +1673,7 @@ var FX = (function () {
       els = (e.pos || []).map(slot).filter(Boolean),
       N = 20,
       i;
-    tone([[260, 700, 'sine', 0, 760], [520, 160, 'triangle', 700], [880, 260, 'sine', 780]]);
+    tone(SND.surge);
     if (chip) anim(chip, [{transform: 'scale(1)'}, {transform: 'scale(1.18)', offset: 0.6}, {transform: 'scale(.92)', offset: 0.82}, {transform: 'scale(1.1)'}], {duration: 1000, fill: 'none'});
     for (i = 0; i < N; i++) {
       var a0 = (i / N) * Math.PI * 2,
@@ -1646,7 +1730,7 @@ var FX = (function () {
     var c = R(el),
       tl = el.querySelector('.tile'),
       i;
-    tone([[180, 200, 'square', 0, 120], [900, 70, 'sawtooth', 380, 140], [160, 380, 'sine', 470, 70]]);
+    tone(SND.gz);
     var ch = mk('left:' + (c.x - 70) + 'px;top:' + (c.y - 70) + 'px;width:140px;height:140px;border:5px dashed ' + PURP + ';border-radius:50%;box-shadow:0 0 0 3px ' + INK + ',0 0 24px 4px #B07CF0aa;opacity:0');
     anim(ch, [{transform: 'scale(2.6) rotate(0)', opacity: 0}, {transform: 'scale(1) rotate(120deg)', opacity: 1, offset: 0.7, easing: E.pop}, {transform: 'scale(.9) rotate(180deg)', opacity: 0}], {duration: 520});
     rmv(ch, 650);
@@ -2563,6 +2647,7 @@ var FX = (function () {
         flash2(A);
         return wait(220);
       }
+      if (window.FX2 && FX2.can(e, A)) { tone(SND.launch); return FX2.atk(e, A, B); }
       return e.fam === 'pd' ? pathFx(e.pf, e.paid, A, B, false) : cellFx(e.fam, A, B, e.lin || A.dataset.lin);
     }
     if (e.t === 'dmg') return dmg(e);
@@ -2650,6 +2735,18 @@ var FX = (function () {
     setReduced: setReduced,
     setSound: function (v) {
       snd = v;
+      if (v) sfxPreload();
+    },
+    ui: function (n) {
+      if (!snd || !UISFX[n]) return;
+      sfxLoad(UISFX[n][0]);
+      samplePlay(UISFX[n]);
+    },
+    wake: function () {
+      /* phones only let sound start from a touch */
+      try {
+        if (snd && AC && AC.state !== 'running') AC.resume();
+      } catch (e) {}
     },
     run: run,
     one: one,

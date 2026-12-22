@@ -7,7 +7,7 @@
  },
  "T Th1/CD8": {
   "title": "Prime, license, exhaust",
-  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage, and you draw a card). A Th1 licenses the CD8 cells that arrive later. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, IL-12 fetches cells, and Anti-CD28 lets a T cell that already attacked hit a second time. Your Diseases (Chronic viral hepatitis, Type 1 diabetes) turn on Exhaustion when 2 CD8 cells are on your board: their paid attack stuns the card it hits. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
+  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage, and you draw a card). A Th1 on the board gives Serial killing: a CD8 cell that destroys a card can attack again. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, and Anti-CD28 lets a T cell that already attacked hit a second time. Your Diseases (Chronic viral hepatitis, Type 1 diabetes) turn on Exhaustion when 2 CD8 cells are on your board: their paid attack stuns the card it hits. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
  },
  "T Th17/inflammation": {
   "title": "Mark, then swarm",
@@ -96,7 +96,7 @@ const toList = counts => {
   for (const [n, k] of Object.entries(counts)) if (C[n]) for (let i = 0; i < k; i++) a.push(C[n]);
   return a;
 };
-const FIXEDDECKS = {"Myeloid tank":{"Kupffer cell":3,"Alveolar macrophage":2,"Inflammatory monocyte":3,"Neutrophil":2,"Monocyte":2,"Macrophage":3,"M2 macrophage":2,"M1 macrophage":3,"Trained macrophage":1,"IL-1b":2,"IL-6":2,"Granuloma formation":2,"DAMP release":1,"NETosis":1,"TNF":1,"Cytokine storm":1,"GM-CSF":1,"Atherosclerosis":2,"Rheumatoid arthritis":2,"Mycobacterium tuberculosis":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1},"T Th1/CD8":{"Naive CD8 T cell":3,"Naive CD4 T cell":3,"Intraepithelial lymphocyte (IEL)":2,"Immature dendritic cell":3,"ILC1":1,"Mature dendritic cell":3,"Th1 cell":3,"Cross-presentation":2,"IL-12":1,"IL-2":1,"Cytotoxic T lymphocyte (CTL)":3,"Memory CD8 T cell":1,"Memory CD4 T cell":1,"CAR T cell":1,"IFN-g":2,"Anti-CD28":2,"Chronic viral hepatitis":2,"Type 1 diabetes":2,"Influenza A (seasonal)":1,"Staphylococcus aureus":1,"SARS-CoV-2":1,"Escherichia coli K-12 (lab strain)":1},"T Th17/inflammation":{"CCL2 (MCP-1)":1,"Candida albicans":1,"Gamma-delta T cell":3,"IL-17":2,"IL-1b":3,"IL-6":1,"IgG3":1,"Inflammatory monocyte":2,"M1 macrophage":3,"Monocyte":3,"Multiple sclerosis":1,"NETosis":1,"Naive CD4 T cell":2,"Neutrophil":3,"Psoriasis":2,"Rheumatoid arthritis":2,"Streptococcus pneumoniae":2,"TNF":1,"Th17 cell":3,"Trained macrophage":1,"S1P":1,"DAMP release":1},"B/Th2/Tfh":{"Naive B cell":3,"Marginal zone B cell":3,"B-1 cell":2,"Subcapsular sinus macrophage":3,"Follicular dendritic cell":1,"Plasma cell":3,"Plasmablast":3,"Memory B cell":1,"Long-lived plasma cell":1,"IgM":2,"IgG1":2,"IgG3":1,"C1q":1,"C3b":2,"Membrane attack complex":2,"Opsonization":2,"Allergic rhinitis (hay fever)":2,"Autoimmune haemolytic anaemia (AIHA)":2,"Plasmodium falciparum":1,"Staphylococcus aureus":1,"HIV":1,"Saccharomyces cerevisiae":1},"NK / innate lymphoid":{"Activated NK cell":3,"CD56bright NK cell":1,"Candida albicans":2,"Gamma-delta T cell":3,"IL-12":1,"IL-18":3,"ILC1":3,"ILC3":3,"ILC2":2,"Measles virus":2,"Melanoma":2,"Memory-like NK cell":1,"NK cell":3,"NKT cell":3,"Plasmodium falciparum":2,"S1P":1,"Anti-CD28":1,"Ki67":2,"Intraepithelial lymphocyte (IEL)":1,"CXCL12":1},"T resident memory":{"Intraepithelial lymphocyte (IEL)":3,"Naive CD8 T cell":3,"Naive CD4 T cell":2,"Gamma-delta T cell":2,"Naive Treg":1,"Kupffer cell":1,"Tissue-resident CD8 T cell":1,"Epithelial niche":2,"CD69 retention":2,"IL-2":1,"Ki67":1,"Memory CD8 T cell":3,"Cytotoxic T lymphocyte (CTL)":2,"Th1 cell":2,"Memory CD4 T cell":1,"Treg cell":1,"Macrophage":1,"IFN-a/b":2,"Perforin":1,"Celiac disease":2,"Type 1 diabetes":2,"Influenza A (seasonal)":2,"Measles virus":1,"Listeria monocytogenes":1},"Emergency myelopoiesis":{"Neutrophil":3,"Inflammatory monocyte":3,"Monocyte":3,"Alveolar macrophage":2,"Kupffer cell":1,"Plasmacytoid DC":2,"Macrophage":3,"M1 macrophage":2,"Bone marrow transplant":1,"CCL2 (MCP-1)":3,"IL-17":2,"G-CSF":2,"GM-CSF":2,"TNF":1,"Atherosclerosis":2,"Rheumatoid arthritis":2,"Staphylococcus aureus":1,"Candida albicans":1,"Streptococcus pneumoniae":1,"Escherichia coli K-12 (lab strain)":1,"IL-1b":2},"Germinal centre":{"Naive B cell":3,"B-1 cell":2,"Marginal zone B cell":3,"Follicular dendritic cell":2,"Naive CD4 T cell":3,"Germinal center B cell":3,"Tfh cell":3,"Memory B cell":1,"Plasma cell":1,"Long-lived plasma cell":1,"Somatic hypermutation boost":2,"CD40L":3,"BAFF":1,"IgG1":2,"IgM":1,"Allergic rhinitis (hay fever)":2,"Myasthenia gravis":2,"Lupus":1,"Plasmodium falciparum":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1,"IgG3":1},"Gut patrol":{"Naive CD4 T cell":3,"Naive CD8 T cell":2,"Intraepithelial lymphocyte (IEL)":3,"Gamma-delta T cell":2,"Immature dendritic cell":2,"Mature dendritic cell":2,"Th1 cell":3,"Tfh cell":3,"Cytotoxic T lymphocyte (CTL)":2,"Memory CD8 T cell":1,"Memory CD4 T cell":1,"Tissue-resident CD8 T cell":1,"Ki67":2,"IFN-g":2,"IL-2":1,"IL-12":1,"TGF-b":1,"Listeria monocytogenes":2,"Celiac disease":2,"Mycobacterium tuberculosis":1,"Influenza A (seasonal)":1,"Escherichia coli K-12 (lab strain)":1,"Measles virus":1},"Relapse":{"Naive CD4 T cell":3,"Naive CD8 T cell":3,"Immature dendritic cell":2,"Th17 cell":3,"Th1 cell":3,"Cytotoxic T lymphocyte (CTL)":3,"Mature dendritic cell":2,"Macrophage":2,"Monocyte":2,"IL-6":1,"IFN-g":2,"Perforin":2,"Ki67":2,"TGF-b":1,"IL-1b":1,"Multiple sclerosis":2,"Psoriasis":2,"Rheumatoid arthritis":2,"Candida albicans":1,"Staphylococcus aureus":1},"Vaccine lab":{"Naive CD8 T cell":3,"Naive CD4 T cell":3,"Immature dendritic cell":3,"Mature dendritic cell":3,"Plasmacytoid DC":1,"Th1 cell":3,"Cytotoxic T lymphocyte (CTL)":3,"Memory CD8 T cell":1,"CAR T cell":1,"Cross-presentation":2,"IL-12":1,"IL-2":1,"IFN-g":2,"Checkpoint inhibitor":2,"Ki67":2,"Melanoma":2,"Influenza A (seasonal)":2,"Measles virus":1,"Listeria monocytogenes":1,"Escherichia coli K-12 (lab strain)":1,"SARS-CoV-2":1,"IL-18":1},"Type 2 lungs":{"Naive CD4 T cell":3,"Th2 cell":3,"ILC3":3,"ILC2":3,"Eosinophil":3,"Mast cell":2,"Alveolar macrophage":2,"Tfh cell":2,"Naive B cell":1,"Plasma cell":2,"IL-4":3,"IL-5":3,"Allergic asthma":2,"Allergic rhinitis (hay fever)":2,"Schistosoma mansoni":2,"Influenza A (seasonal)":2,"IL-1b":1,"Ki67":1},"NET kidney":{"Neutrophil":3,"Monocyte":1,"Inflammatory monocyte":3,"Plasmacytoid DC":2,"Naive B cell":2,"Plasmablast":2,"Plasma cell":2,"Macrophage":1,"NETosis":3,"IFN-a/b":3,"IL-6":2,"TNF":1,"BAFF":2,"Ki67":3,"Lupus":2,"Autoimmune haemolytic anaemia (AIHA)":2,"Rheumatoid arthritis":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1,"IL-1b":2},"Skin guard":{"Gamma-delta T cell":3,"NKT cell":3,"Intraepithelial lymphocyte (IEL)":3,"Th17 cell":3,"Naive CD4 T cell":3,"Neutrophil":2,"Macrophage":2,"Immature dendritic cell":2,"IL-17":3,"IL-23":2,"IL-1b":2,"TNF":1,"Perforin":2,"Ki67":1,"Staphylococcus aureus":2,"Candida albicans":2,"Psoriasis":2,"Streptococcus pneumoniae":1,"Escherichia coli K-12 (lab strain)":1},"Sepsis":{"Monocyte":3,"Neutrophil":3,"Macrophage":3,"M1 macrophage":3,"Inflammatory monocyte":3,"Kupffer cell":3,"Alveolar macrophage":2,"IL-1b":3,"IL-6":3,"TNF":2,"NETosis":2,"GM-CSF":1,"Cytokine storm":1,"Staphylococcus aureus":2,"Yersinia pestis":2,"Streptococcus pneumoniae":2,"Mycobacterium tuberculosis":1,"Escherichia coli K-12 (lab strain)":1},"Metastasis":{"M2 macrophage":3,"Macrophage":3,"Kupffer cell":3,"Monocyte":3,"Inflammatory monocyte":3,"Neutrophil":2,"Trained macrophage":1,"TGF-b":3,"IL-6":2,"GM-CSF":2,"G-CSF":2,"CCL2 (MCP-1)":3,"Fibrosis":1,"Checkpoint inhibitor":1,"Melanoma":2,"B-cell lymphoma":1,"SARS-CoV-2":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Candida albicans":1,"Saccharomyces cerevisiae":1}};
+const FIXEDDECKS = {"Myeloid tank":{"Kupffer cell":3,"Alveolar macrophage":2,"Inflammatory monocyte":3,"Neutrophil":2,"Monocyte":2,"Macrophage":3,"M2 macrophage":2,"M1 macrophage":3,"Trained macrophage":1,"IL-1b":2,"IL-6":1,"Granuloma formation":2,"DAMP release":1,"TNF":1,"Cytokine storm":1,"Vascular leak":1,"Decoy receptor":1,"Emergency haematopoiesis":1,"Atherosclerosis":2,"Rheumatoid arthritis":2,"Mycobacterium tuberculosis":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1},"T Th1/CD8":{"Naive CD8 T cell":3,"Naive CD4 T cell":3,"Intraepithelial lymphocyte (IEL)":2,"Immature dendritic cell":3,"ILC1":1,"Mature dendritic cell":3,"Th1 cell":3,"Cross-presentation":2,"IL-2":1,"Cytotoxic T lymphocyte (CTL)":3,"Memory CD8 T cell":1,"Memory CD4 T cell":1,"CAR T cell":1,"IFN-g":1,"Anti-CD28":1,"Immunopathology":1,"CTLA-4":1,"Immune exhaustion":1,"Chronic viral hepatitis":2,"Type 1 diabetes":2,"Influenza A (seasonal)":1,"Staphylococcus aureus":1,"SARS-CoV-2":1,"Escherichia coli K-12 (lab strain)":1},"T Th17/inflammation":{"CCL2 (MCP-1)":1,"Candida albicans":1,"Gamma-delta T cell":3,"IL-17":2,"IL-1b":3,"IL-6":1,"IgG3":1,"Inflammatory monocyte":2,"M1 macrophage":3,"Monocyte":3,"Multiple sclerosis":1,"NETosis":1,"Naive CD4 T cell":2,"Neutrophil":3,"Psoriasis":2,"Rheumatoid arthritis":2,"Streptococcus pneumoniae":2,"TNF":1,"Th17 cell":3,"Trained macrophage":1,"S1P":1,"DAMP release":1},"B/Th2/Tfh":{"Naive B cell":3,"Marginal zone B cell":3,"B-1 cell":2,"Subcapsular sinus macrophage":3,"Follicular dendritic cell":1,"Plasma cell":3,"Plasmablast":3,"Memory B cell":1,"Long-lived plasma cell":1,"IgM":2,"IgG1":2,"C3b":2,"Membrane attack complex":2,"Opsonization":2,"Anergy":1,"Memory recall":1,"Allergic rhinitis (hay fever)":2,"Autoimmune haemolytic anaemia (AIHA)":2,"Plasmodium falciparum":1,"Staphylococcus aureus":1,"HIV":1,"Saccharomyces cerevisiae":1},"NK / innate lymphoid":{"Activated NK cell":3,"CD56bright NK cell":1,"Candida albicans":2,"Gamma-delta T cell":3,"IL-12":1,"IL-18":3,"ILC1":3,"ILC3":3,"ILC2":2,"Measles virus":2,"Melanoma":2,"Memory-like NK cell":1,"NK cell":3,"NKT cell":3,"Plasmodium falciparum":2,"S1P":1,"Anti-CD28":1,"Ki67":2,"Intraepithelial lymphocyte (IEL)":1,"CXCL12":1},"T resident memory":{"Intraepithelial lymphocyte (IEL)":3,"Naive CD8 T cell":3,"Naive CD4 T cell":2,"Gamma-delta T cell":2,"Naive Treg":1,"Kupffer cell":1,"Tissue-resident CD8 T cell":1,"Epithelial niche":2,"CD69 retention":2,"IL-2":1,"Ki67":1,"Memory CD8 T cell":3,"Cytotoxic T lymphocyte (CTL)":2,"Th1 cell":2,"Memory CD4 T cell":1,"Treg cell":1,"Macrophage":1,"IFN-a/b":2,"Perforin":1,"Celiac disease":2,"Type 1 diabetes":2,"Influenza A (seasonal)":2,"Measles virus":1,"Listeria monocytogenes":1},"Emergency myelopoiesis":{"Neutrophil":3,"Inflammatory monocyte":3,"Monocyte":3,"Alveolar macrophage":2,"Kupffer cell":1,"Plasmacytoid DC":2,"Macrophage":3,"M1 macrophage":2,"Bone marrow transplant":1,"CCL2 (MCP-1)":3,"IL-17":2,"G-CSF":2,"GM-CSF":2,"TNF":1,"Atherosclerosis":2,"Rheumatoid arthritis":2,"Staphylococcus aureus":1,"Candida albicans":1,"Streptococcus pneumoniae":1,"Escherichia coli K-12 (lab strain)":1,"IL-1b":2},"Germinal centre":{"Naive B cell":3,"B-1 cell":2,"Marginal zone B cell":3,"Follicular dendritic cell":2,"Naive CD4 T cell":3,"Germinal center B cell":3,"Tfh cell":3,"Memory B cell":1,"Plasma cell":1,"Long-lived plasma cell":1,"Somatic hypermutation boost":2,"CD40L":3,"BAFF":1,"IgG1":2,"IgM":1,"Allergic rhinitis (hay fever)":2,"Myasthenia gravis":2,"Lupus":1,"Plasmodium falciparum":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1,"IgG3":1},"Gut patrol":{"Naive CD4 T cell":3,"Naive CD8 T cell":2,"Intraepithelial lymphocyte (IEL)":3,"Gamma-delta T cell":2,"Immature dendritic cell":2,"Mature dendritic cell":2,"Th1 cell":3,"Tfh cell":3,"Cytotoxic T lymphocyte (CTL)":2,"Memory CD8 T cell":1,"Memory CD4 T cell":1,"Tissue-resident CD8 T cell":1,"Ki67":2,"IFN-g":2,"IL-2":1,"IL-12":1,"TGF-b":1,"Listeria monocytogenes":2,"Celiac disease":2,"Mycobacterium tuberculosis":1,"Influenza A (seasonal)":1,"Escherichia coli K-12 (lab strain)":1,"Measles virus":1},"Relapse":{"Naive CD4 T cell":3,"Naive CD8 T cell":3,"Immature dendritic cell":2,"Th17 cell":3,"Th1 cell":3,"Cytotoxic T lymphocyte (CTL)":3,"Mature dendritic cell":2,"Macrophage":2,"Monocyte":2,"IL-6":1,"IFN-g":2,"Perforin":2,"Ki67":2,"TGF-b":1,"IL-1b":1,"Multiple sclerosis":2,"Psoriasis":2,"Rheumatoid arthritis":2,"Candida albicans":1,"Staphylococcus aureus":1},"Vaccine lab":{"Naive CD8 T cell":3,"Naive CD4 T cell":3,"Immature dendritic cell":3,"Mature dendritic cell":3,"Plasmacytoid DC":1,"Th1 cell":3,"Cytotoxic T lymphocyte (CTL)":3,"Memory CD8 T cell":1,"CAR T cell":1,"Cross-presentation":2,"IL-12":1,"IL-2":1,"IFN-g":2,"Checkpoint inhibitor":2,"Ki67":2,"Melanoma":2,"Influenza A (seasonal)":2,"Measles virus":1,"Listeria monocytogenes":1,"Escherichia coli K-12 (lab strain)":1,"SARS-CoV-2":1,"IL-18":1},"Type 2 lungs":{"Naive CD4 T cell":3,"Th2 cell":3,"ILC3":3,"ILC2":3,"Eosinophil":3,"Mast cell":2,"Alveolar macrophage":2,"Tfh cell":2,"Naive B cell":1,"Plasma cell":2,"IL-4":3,"IL-5":3,"Allergic asthma":2,"Allergic rhinitis (hay fever)":2,"Schistosoma mansoni":2,"Influenza A (seasonal)":2,"IL-1b":1,"Ki67":1},"NET kidney":{"Neutrophil":3,"Monocyte":1,"Inflammatory monocyte":3,"Plasmacytoid DC":2,"Naive B cell":2,"Plasmablast":2,"Plasma cell":2,"Macrophage":1,"NETosis":3,"IFN-a/b":3,"IL-6":2,"TNF":1,"BAFF":2,"Ki67":3,"Lupus":2,"Autoimmune haemolytic anaemia (AIHA)":2,"Rheumatoid arthritis":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1,"IL-1b":2},"Skin guard":{"Gamma-delta T cell":3,"NKT cell":3,"Intraepithelial lymphocyte (IEL)":3,"Th17 cell":3,"Naive CD4 T cell":3,"Neutrophil":2,"Macrophage":2,"Immature dendritic cell":2,"IL-17":3,"IL-23":2,"IL-1b":2,"TNF":1,"Perforin":2,"Ki67":1,"Staphylococcus aureus":2,"Candida albicans":2,"Psoriasis":2,"Streptococcus pneumoniae":1,"Escherichia coli K-12 (lab strain)":1},"Sepsis":{"Monocyte":3,"Neutrophil":3,"Macrophage":3,"M1 macrophage":3,"Inflammatory monocyte":3,"Kupffer cell":3,"Alveolar macrophage":2,"IL-1b":3,"IL-6":3,"TNF":2,"NETosis":2,"GM-CSF":1,"Cytokine storm":1,"Staphylococcus aureus":2,"Yersinia pestis":2,"Streptococcus pneumoniae":2,"Mycobacterium tuberculosis":1,"Escherichia coli K-12 (lab strain)":1},"Metastasis":{"M2 macrophage":3,"Macrophage":3,"Kupffer cell":3,"Monocyte":3,"Inflammatory monocyte":3,"Neutrophil":2,"Trained macrophage":1,"TGF-b":3,"IL-6":2,"GM-CSF":2,"G-CSF":2,"CCL2 (MCP-1)":3,"Fibrosis":1,"Checkpoint inhibitor":1,"Melanoma":2,"B-cell lymphoma":1,"SARS-CoV-2":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Candida albicans":1,"Saccharomyces cerevisiae":1}};
 // parked for the beta: not offered to the player (the lists stay in FIXEDDECKS: enemies in the campaign and the run still use their cards)
 const PARKED_DECKS = ['T Th17/inflammation', 'NK / innate lymphoid'];
 // v47: three decks unlock when the whole campaign has been won (persistent flag)
@@ -188,7 +188,7 @@ const TUTORIALS = {
  },
  "T Th1/CD8": {
   "title": "Prime, license, exhaust",
-  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage, and you draw a card). A Th1 licenses the CD8 cells that arrive later. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, IL-12 fetches cells, and Anti-CD28 lets a T cell that already attacked hit a second time. Your Diseases (Chronic viral hepatitis, Type 1 diabetes) turn on Exhaustion when 2 CD8 cells are on your board: their paid attack stuns the card it hits. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
+  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage, and you draw a card). A Th1 on the board gives Serial killing: a CD8 cell that destroys a card can attack again. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, and Anti-CD28 lets a T cell that already attacked hit a second time. Your Diseases (Chronic viral hepatitis, Type 1 diabetes) turn on Exhaustion when 2 CD8 cells are on your board: their paid attack stuns the card it hits. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
  },
  "T Th17/inflammation": {
   "title": "Mark, then swarm",
@@ -257,7 +257,11 @@ function deckForSide(side, sel) {
   if (fx && fx.name === sel) return fx.list.slice();
   return deckFor(sel);
 }
+// v58: "Random deck" picks one of the ready-made decks the player has unlocked
+let LASTDK = [null, null];
+const realDeck = k => { if (k !== 'Random legal deck') return k; const a = PLAYDECKS(); return a[Math.floor(Math.random() * a.length)]; };
 function deckFor(sel) {
+  sel = realDeck(sel);
   if (sel.startsWith('My deck: ')) {
     const d = loadDecks()[sel.slice(9)];
     if (d && !legalDeckCheck(toList(d)).length) return toList(d);
@@ -429,6 +433,10 @@ function chipsHTML(x) {
       (rf.d && rf.h ? ' ' : '') +
       (rf.h ? '+' + rf.h + ' HP' : '') +
       '</span>';
+  const c58 = (cl, t, s) => (st += '<span class="chip c58 ' + cl + '" title="' + t + '">' + s + '</span>');
+  if (x.fl.sk === (G && G.t) && x.fl.att !== G.t) c58('go', 'Serial killing: this cell can attack once more this turn', 'Attack again');
+  if (x.fl.exh) c58('', 'Exhausted: deals 0 damage for the rest of the game', 'Exhausted');
+  if (G && x.fl.noevo >= G.t) c58('', 'Anergic: no attack, Guard or evolution this turn', 'Anergic');
   if (x.fl.guard)
     st +=
       '<span class="chip guard" title="Guard: enemy attacks must hit this card first">' +
@@ -482,7 +490,7 @@ function tileHTML(x, pos, o) {
   const c = x.c,
     k = kOf(c),
     pd = isPD(c),
-    m = x.fl.inert ? 30 : c.hp,
+    m = x.fl.inert ? 30 : mxHp(x),
     hp = Math.max(0, x.hp);
   const tag =
     x.fl.inert
@@ -513,6 +521,7 @@ function tileHTML(x, pos, o) {
     (c.leader ? ' leaderslot' : '') +
     (x.fl.inert ? ' inert' : '') +
     (x.fl.stun > 0 || x.fl.stunned ? ' stunned' : '') +
+    (x.fl.exh ? ' exh58' : '') +
     (x.fl.mal ? ' malig' : '') +
     (x.fl.lym ? ' lymph' : '') + (x.fl.p2 ? ' p2slot' : '') +
     (x.ab && x.ab.length ? ' glow-ab' : '') +
@@ -1471,6 +1480,10 @@ function convert(evs) {
     } else if (e.t === 'guard') {
       mid();
       out.push({t: 'guard', pos: posKey(e.pos)});
+    } else if (e.t === 'lab') {
+      const k = e.pos ? posKey(e.pos) : sideOf(e.pi);
+      mid();
+      out.push({t: 'call', fn: () => { if (window.lab58) lab58(k, e.txt); }});
     } else if (e.t === 'inf') out.push({t: 'inf', pos: posKey(e.pos)});
     else if (e.t === 'ret') {
       const enemy = e.pi !== ME;
@@ -2272,9 +2285,12 @@ function newGameFromCfg() {
   UNDO = [];
   HOT = CFG.mode === 'hot';
   LAST = null;
-  const you = CFG.youList ? CFG.youList.slice() : deckForSide('youdeck', CFG.you),
-    ai = CFG.aiList ? CFG.aiList.slice() : deckForSide('aideck', CFG.ai);
-  const lead = !CFG.cfg && !CFG.youList && !CFG.aiList && !CFG.tutorial && CFG.mode !== 'lan' ? [LEADERKEY[CFG.you] || (/^My deck: /.test(CFG.you) ? customLeader(CFG.you.slice(9), you) : null), LEADERKEY[CFG.ai] || (/^My deck: /.test(CFG.ai) ? customLeader(CFG.ai.slice(9), ai) : null)] : null;
+  const YK = realDeck(CFG.you),
+    AK = realDeck(CFG.ai),
+    you = CFG.youList ? CFG.youList.slice() : deckForSide('youdeck', YK),
+    ai = CFG.aiList ? CFG.aiList.slice() : deckForSide('aideck', AK);
+  LASTDK = [YK, AK];
+  const lead = !CFG.cfg && !CFG.youList && !CFG.aiList && !CFG.tutorial && CFG.mode !== 'lan' ? [LEADERKEY[YK] || (/^My deck: /.test(YK) ? customLeader(YK.slice(9), you) : null), LEADERKEY[AK] || (/^My deck: /.test(AK) ? customLeader(AK.slice(9), ai) : null)] : null;
   G = newGame(you, ai, undefined, CFG.cfg || (lead && (lead[0] || lead[1]) ? {lead} : undefined));
   if (CFG.tutorial) {
     let n = 0;
@@ -2516,6 +2532,8 @@ $('mullkeep').onclick = () => finishMull(false);
 function effectsOf(p) {
   const a = [];
   for (const m of p.mods) a.push(m.lab || 'Defense');
+  if (p.apx) a.push('−2 AP next turn'); // v58
+  if (G && p.decoy > G.t) a.push('Decoy receptor: the next Molecule has no effect');
   const tb = p.tb || {},
     pm = p.perm || {};
   const T = {
@@ -2554,7 +2572,8 @@ const GLOSS = [
   ["Trigger", "Some Diseases carry a Trigger, written on the card. It is on while enough matching cells are on your board. Exhaustion (2 CD8, IEL, TRM or Gamma-delta cells): the paid attack of that Disease stuns the cell it hits. Flare (3 macrophage, monocyte or neutrophil cells): its paid attack deals +20. Shield (3 B cells): your Host takes 10 less damage from each attack. Allergic rhinitis, the Diseases that are Leaders and the Pathogens have none."],
   ["Leader", "Each fixed deck has one Leader outside its 40 cards: the gold LEADER CELL button under your Host. Most Leaders evolve from a cell named on their card: click the button, choose Evolve, then pick that cell. The Leaders of the scientist decks are played once, when the condition on their card is met. A Leader has an aura that defines the deck; if it is destroyed it counts as a kill for your opponent and does not come back. S1P and CXCL12 send it back to its zone."],
   ["Rapid response", "γδ T cells, Tissue γδ T cells and NKT cells do not count toward the limit of 2 new cells per turn."],
-  ["Licensing", "Th1 cell: when played, your CD8 cells and Macrophage-type cells already on the board get +20 damage for the rest of the game (one licence per card, kept when they evolve)."],
+  ["Licensing", "Th1 cell: when played, your CD8 cells and Macrophage-type cells already on the board get +20 damage and +20 HP for the rest of the game (one licence per card, kept when they evolve)."],
+  ["Serial killing", "While your Th1 cell is on the board, a CD8 cell that destroys an enemy card can attack once more this turn. It pays its AP again, once per turn for each cell."],
   ["Swarm", "Neutrophil: +20 damage to a target that has Inflammation."],
   ["Complement chain", "Each Complement card already attached to a target adds +10 damage to the next one."],
   ["Affinity maturation", "B-1 and Memory B cells deal +10 damage more at the start of each of your turns on the board (B-1 cell up to +30, Memory B cell up to +60)."],
@@ -2943,6 +2962,22 @@ function setSnd(on) {
     b.setAttribute('aria-pressed', String(!on));
   }
 }
+/* v56: menu button sounds (only when Sound is on; not on the battle board) */
+document.addEventListener(
+  'click',
+  function (ev) {
+    if (!SND || !ev.target.closest) return;
+    var b = ev.target.closest('button,[role="button"],a.btn-primary,a.btn-outline');
+    if (!b || b.disabled || b.closest('#stage')) return;
+    var t = (b.getAttribute('aria-label') || b.textContent || '').trim(),
+      n = 'ui_click';
+    if (b.matches('.btn-primary,.go,.rn-go,.dgo,.b.pri')) n = 'ui_confirm';
+    else if (/^(←|‹|<|back\b|close\b|cancel\b|×|✕|✖)/i.test(t) || /back|close/i.test(b.className)) n = 'ui_back';
+    FX.ui(n);
+  },
+  true
+);
+['touchend', 'click'].forEach(k => document.addEventListener(k, () => FX.wake(), {capture: true, passive: true}));
 if (matchMedia('(prefers-reduced-motion:reduce)').matches) FX.setReduced(true);
 document.documentElement.dataset.art = 'dark';
 $('spdb').onclick = () => {
@@ -3716,8 +3751,10 @@ function bRules(cnt) {
   const fr = typeof FRL === 'function' && FRL(),
     T = (a, b) => (fr ? b : a),
     t = bTotals(cnt),
-    over = Object.entries(cnt).filter(([n, k]) => C[n] && k > limOf(C[n]));
+    over = Object.entries(cnt).filter(([n, k]) => C[n] && k > limOf(C[n])),
+    lk = Object.keys(cnt).filter(n => cnt[n] && C[n] && window.lock58 && lock58(C[n]));
   return [
+    ...(lk.length ? [[false, T('Locked card: ', 'Carte verrouillée : ') + (typeof tr === 'function' ? tr(lk[0]) : lk[0]), '']] : []),
     [t.tot === 40, T('40 cards', '40 cartes'), t.tot + '/40'],
     [t.pd === 8, T('8 Pathogen / Disease cards', '8 cartes Pathogène / Maladie'), t.pd + '/8'],
     [t.im === 32, T('32 immune cards', '32 cartes immunitaires'), t.im + '/32'],
@@ -3769,8 +3806,8 @@ function openBuilder(fresh) {
     pool: BPOOL,
     limit: 40,
     max: c => limOf(c),
-    why: (c, cnt) => bWhy(c, cnt),
-    lock: () => '',
+    why: (c, cnt) => (window.lock58 && lock58(c)) || bWhy(c, cnt),
+    lock: c => (window.lock58 ? lock58(c) : ''),
     rules: cnt => bRules(cnt),
     need: cnt => {
       const t = bTotals(cnt);

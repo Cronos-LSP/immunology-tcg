@@ -211,3 +211,49 @@ window.FX2=FX2;
 html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30px 0 10px}html.phone .ov2 p,html.phone .ov2 .hi{font-size:30px;line-height:1.3}html.phone .ov2 h3{font-size:32px;margin:22px 0 8px}html.phone .ov2 .ar{font-size:27px;grid-template-columns:auto 1fr}html.phone .ov2 .ar small{font-size:25px;grid-column:1/3}html.phone .ov2 .dt i{width:24px;height:24px}html.phone .ov2 figcaption{font-size:30px}html.phone .ov2 .bt{margin-top:26px}html.phone .ov2 .bt button{height:100px;border-radius:50px;font-size:31px}html.phone .ov2 .bt .btn-primary{font-size:36px}html.phone .lab58{font-size:34px}
 @media(prefers-reduced-motion:reduce){.ov2 figure,.ov2 i,.lab58{animation:none!important}}`; document.head.append(st);
 })();
+
+// HUD round 2 (bench board): small text changes after each paint. Off = remove the class and paint again.
+(function () {
+  const H = document.documentElement;
+  const fr = () => typeof LANG !== 'undefined' && LANG === 'fr';
+  function run() {
+    if (!H.classList.contains('hud59') || typeof G === 'undefined' || !G) return;
+    const B = document.querySelector('#board.bench');
+    if (!B) return;
+    const aip = document.getElementById('aip'), on = B.classList.contains('aipon') && aip && aip.offsetParent !== null || (aip && aip.innerHTML);
+    // AI name and level in the Host box
+    const lv = aip && aip.querySelector('.aiph span'), nm = B.querySelector('.zone.opp .hrow .nm2');
+    if (lv && nm && !nm.parentNode.querySelector('.lv59')) { const s = document.createElement('span'); s.className = 'lv59'; s.textContent = lv.textContent; nm.after(s); }
+    // Leader: "1/2" only, the missing cell stays in the tooltip
+    B.querySelectorAll('.ldr .lp').forEach(e => { const t = e.textContent; if (/·/.test(t)) { const L = e.closest('.ldr'); L.title = t + '. ' + (L.title || ''); e.textContent = t.split('·')[0].trim(); } });
+    B.querySelectorAll('.killsm .kn small').forEach(e => { const t = e.textContent; if (t === t.toUpperCase() && /[A-Z]{3}/.test(t)) e.textContent = /^(É|E)LIM/.test(t) ? 'Élim.' : fr() && /^1 TO WIN/i.test(t) ? 'Plus que 1' : t.charAt(0) + t.slice(1).toLowerCase(); });
+    B.querySelectorAll('.ldr .lt small:not(.lp)').forEach(e => e.classList.toggle('two', e.textContent.length > 13));
+    // your AP: big number
+    const ap = B.querySelector('.strip .aptxt');
+    if (ap && !ap.querySelector('b')) { const m = ap.textContent.match(/^\s*(\d+)\s*(.*)$/); if (m) ap.innerHTML = '<b>' + m[1] + '</b><span>' + (fr() ? 'PA' : 'AP') + '</span>'; }
+    if (aip) {
+      const g = aip.querySelector('.aipg');
+      if (g && !aip.querySelector('.g59')) {
+        const p = G.p[1 - (typeof ME === 'number' ? ME : 0)], nx = g.querySelector('.aips b'), d = document.createElement('div');
+        d.className = 'g59';
+        d.innerHTML = '<div><b>' + p.ap + '</b><span>' + (fr() ? 'PA' : 'AP') + (nx ? (fr() ? ', puis ' : ', next ') + nx.textContent : '') + '</span></div><div><b>' + p.hand.length + '</b><span>' + (fr() ? 'main' : 'hand') + '</span></div><div><b>' + p.deck.length + '</b><span>deck</span></div>';
+        g.after(d);
+      }
+      aip.querySelectorAll('.aipw').forEach(e => { const t = e.textContent.replace(/^(Start of turn|Début d[ue] tour) · /, '').replace(/ \([^)]*\)/, ''); if (t !== e.textContent) e.textContent = t; });
+      const h = B.querySelector('.zone.opp .host');
+      if (h) { const pr = (aip.offsetParent || B).getBoundingClientRect(), k = pr.width / 1440 || 1, z = Math.floor((h.getBoundingClientRect().bottom - pr.top) / k); if (H.style.getPropertyValue('--aipt') !== z + 'px') H.style.setProperty('--aipt', z + 'px'); }
+      // sure loss on your ring
+      const x = aip.querySelector('.aipx b.dn'), dish = B.querySelector('.zone.me .hostdish');
+      if (dish) {
+        let o = dish.querySelector('.loss59');
+        const loss = x ? Math.max(0, +dish.dataset.hp - parseInt(x.textContent, 10)) / +dish.dataset.max : 0;
+        if (loss > 0) { if (!o) { o = document.createElement('span'); o.className = 'loss59'; dish.append(o); } dish.style.setProperty('--loss', loss); } else if (o) o.remove();
+      }
+    }
+  }
+  let q = 0;
+  const later = () => { if (!q) { q = 1; requestAnimationFrame(() => { q = 0; run(); }); } };
+  new MutationObserver(later).observe(document.getElementById('stage'), {childList: true, subtree: true, characterData: true});
+  window.HUD59 = {run};
+  H.classList.add('hud59');
+})();

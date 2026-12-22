@@ -1008,7 +1008,7 @@ var FX = (function () {
     var bb = bar.querySelector('b'),
       gh = bar.querySelector('i.gh'),
       w0 = bb.style.width,
-      w1 = Math.max(0, (e.hp / max) * 100) + '%';
+      w1 = Math.max(0, (e.hp / Math.max(100, max)) * 100) + '%';
     if (!gh) {
       gh = document.createElement('i');
       gh.className = 'gh';
@@ -1018,7 +1018,7 @@ var FX = (function () {
     if (w0 && eff()) anim(gh, [{width: w0}, {width: w1}], {duration: 450, delay: 260, easing: E.in, fill: 'backwards'}); /* the white ghost drains a beat later */
     bb.style.width = w1;
     bar.className = 'hpbar ' + (e.hp / max <= 0.25 ? 'low' : e.hp / max <= 0.5 ? 'mid' : '');
-    if (hp && hp.lastChild) hp.lastChild.nodeValue = Math.max(0, e.hp) + '/' + max;
+    if (hp && hp.lastChild) hp.lastChild.nodeValue = Math.max(0, e.hp);
   }
   function dmg(e) {
     /* dmg {pos,d,src,hp(new)}. weak/res are being removed from the game: ignored on purpose */

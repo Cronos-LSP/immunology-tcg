@@ -482,7 +482,7 @@ function buildMenu() {
   l.style.setProperty('--deck', QS.you ? cur.c : '#4A5499');
 }
 // v48z: main menu shown on arrival (nothing selected in the rail): title centred, Leader cards in a fan, microscope on the right
-const HOMEFAN = ['Neutrophil swarm', 'cDC1', 'Multinucleated giant cell', 'IgM plasmablast', 'CD103⁺ sentinel TRM'];
+const HOMEFAN = ['Influenza A (seasonal)', 'M1 macrophage', 'Germinal center B cell', 'IgM plasmablast', 'IgG1', 'Activated NK cell', 'Cytotoxic T lymphocyte (CTL)']; // v59: one card of each kind
 function buildLanding() {
   const n = HOMEFAN.length;
   $('col').innerHTML =
@@ -491,7 +491,7 @@ function buildLanding() {
     '</h1><p class="sub">A card game about the immune system. Beat the Pathogen before it beats your Host.</p><div class="lfan" aria-hidden="true">' +
     HOMEFAN.map((nm, i) => {
       const k = i - (n - 1) / 2;
-      return '<img alt="" style="--r:' + k * 9 + 'deg;--i:' + i + '" src="' + leaderURL(nm) + '">';
+      return '<img alt="" style="--r:' + k * 6.6 + 'deg;--i:' + i + '" src="' + cardURL(C[nm].id) + '">';
     }).join('') +
     '</div></div>';
   const l = $('lens');
@@ -536,7 +536,7 @@ const HOWTO = [
     c: '#1F78C8',
     li: [
       ['Most Tier 1 cells cost 0 AP, but you can place at most 2 new cells per turn (Rapid response cells do not count).', 'La plupart des cellules de palier 1 coûtent 0 PA, mais vous posez au plus 2 nouvelles cellules par tour (les cellules à réponse rapide ne comptent pas).'],
-      ['A Tier 2 or 3 cell is played on top of a lower-tier cell of its lineage, shown by the badge under its AP cost. The evolution tree (Collection, Decks) shows who evolves from whom.', 'Une cellule de palier 2 ou 3 se joue sur une cellule de palier inférieur de sa lignée, indiquée par le badge sous son coût. L’arbre d’évolution (Collection, Decks) montre qui évolue de qui.']
+      ['A Tier 2 or 3 cell is played on top of a lower-tier cell of its family, shown by the badge under its AP cost. The evolution tree (Collection, Decks) shows who evolves from whom.', 'Une cellule de palier 2 ou 3 se joue sur une cellule de palier inférieur de sa famille, indiquée par le badge sous son coût. L’arbre d’évolution (Collection, Decks) montre qui évolue de qui.']
     ]
   },
   {
@@ -1424,7 +1424,7 @@ function gameLines(c) {
         ' HP, costs ' +
         (c.ap ? c.ap + ' AP' : '0 AP') +
         '.' +
-        (c.tier > 1 ? ' It is played on top of a lower-tier cell of its lineage.' : '') +
+        (c.tier > 1 ? ' It is played on top of a lower-tier cell of its family.' : '') +
         (c.maxc === 1 ? ' Rare: 1 copy per deck.' : '')
     );
     c.atks.forEach(x =>
@@ -2725,7 +2725,7 @@ const TSTEPS = [
     sel: '#z-me',
     side: 'above',
     t: 'Play and evolve',
-    x: 'Click a card in your hand to play it. One slot holds your Pathogen or Disease, four hold immune cells. A Tier 2 cell is played <b>on top of</b> a Tier 1 cell of its lineage.',
+    x: 'Click a card in your hand to play it. One slot holds your Pathogen or Disease, four hold immune cells. A Tier 2 cell is played <b>on top of</b> a Tier 1 cell of its family.',
     try: 'A cell can attack from the turn after it is played.'
   },
   {
@@ -2919,7 +2919,7 @@ addEventListener('resize', () => {
 /* FRENCH: FR_D (exact-text dictionary), FR_RX (regex patterns for texts with numbers), tr() = translate one string,
   frSwap/frNode = translate the DOM, trLog() = translate engine log lines (FR_LOG).
   English is the source language: a missing translation just shows the English text. */
-const FR_D = {"20 damage to the enemy Host per CD8 cell on your board (max 60)":"20 dégâts à l'hôte adverse par cellule CD8 sur votre plateau (max 60)","20 damage to the enemy Host per Inflammation stack on enemy cards (max 60)":"20 dégâts à l'hôte adverse par charge d'inflammation sur les cartes ennemies (max 60)","An enemy Tier 1-2 cell can't attack, Guard or evolve next turn":"Une cellule ennemie de palier 1 ou 2 ne peut ni attaquer, ni utiliser Garde, ni évoluer au prochain tour","Your opponent has 2 fewer AP next turn":"Votre adversaire a 2 PA de moins au prochain tour","Your opponent's next Molecule card within 2 turns has no effect":"La prochaine carte Molécule de l'adversaire dans les 2 tours n'a aucun effet","An enemy immune cell deals 0 damage for the rest of the game":"Une cellule immunitaire ennemie inflige 0 dégât jusqu'à la fin de la partie","Bring back a destroyed Tier 2 cell":"Faire revenir une cellule de palier 2 détruite","Play up to 2 Tier 1 cells from your deck for free":"Jouer gratuitement jusqu'à 2 cellules de palier 1 de votre deck","40 damage to every immune cell on both boards":"40 dégâts à toutes les cellules immunitaires des deux plateaux","Your CD8 cells are licensed (+20 damage and +20 HP for the rest of the game); draw a card":"Vos cellules CD8 sont habilitées (+20 dégâts et +20 PV pour le reste de la partie) ; piochez une carte","Needs a CD8 cell on your board.":"Il faut une cellule CD8 sur votre plateau.","Already active: your opponent loses 2 AP next turn.":"Déjà actif : votre adversaire perd 2 PA au prochain tour.","A decoy receptor is already waiting.":"Un récepteur leurre attend déjà.","The opponent has no immune cell to exhaust.":"L'adversaire n'a aucune cellule immunitaire à épuiser.","Needs a free immune slot.":"Il faut un emplacement immunitaire libre.","None of your Tier 2 cells has been destroyed.":"Aucune de vos cellules de palier 2 n'a été détruite.","Only when you have fewer immune cells than your opponent.":"Seulement si vous avez moins de cellules immunitaires que l'adversaire.","Needs a free immune slot and a Tier 1 cell in your deck.":"Il faut un emplacement immunitaire libre et une cellule de palier 1 dans votre deck.","The opponent has no immune cell on the board.":"L'adversaire n'a aucune cellule immunitaire sur le plateau.","−2 AP next turn":"−2 PA au prochain tour","Exhausted":"Épuisée","Anergic":"Anergique","No effect":"Aucun effet","Attack again":"Attaque encore","Serial killing":"Tueur en série","Exhausted: deals 0 damage for the rest of the game":"Épuisée : inflige 0 dégât jusqu'à la fin de la partie","Anergic: no attack, Guard or evolution this turn":"Anergique : ni attaque, ni Garde, ni évolution pendant son tour","Serial killing: this cell can attack once more this turn":"Tueur en série : cette cellule peut attaquer une fois de plus ce tour","Decoy receptor: the next Molecule has no effect":"Récepteur leurre : la prochaine Molécule n'a aucun effet","T cells that clear an infection can also destroy the tissue they protect.":"Les cellules T qui éliminent une infection peuvent aussi détruire le tissu qu'elles protègent.","In viral hepatitis, most of the liver damage comes from the T cell response, not from the virus.":"Dans l'hépatite virale, l'essentiel des lésions du foie vient de la réponse T, pas du virus.","Turns a full board of CD8 cells into damage on the enemy Host.":"Transforme un plateau rempli de cellules CD8 en dégâts sur l'hôte adverse.","TNF, IL-1β and histamine loosen the junctions between endothelial cells, so plasma leaves the vessel.":"Le TNF, l'IL-1β et l'histamine desserrent les jonctions entre cellules endothéliales : le plasma quitte le vaisseau.","In septic shock the leak lowers the blood pressure.":"Dans le choc septique, cette fuite fait chuter la tension.","Spread Inflammation first, then cash it in on the enemy Host.":"Répandez d'abord l'inflammation, puis encaissez-la sur l'hôte adverse.","A T cell that sees its antigen without co-stimulation (CD28) becomes unresponsive.":"Une cellule T qui voit son antigène sans costimulation (CD28) ne répond plus.","Anergy is one of the ways the body keeps self-reactive T and B cells quiet.":"L'anergie est l'un des moyens de garder au calme les cellules T et B autoréactives.","Buys one turn against a dangerous cell. In the game it works on any immune cell of Tier 1 or 2.":"Fait gagner un tour contre une cellule dangereuse. Dans le jeu, elle agit sur toute cellule immunitaire de palier 1 ou 2.","CTLA-4 binds CD80 and CD86 more strongly than CD28 does, and takes them away.":"CTLA-4 se lie à CD80 et CD86 plus fortement que CD28, et les lui retire.","Blocking CTLA-4 (ipilimumab) was the first checkpoint therapy against melanoma.":"Bloquer CTLA-4 (ipilimumab) a été la première thérapie par point de contrôle contre le mélanome.","Slows the opponent for one turn: best just before their big turn.":"Ralentit l'adversaire pendant un tour : idéal juste avant son gros tour.","Soluble receptors bind a cytokine before it reaches the cell.":"Les récepteurs solubles captent une cytokine avant qu'elle n'atteigne la cellule.","IL-1R2 is a natural decoy; etanercept, a soluble TNF receptor, is used against rheumatoid arthritis.":"IL-1R2 est un leurre naturel ; l'étanercept, un récepteur soluble du TNF, traite la polyarthrite rhumatoïde.","Your opponent still pays for the blocked Molecule. Antibodies and complement are not blocked.":"L'adversaire paie quand même la Molécule bloquée. Les anticorps et le complément ne sont pas bloqués.","After weeks of antigen, T cells keep PD-1 and other inhibitory receptors on and lose their functions.":"Après des semaines d'antigène, les cellules T gardent PD-1 et d'autres récepteurs inhibiteurs et perdent leurs fonctions.","It happens in chronic infections and in tumours.":"Cela arrive dans les infections chroniques et les tumeurs.","The answer to one strong enemy cell, even a Leader. The cell can still use Guard and keeps its passive abilities.":"La réponse à une cellule ennemie forte, même un Leader. La cellule peut encore utiliser Garde et garde ses capacités passives.","Memory cells survive for years and respond faster the second time.":"Les cellules mémoire survivent des années et répondent plus vite la seconde fois.","They are the reason why vaccines work.":"C'est grâce à elles que les vaccins fonctionnent.","Choose which destroyed Tier 2 cell returns. It cannot attack on the turn it comes back.":"Choisissez la cellule de palier 2 détruite qui revient. Elle ne peut pas attaquer le tour de son retour.","In severe infection the bone marrow makes blood cells faster, above all myeloid cells.":"Lors d'une infection grave, la moelle osseuse fabrique plus vite les cellules du sang, surtout myéloïdes.","Cytokines such as G-CSF and IL-6 give the order.":"Des cytokines comme le G-CSF et l'IL-6 donnent l'ordre.","Refills an empty board when you are behind.":"Remplit un plateau vide quand vous êtes mené.","Methotrexate blocks dihydrofolate reductase, so dividing cells cannot make DNA.":"Le méthotrexate bloque la dihydrofolate réductase : les cellules qui se divisent ne peuvent plus fabriquer d'ADN.","High doses treat leukaemia; low doses calm rheumatoid arthritis.":"À forte dose il traite la leucémie ; à faible dose il calme la polyarthrite rhumatoïde.","Hits both boards: play it when your opponent has more to lose. Cells with 40 HP or less die at once.":"Touche les deux plateaux : jouez-le quand l'adversaire a plus à perdre. Les cellules à 40 PV ou moins meurent aussitôt.",
+const FR_D = {"Game over":"Partie finie","Game over.":"Partie finie.","· click to play":"· cliquez pour jouer","click to play":"cliquez pour jouer","Flare":"Poussée","Shield":"Bouclier","Exhaustion":"Épuisement","Exhausted":"Épuisée","Anergic":"Anergique","Attack again":"Rejouer","CAR T cell evolves from a Tier 2 CD8 cell, αβ T cell from a Tier 2 CD4 cell.":"La cellule CAR T évolue d'une cellule CD8 de palier 2, la cellule T αβ d'une cellule CD4 de palier 2.","discard a Tier 1 of the same family":"défaussez un palier 1 de la même famille","discard a Tier 2 of the same family":"défaussez un palier 2 de la même famille","To play a Tier 2 cell, discard a Tier 1 cell of its family from your board (the round picture at the top of the card). A Tier 3 cell replaces a Tier 2 cell of its family. ★ = rare (1 copy per deck), ◈ = has Guard. Click a card to see it.":"Pour jouer une cellule de palier 2, défaussez une cellule de palier 1 de sa famille de votre plateau (la photo ronde en haut de la carte). Une cellule de palier 3 remplace une cellule de palier 2 de sa famille. ★ = rare (1 exemplaire par deck), ◈ = a Garde. Cliquez sur une carte pour la voir.","20 damage to the enemy Host per CD8 cell on your board (max 60)":"20 dégâts à l'hôte adverse par cellule CD8 sur votre plateau (max 60)","20 damage to the enemy Host per Inflammation stack on enemy cards (max 60)":"20 dégâts à l'hôte adverse par charge d'inflammation sur les cartes ennemies (max 60)","An enemy Tier 1-2 cell can't attack, Guard or evolve next turn":"Une cellule ennemie de palier 1 ou 2 ne peut ni attaquer, ni utiliser Garde, ni évoluer au prochain tour","Your opponent has 2 fewer AP next turn":"Votre adversaire a 2 PA de moins au prochain tour","Your opponent's next Molecule card within 2 turns has no effect":"La prochaine carte Molécule de l'adversaire dans les 2 tours n'a aucun effet","An enemy immune cell deals 0 damage for the rest of the game":"Une cellule immunitaire ennemie inflige 0 dégât jusqu'à la fin de la partie","Bring back a destroyed Tier 2 cell":"Faire revenir une cellule de palier 2 détruite","Play up to 2 Tier 1 cells from your deck for free":"Jouer gratuitement jusqu'à 2 cellules de palier 1 de votre deck","40 damage to every immune cell on both boards":"40 dégâts à toutes les cellules immunitaires des deux plateaux","Your CD8 cells are licensed (+20 damage and +20 HP for the rest of the game); draw a card":"Vos cellules CD8 sont habilitées (+20 dégâts et +20 PV pour le reste de la partie) ; piochez une carte","Needs a CD8 cell on your board.":"Il faut une cellule CD8 sur votre plateau.","Already active: your opponent loses 2 AP next turn.":"Déjà actif : votre adversaire perd 2 PA au prochain tour.","A decoy receptor is already waiting.":"Un récepteur leurre attend déjà.","The opponent has no immune cell to exhaust.":"L'adversaire n'a aucune cellule immunitaire à épuiser.","Needs a free immune slot.":"Il faut un emplacement immunitaire libre.","None of your Tier 2 cells has been destroyed.":"Aucune de vos cellules de palier 2 n'a été détruite.","Only when you have fewer immune cells than your opponent.":"Seulement si vous avez moins de cellules immunitaires que l'adversaire.","Needs a free immune slot and a Tier 1 cell in your deck.":"Il faut un emplacement immunitaire libre et une cellule de palier 1 dans votre deck.","The opponent has no immune cell on the board.":"L'adversaire n'a aucune cellule immunitaire sur le plateau.","−2 AP next turn":"−2 PA au prochain tour","Exhausted":"Épuisée","Anergic":"Anergique","No effect":"Aucun effet","Attack again":"Attaque encore","Serial killing":"Tueur en série","Exhausted: deals 0 damage for the rest of the game":"Épuisée : inflige 0 dégât jusqu'à la fin de la partie","Anergic: no attack, Guard or evolution this turn":"Anergique : ni attaque, ni Garde, ni évolution pendant son tour","Serial killing: this cell can attack once more this turn":"Tueur en série : cette cellule peut attaquer une fois de plus ce tour","Decoy receptor: the next Molecule has no effect":"Récepteur leurre : la prochaine Molécule n'a aucun effet","T cells that clear an infection can also destroy the tissue they protect.":"Les cellules T qui éliminent une infection peuvent aussi détruire le tissu qu'elles protègent.","In viral hepatitis, most of the liver damage comes from the T cell response, not from the virus.":"Dans l'hépatite virale, l'essentiel des lésions du foie vient de la réponse T, pas du virus.","Turns a full board of CD8 cells into damage on the enemy Host.":"Transforme un plateau rempli de cellules CD8 en dégâts sur l'hôte adverse.","TNF, IL-1β and histamine loosen the junctions between endothelial cells, so plasma leaves the vessel.":"Le TNF, l'IL-1β et l'histamine desserrent les jonctions entre cellules endothéliales : le plasma quitte le vaisseau.","In septic shock the leak lowers the blood pressure.":"Dans le choc septique, cette fuite fait chuter la tension.","Spread Inflammation first, then cash it in on the enemy Host.":"Répandez d'abord l'inflammation, puis encaissez-la sur l'hôte adverse.","A T cell that sees its antigen without co-stimulation (CD28) becomes unresponsive.":"Une cellule T qui voit son antigène sans costimulation (CD28) ne répond plus.","Anergy is one of the ways the body keeps self-reactive T and B cells quiet.":"L'anergie est l'un des moyens de garder au calme les cellules T et B autoréactives.","Buys one turn against a dangerous cell. In the game it works on any immune cell of Tier 1 or 2.":"Fait gagner un tour contre une cellule dangereuse. Dans le jeu, elle agit sur toute cellule immunitaire de palier 1 ou 2.","CTLA-4 binds CD80 and CD86 more strongly than CD28 does, and takes them away.":"CTLA-4 se lie à CD80 et CD86 plus fortement que CD28, et les lui retire.","Blocking CTLA-4 (ipilimumab) was the first checkpoint therapy against melanoma.":"Bloquer CTLA-4 (ipilimumab) a été la première thérapie par point de contrôle contre le mélanome.","Slows the opponent for one turn: best just before their big turn.":"Ralentit l'adversaire pendant un tour : idéal juste avant son gros tour.","Soluble receptors bind a cytokine before it reaches the cell.":"Les récepteurs solubles captent une cytokine avant qu'elle n'atteigne la cellule.","IL-1R2 is a natural decoy; etanercept, a soluble TNF receptor, is used against rheumatoid arthritis.":"IL-1R2 est un leurre naturel ; l'étanercept, un récepteur soluble du TNF, traite la polyarthrite rhumatoïde.","Your opponent still pays for the blocked Molecule. Antibodies and complement are not blocked.":"L'adversaire paie quand même la Molécule bloquée. Les anticorps et le complément ne sont pas bloqués.","After weeks of antigen, T cells keep PD-1 and other inhibitory receptors on and lose their functions.":"Après des semaines d'antigène, les cellules T gardent PD-1 et d'autres récepteurs inhibiteurs et perdent leurs fonctions.","It happens in chronic infections and in tumours.":"Cela arrive dans les infections chroniques et les tumeurs.","The answer to one strong enemy cell, even a Leader. The cell can still use Guard and keeps its passive abilities.":"La réponse à une cellule ennemie forte, même un Leader. La cellule peut encore utiliser Garde et garde ses capacités passives.","Memory cells survive for years and respond faster the second time.":"Les cellules mémoire survivent des années et répondent plus vite la seconde fois.","They are the reason why vaccines work.":"C'est grâce à elles que les vaccins fonctionnent.","Choose which destroyed Tier 2 cell returns. It cannot attack on the turn it comes back.":"Choisissez la cellule de palier 2 détruite qui revient. Elle ne peut pas attaquer le tour de son retour.","In severe infection the bone marrow makes blood cells faster, above all myeloid cells.":"Lors d'une infection grave, la moelle osseuse fabrique plus vite les cellules du sang, surtout myéloïdes.","Cytokines such as G-CSF and IL-6 give the order.":"Des cytokines comme le G-CSF et l'IL-6 donnent l'ordre.","Refills an empty board when you are behind.":"Remplit un plateau vide quand vous êtes mené.","Methotrexate blocks dihydrofolate reductase, so dividing cells cannot make DNA.":"Le méthotrexate bloque la dihydrofolate réductase : les cellules qui se divisent ne peuvent plus fabriquer d'ADN.","High doses treat leukaemia; low doses calm rheumatoid arthritis.":"À forte dose il traite la leucémie ; à faible dose il calme la polyarthrite rhumatoïde.","Hits both boards: play it when your opponent has more to lose. Cells with 40 HP or less die at once.":"Touche les deux plateaux : jouez-le quand l'adversaire a plus à perdre. Les cellules à 40 PV ou moins meurent aussitôt.",
   or: 'ou',
   'MHC I missing': 'CMH I absent',
   "Watch the intro · 13 s": "Voir l'intro · 13 s",
@@ -4007,8 +4007,8 @@ const FR_RX = [
   ['^Cell · Tier (\\d)$', 'Cellule · Palier $1'],
   ['^(.+), cost FREE$', '$1, coût GRATUIT'],
   [
-    '^Tier (\\d) cell, (\\d+) HP, costs (\\d+) AP\\. It is played on top of a lower-tier cell of its lineage\\.$',
-    'Cellule de palier $1, $2 PV, coûte $3 PA. Elle se joue sur une cellule de palier inférieur de sa lignée.'
+    '^Tier (\\d) cell, (\\d+) HP, costs (\\d+) AP\\. It is played on top of a lower-tier cell of its family\\.$',
+    'Cellule de palier $1, $2 PV, coûte $3 PA. Elle se joue sur une cellule de palier inférieur de sa famille.'
   ],
   ['^Attack: (.+), (\\d+) AP, (\\d+) damage\\.$', 'Attaque : $1, $2 PA, $3 dégâts.'],
   ['^Deals (\\d+) damage to a target\\.$', 'Inflige $1 dégâts à une cible.'],
@@ -4811,7 +4811,7 @@ const FR_G = [
   ["Limite de main", "10 cartes. Avec une main pleine, vous ne piochez simplement pas."],
   ["Emplacements immunitaires", "Chaque plateau a 4 emplacements immunitaires. Vous posez au plus 2 nouvelles cellules par tour (les cellules à réponse rapide ne comptent pas)."],
   ["Attaque gratuite et payante", "Un pathogène/une maladie attaque l'hôte gratuitement au début du tour de son propriétaire, et une fois de plus dès qu'il est joué. Son attaque payante coûte des PA, peut viser l'hôte ou une carte immunitaire, et ne peut pas être utilisée le tour où la carte est jouée."],
-  ["Paliers 1, 2, 3", "Les cellules de palier 1 sont de base (la plupart coûtent 0 PA). Une cellule de palier 2 ou 3 se joue sur une cellule de palier inférieur de sa lignée, indiquée par le badge sous son coût."],
+  ["Paliers 1, 2, 3", "Les cellules de palier 1 sont de base (la plupart coûtent 0 PA). Une cellule de palier 2 ou 3 se joue sur une cellule de palier inférieur de sa famille, indiquée par le badge sous son coût."],
   ["Garde", "Une action à 1 PA de 7 cellules (cellule dendritique immature, macrophage, cellule de Kupffer, macrophage alvéolaire, macrophage du sinus sous-capsulaire, cellule dendritique folliculaire, cellule géante multinucléée) : soigne votre hôte de 10. Jusqu'à votre prochain tour, les attaques adverses doivent d'abord toucher la cellule de garde : l'hôte est protégé."],
   ["Hôte ouvert", "Quand un joueur n'a aucune cellule immunitaire sur le plateau, les cellules immunitaires adverses peuvent frapper son hôte directement (il brille). Les attaques des pathogènes et maladies le peuvent toujours."],
   ["Inflammation", "Un statut : 10 dégâts par cumul au début du tour du propriétaire de la carte, pendant 3 tours, jusqu'à 3 cumuls."],
@@ -4862,7 +4862,7 @@ const FR_TS = [
   },
   {
     t: 'Jouer et faire évoluer',
-    x: 'Cliquez sur une carte de votre main pour la jouer. Un emplacement accueille votre pathogène ou maladie, quatre accueillent des cellules immunitaires. Une cellule de palier 2 se joue <b>sur</b> une cellule de palier 1 de sa lignée.',
+    x: 'Cliquez sur une carte de votre main pour la jouer. Un emplacement accueille votre pathogène ou maladie, quatre accueillent des cellules immunitaires. Une cellule de palier 2 se joue <b>sur</b> une cellule de palier 1 de sa famille.',
     try: 'Une cellule peut attaquer à partir du tour suivant celui où elle est jouée.'
   },
   {
@@ -4991,7 +4991,7 @@ Object.assign(FR_D, {
  "Cards with Rapid response (Gamma-delta T cell, NKT cell, Tissue γδ T cell) do not count toward the limit of 2 new cells per turn. They still need a free immune slot and their AP cost.": "Les cartes avec Réponse rapide (cellule T gamma-delta, cellule NKT, cellule T γδ tissulaire) ne comptent pas dans la limite de 2 nouvelles cellules par tour. Il leur faut quand même un emplacement immunitaire libre et leur coût en PA.",
  "They are already in place, so they arrive before the rest of the team.": "Elles sont déjà en place : elles arrivent avant le reste de l'équipe.",
  "Immune cells differentiate. A naive T or B cell that meets its antigen becomes an effector cell, and some become long-lived memory cells. A monocyte that leaves the blood becomes a macrophage.": "Les cellules immunitaires se différencient. Une cellule T ou B naïve qui rencontre son antigène devient une cellule effectrice, et certaines deviennent des cellules mémoire à longue vie. Un monocyte qui quitte le sang devient un macrophage.",
- "Tier 1 cells are basic: most cost 0 AP, and you can place at most 2 new cells per turn. A Tier 2 cell replaces a Tier 1 cell of its lineage on your board, and a Tier 3 cell replaces a Tier 2 cell. The new card enters with full health.": "Les cellules de palier 1 sont les cellules de base : la plupart coûtent 0 PA, et vous pouvez poser au plus 2 nouvelles cellules par tour. Une cellule de palier 2 remplace une cellule de palier 1 de sa lignée sur votre plateau, et une cellule de palier 3 remplace une cellule de palier 2. La nouvelle carte arrive avec tous ses PV.",
+ "Tier 1 cells are basic: most cost 0 AP, and you can place at most 2 new cells per turn. A Tier 2 cell replaces a Tier 1 cell of its family on your board, and a Tier 3 cell replaces a Tier 2 cell. The new card enters with full health.": "Les cellules de palier 1 sont les cellules de base : la plupart coûtent 0 PA, et vous pouvez poser au plus 2 nouvelles cellules par tour. Une cellule de palier 2 remplace une cellule de palier 1 de sa famille sur votre plateau, et une cellule de palier 3 remplace une cellule de palier 2. La nouvelle carte arrive avec tous ses PV.",
  "You play the differentiated cell on top of its precursor, as in the body.": "Vous jouez la cellule différenciée par-dessus son précurseur, comme dans le corps.",
  "Laboratories sort infectious agents into four biosafety levels by the danger they pose and the containment they need. BSL-1 agents do not cause disease in healthy adults; BSL-4 agents, such as Ebola virus, are worked on in sealed suits.": "Les laboratoires classent les agents infectieux en quatre niveaux de biosécurité selon leur danger et le confinement nécessaire. Les agents BSL-1 ne rendent pas malade un adulte en bonne santé ; les agents BSL-4, comme le virus Ebola, se manipulent en combinaison étanche.",
  "BSL 1 to 4 is the power tier of a Pathogen or Disease card. Containment is the cost to play it: BSL-2 discard 1 card, BSL-3 discard 2 cards, BSL-4 discard 3 cards. A deck may hold one BSL-4 card. BSL-1 cards have Research: draw 2 extra cards per turn.": "Le BSL 1 à 4 est le niveau de puissance d'une carte Pathogène ou Maladie. Le confinement est le coût pour la jouer : BSL-2 défaussez 1 carte, BSL-3 défaussez 2 cartes, BSL-4 défaussez 3 cartes. Un deck peut contenir une seule carte BSL-4. Les cartes BSL-1 ont Recherche : piochez 2 cartes de plus par tour.",
@@ -5043,12 +5043,12 @@ FR_RX.push(...[
   "Cellule de palier $1, $2 PV, coûte $3 PA. Rare : 1 exemplaire par deck."
  ],
  [
-  "^Tier (\\d) cell, (\\d+) HP, costs (\\d+) AP\\. It is played on top of a lower-tier cell of its lineage\\.$",
-  "Cellule de palier $1, $2 PV, coûte $3 PA. Elle se joue sur une cellule de palier inférieur de sa lignée."
+  "^Tier (\\d) cell, (\\d+) HP, costs (\\d+) AP\\. It is played on top of a lower-tier cell of its family\\.$",
+  "Cellule de palier $1, $2 PV, coûte $3 PA. Elle se joue sur une cellule de palier inférieur de sa famille."
  ],
  [
-  "^Tier (\\d) cell, (\\d+) HP, costs (\\d+) AP\\. It is played on top of a lower-tier cell of its lineage\\. Rare: 1 copy per deck\\.$",
-  "Cellule de palier $1, $2 PV, coûte $3 PA. Elle se joue sur une cellule de palier inférieur de sa lignée. Rare : 1 exemplaire par deck."
+  "^Tier (\\d) cell, (\\d+) HP, costs (\\d+) AP\\. It is played on top of a lower-tier cell of its family\\. Rare: 1 copy per deck\\.$",
+  "Cellule de palier $1, $2 PV, coûte $3 PA. Elle se joue sur une cellule de palier inférieur de sa famille. Rare : 1 exemplaire par deck."
  ],
  [
   "^Attack: (.+), (\\d+) AP, (\\d+) damage\\.$",
@@ -8636,7 +8636,7 @@ function specPanel24() {
     decks = validDecks24(s);
   const hostV = s.ai_host + (hard ? 100 : 0),
     apV = '+' + (Math.min(s.ai_ap + (hard ? 1 : 0), 6) - APINC),
-    img = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVGS[c.id] || '');
+    img = cardURL(c.id);
   return (
     '<div class="c24mis c24gold"><h2>' +
     esc(s.doc) +
@@ -9613,11 +9613,9 @@ function granHTML() {
 }
 function mevSprites() {
   if (typeof SVGS === 'object' && SVGS.D09 && !SVGS.D09m) {
-    SVGS.D09m = SVGS.D09.replace(/B-cell lymphoma/g, 'Malignant B cell')
-      .replace('DISEASE · CANCER', 'ADAPTIVE · MALIGNANT')
-      .replace(/>150</g, '>60<')
-      .replace(/>FREE</, '><')
-      .replace('Lymphoproliferation', 'Clonal expansion');
+    SVGS.D09m = '';
+    const mk = (l, n, t, x, a, d) => SPN.face(Object.assign({}, malCard()), l, '', {t: [n, [['ab', t, x], ['atk', a, 1, 20, '']]]});
+    Object.defineProperty(SVGS, 'D09m', {configurable: true, enumerable: true, get: () => (lang59() === 'fr' ? mk('fr', 'Cellule B maligne', 'Maligne', 'Pas d\'attaque gratuite, et ne peut pas toucher l\'hôte. Si elle survit 2 tours de plus, elle devient un lymphome B.', 'Expansion clonale') : mk('en', 'Malignant B cell', 'Malignant', 'No free attack and it cannot hit the Host. If it survives 2 more turns it becomes a B-cell lymphoma.', 'Clonal expansion'))});
   }
   if (typeof CBYID === 'object' && typeof malCard === 'function' && !CBYID.D09m) CBYID.D09m = malCard();
 }
@@ -12082,125 +12080,16 @@ const LABHOLO="<defs><linearGradient id=\"hg\" gradientUnits=\"userSpaceOnUse\" 
 /* LINEAGE FACE (v46 demo): picture cell cards drew their frame, name underline and ability box in Myeloid pink whatever the lineage.
    lineFace(svg, lin) recolours them with the lineage colour (T blue, B violet, Myeloid pink, Innate lymphoid orange).
    Two lineages (gamma-delta, MAIT, NKT...): the frame is a gradient of both, the rest uses the first. */
-const LIN_COL = {'T cell': ['#1F78C8', '#8EC5FF'], 'B cell': ['#7E57C2', '#C4B0F2'], 'Myeloid': ['#D6336C', '#FF8FB5'], 'Innate lymphoid': ['#F08C00', '#FFC266']};
-function lineFace(s, lin) {
-  const L = (lin || '').split(';').map(x => x.trim()).filter(x => LIN_COL[x]);
-  const seen = [];
-  L.forEach(x => { if (!seen.includes(x)) seen.push(x); });
-  if (!seen.length || seen[0] === 'Myeloid' && seen.length === 1) return s;
-  const [c, l] = LIN_COL[seen[0]];
-  const frame = /<rect x="3.5" y="3.5" width="413" height="643" rx="13"[^>]*\/>/;
-  if (seen.length > 1) {
-    const c2 = LIN_COL[seen[1]][0];
-    s = s.replace('</defs>', '<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c + '"/><stop offset=".5" stop-color="' + c + '"/><stop offset=".5" stop-color="' + c2 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>');
-    s = s.replace(frame, m => m.replace(/stroke="#[0-9A-Fa-f]{6}"/, 'stroke="url(#lg)"'));
-  }
-  const keep = [];
-  if (seen.length > 1) s = s.replace(frame, m => (keep.push(m), '\u0001'));
-  s = s.replace(/#D6336C/g, c).replace(/#FF8FB5/g, l).replace(/#D9B8C8/g, l);
-  return keep.length ? s.replace('\u0001', keep[0]) : s;
-}
-
+// v59: the lineage colour is drawn by SPN
 /* RARE FACE (v46): the look of the rare cards earned in the In vitro lab: silver "mirror" holo frame, then
    - picture cards (Naive CD4, Th1, Tfh): the art takes the whole card (smaller, no dark band), no boxes, outlined text, ability title in its old box colour;
    - diagram cards (Th2, Th17, Treg, gamma-delta): the same dark look, the diagram box is kept (full-bleed art still to be drawn).
    rareFace(svg) -> svg string, rareURL(id) -> data URL (cached), rareOwned(id) -> true when the card was unlocked in the lab. */
 const RARE_LAB = {naive: 'C13', th1: 'C21', th2: 'C22', th17: 'C23', treg: 'C24', tfh: 'C32', gd: 'C09'};
-const RARE_ART_SC = 0.9, RARE_ART_DY = 8, RARE_TITLE_DOWN = 24, RARE_ABIL_UP = 9;
-const RAREHOLO =
-  '<defs><linearGradient id="rs" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="0" y1="0" x2="260" y2="170">' +
-  '<stop offset="0" stop-color="#f7f9fc"/><stop offset=".12" stop-color="#aeb7c6"/><stop offset=".24" stop-color="#ffffff"/><stop offset=".36" stop-color="#d9c9ff"/><stop offset=".48" stop-color="#8f9bb0"/>' +
-  '<stop offset=".6" stop-color="#c4ecff"/><stop offset=".72" stop-color="#ffffff"/><stop offset=".84" stop-color="#b3bccb"/><stop offset="1" stop-color="#f7f9fc"/>' +
-  '<animateTransform attributeName="gradientTransform" type="translate" values="0 0;260 170;0 0" dur="7s" repeatCount="indefinite"/></linearGradient>' +
-  '<linearGradient id="rh" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="0" y1="0" x2="200" y2="120">' +
-  '<stop offset="0" stop-color="#ff7ad9"/><stop offset=".2" stop-color="#ffd37a"/><stop offset=".4" stop-color="#7affc8"/><stop offset=".6" stop-color="#7ad0ff"/><stop offset=".8" stop-color="#b67aff"/><stop offset="1" stop-color="#ff7ad9"/>' +
-  '<animateTransform attributeName="gradientTransform" type="translate" values="0 0;200 120;0 0" dur="6s" repeatCount="indefinite"/></linearGradient>' +
-  '<mask id="rmf"><rect width="420" height="650" rx="22" fill="#fff"/><rect x="13" y="13" width="394" height="624" rx="14" fill="#000"/></mask>' +
-  '<linearGradient id="rsw" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="130" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>' +
-  '<animateTransform attributeName="gradientTransform" type="translate" values="-220 0;540 0;540 0" keyTimes="0;.45;1" dur="5.5s" repeatCount="indefinite"/></linearGradient></defs>' +
-  // mirror silver: bright rainbow in the frame, a soft white shine over the card, a band of light crossing it
-  '<g mask="url(#rmf)"><rect width="420" height="650" fill="url(#rh)" style="mix-blend-mode:overlay"/><rect width="420" height="650" fill="#fff" style="mix-blend-mode:soft-light" opacity=".35"/></g>' +
-  '<rect width="420" height="650" rx="22" fill="url(#rsw)" style="mix-blend-mode:soft-light"/>';
-const rareShift = (t, d) => t.replace(/ y="([\d.]+)"/g, (m, v) => ' y="' + (+v + d) + '"');
-function rareFace(s, holo) {
-  s = s.replace(/<svg( [^>]*)?>/, m => (/ width=/.test(m) ? m : m.replace('<svg ', '<svg width="420" height="650" '))); // some faces already carry width/height: never add a second one
-  return /fill="#E4EFF9"/.test(s) ? rareFlat(s, holo) : rarePicture(s, holo);
-}
-// diagram cards (Th2, Th17, Treg, gamma-delta): dark body, silver frame, light text, no boxes; the diagram box stays
-function rareFlat(s, holo) {
-  s = s.replace(/<rect width="420" height="650" rx="16" fill="[^"]+"\/>/, '<rect width="420" height="650" rx="16" fill="#0a1626"/>');
-  s = s.replace(/<rect x="12" y="12" width="396" height="626" rx="10" fill="#E4EFF9"\/>/, '<rect x="12" y="12" width="396" height="626" rx="10" fill="url(#rbg)"/><rect x="4.5" y="4.5" width="411" height="641" rx="13" fill="none" stroke="url(#rs)" stroke-width="9"/><rect x="11" y="11" width="398" height="628" rx="9" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>');
-  s = s.replace('</defs>', '<linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2b45"/><stop offset=".55" stop-color="#0a1c30"/><stop offset="1" stop-color="#050d18"/></linearGradient></defs>');
-  s = s.replace(/<rect x="24" y="[\d.]+" width="372" height="[\d.]+" rx="6" fill="#BFD8EF"[^>]*\/>/g, ''); // ability box
-  s = s.replace(/<line x1="24" y1="330" x2="396" y2="330" stroke="#97C0E4"\/>/, '<line x1="24" y1="330" x2="396" y2="330" stroke="#8fa6c2" stroke-opacity=".5"/>');
-  s = s.replace(/<rect x="24" y="548" width="372" height="54" rx="4" fill="#E4EEF8"\/>/, '<rect x="24" y="548" width="372" height="54" rx="4" fill="#fff" fill-opacity=".08"/>');
-  const col = {'#01284B': '#FFFFFF', '#073F72': '#D5E3F5', '#405C75': '#B4C6DB', '#1D3A54': '#DCE8F5', '#B03A2E': '#FF9A94'};
-  s = s.replace(/<text ([^>]*)fill="(#01284B|#073F72|#405C75|#1D3A54|#B03A2E)"/g, (m, a, c) => '<text ' + a + 'fill="' + col[c] + '"');
-  return s.replace(/<\/svg>\s*$/, (holo || RAREHOLO) + '</svg>');
-}
-// picture cards: the art takes the whole card
-function rarePicture(s, holo) {
-  // the ability box is read first: it is removed below
-  const bx = s.match(/<rect x="28" y="(\d+)" width="364" height="(\d+)" rx="13" fill="(#[0-9A-Fa-f]{6})" fill-opacity="\.24"[^>]*stroke="(#[0-9A-Fa-f]{6})"/);
-  const tm = s.match(/<text x="210" y="([\d.]+)" [^>]*font-size="3\d"/); // the card name
-  const ty = tm ? +tm[1] : 382;
-  // 0. art lower so the cell sits in the free area above the name
-  s = s.replace(/(<g clip-path="url\(#cl\)">)(<image [^>]*\/>)/, (m, g, im) => {
-    const fg = '<g transform="translate(210 ' + (213 + RARE_ART_DY) + ') scale(' + RARE_ART_SC + ') translate(-210 -213)">' + im + '</g>';
-    return g + im + fg;
-  });
-  // 1. no dark band: the art shows through (only a light foot shadow behind the small print)
-  s = s.replace(/<rect x="0" y="272" width="420" height="378" fill="url\(#ov\)"\/>/, '<rect x="0" y="420" width="420" height="230" fill="url(#rfoot)"/>');
-  s = s.replace('</defs>', '<linearGradient id="rfoot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs>');
-  // 2. no boxes
-  s = s.replace(/<rect x="28" y="\d+" width="364" height="\d+" rx="13"[^>]*\/>/g, '');
-  s = s.replace(/<rect x="150" y="(\d+)" width="120" height="3.5"/, (m, y) => '<rect x="150" y="' + (+y + RARE_TITLE_DOWN) + '" width="120" height="3.5"');
-  // 3. silver frame instead of the coloured one
-  s = s.replace(/<rect x="3.5" y="3.5" width="413" height="643" rx="13"[^>]*\/>/, '<rect x="4.5" y="4.5" width="411" height="641" rx="13" fill="none" stroke="url(#rs)" stroke-width="9"/>');
-  s = s.replace(/<rect x="9" y="9" width="402" height="632" rx="9"[^>]*\/>/, '<rect x="11" y="11" width="398" height="628" rx="9" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>');
-  // 4. the name block (name, category line) moves down, towards the attack
-  const aTop = bx ? +bx[1] : 440;
-  s = s.replace(/<text [^>]*>.*?<\/text>/g, t => {
-    const m = t.match(/ y="([\d.]+)"/);
-    return m && +m[1] >= ty - 12 && +m[1] < aTop ? rareShift(t, RARE_TITLE_DOWN).replace('<text ', '<text data-t="1" ') : t;
-  });
-  // 5. text: no accent colours, a dark outline on every text for legibility on the art
-  s = s.replace(/fill="#(?:FF8FB5|[0-9A-F]{6})"([^>]*letter-spacing="2")/g, 'fill="#E9EEF7"$1');
-  s = s.replace(/<text ((?:(?!stroke=)[^>])*)>/g, (m, a) => '<text ' + a + ' stroke="#000" stroke-opacity=".85" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke">');
-  s = s.replace(/(<text [^>]*fill="#4A2E00"[^>]*?) stroke="#000"[^>]*?paint-order="stroke">/g, '$1>'); // dark text on the light AP disc: no outline
-  s = s.replace(/fill="#(9AAABD|B8C4D6|D9B8C8|D8E6F4)"/g, 'fill="#E4EAF4"');
-  // 6. the ability text moves up under the name block; only its title keeps the colour of its former box
-  if (bx) {
-    const y0 = +bx[1], y1 = y0 + +bx[2], acc = bx[4];
-    s = s.replace(/<text [^>]*>.*?<\/text>/g, t => {
-      const ys = [...t.matchAll(/ y="([\d.]+)"/g)].map(m => +m[1]);
-      if (!ys.length || ys[0] < y0 || ys[0] > y1 || /data-t="1"/.test(t)) return t;
-      t = rareShift(t, RARE_TITLE_DOWN - RARE_ABIL_UP);
-      return /letter-spacing="2"/.test(t) ? t.replace(/ fill="#[0-9A-Fa-f]{3,6}"/, ' fill="' + acc + '"') : t.replace(/ fill="#[0-9A-Fa-f]{3,6}"/, ' fill="#fff"');
-    });
-  }
-  return s.replace(/<\/svg>\s*$/, (holo || RAREHOLO) + '</svg>');
-}
-
-// v47: Leader cards: the same holo effect as the silver rares, with a gold tint (gold frame, golden shimmer, band of light)
-const LEADHOLO = RAREHOLO
-  .replace(/<linearGradient id="rs".*?<\/linearGradient>/, '<linearGradient id="rs" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="0" y1="0" x2="260" y2="170">' +
-    '<stop offset="0" stop-color="#fff3c4"/><stop offset=".12" stop-color="#c99a22"/><stop offset=".24" stop-color="#fffbe6"/><stop offset=".36" stop-color="#ffd75e"/><stop offset=".48" stop-color="#a87c12"/>' +
-    '<stop offset=".6" stop-color="#ffe9a0"/><stop offset=".72" stop-color="#fffdf2"/><stop offset=".84" stop-color="#d4a62a"/><stop offset="1" stop-color="#fff3c4"/>' +
-    '<animateTransform attributeName="gradientTransform" type="translate" values="0 0;260 170;0 0" dur="7s" repeatCount="indefinite"/></linearGradient>')
-  .replace(/<linearGradient id="rh".*?<\/linearGradient>/, '<linearGradient id="rh" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="0" y1="0" x2="200" y2="120">' +
-    '<stop offset="0" stop-color="#ffb347"/><stop offset=".2" stop-color="#fff0a8"/><stop offset=".4" stop-color="#ffd36a"/><stop offset=".6" stop-color="#ffe9c2"/><stop offset=".8" stop-color="#e8a21a"/><stop offset="1" stop-color="#ffb347"/>' +
-    '<animateTransform attributeName="gradientTransform" type="translate" values="0 0;200 120;0 0" dur="6s" repeatCount="indefinite"/></linearGradient>')
-  .replace('<rect x="13" y="13" width="394" height="624" rx="14"', '<rect x="9" y="9" width="402" height="632" rx="11"') // thinner holo ring: the footer text stays clear
-  .replace(/(<rect width="420" height="650" fill="#fff" style="mix-blend-mode:soft-light") opacity="\.35"/, '$1 opacity=".3"')
-  .replace('fill="#fff" stop-opacity=".5"', 'fill="#fff6d0" stop-opacity=".55"').replace('stop-color="#fff" stop-opacity=".5"', 'stop-color="#fff6d0" stop-opacity=".55"');
-function leaderFace(s) {
-  s = s.replace(/<svg\s([^>]*)>/, (m, a) => (/(^|\s)width=/.test(a) ? m : '<svg width="420" height="650" ' + a + '>'));
-  s = s.replace(/<rect x="3.5" y="3.5" width="413" height="643" rx="13"[^>]*\/>/, '<rect x="3.5" y="3.5" width="413" height="643" rx="13" fill="none" stroke="url(#rs)" stroke-width="7"/>');
-  return s.replace(/<\/svg>\s*$/, LEADHOLO + '</svg>');
-}
+const rareFace = s => kindFace59(s, 'silver');
+const leaderFace = s => kindFace59(s, 'gold');
 const RAREURL = {};
-const rareURL = id => RAREURL[id] || (RAREURL[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rareFace(SVGS[id] || '')));
+const rareURL = id => RAREURL[id] || (RAREURL[id] = svgURL59(rareFace(SVGS[id] || '')));
 // cards unlocked in the In vitro lab (the lab keeps its notebook in localStorage)
 function rareOwned(id) {
   try {
@@ -14348,7 +14237,7 @@ function shareId() {
 function statsSend(row, beacon) {
   if (!SHARE_URL || shareState() !== 'yes' || !row) return;
   try {
-    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v58' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
+    const body = JSON.stringify(Object.assign({pid: shareId(), build: 'v59' + (typeof PHONE !== 'undefined' && PHONE ? (window.PHONE_BUILD ? '-phone' : '-phonelayout') : '')}, row, {kills: row.kills.join('-'), host: row.host.join('-')}));
     if (beacon && navigator.sendBeacon) {
       navigator.sendBeacon(SHARE_URL, new Blob([body], {type: 'text/plain;charset=UTF-8'})); // survives a closing tab
       return;
@@ -18751,15 +18640,6 @@ function d42Famp() {
   for (const [f, a] of Object.entries(D42T2)) for (const n of a) t2[n] = f;
   return {t1: D42T1, t2, t3: D42T3};
 }
-function d42Chip(x, y, f, extra) {
-  const F = D42FAM[f],
-    t = F.s + (extra || ''),
-    w = 18 + t.length * 8.2;
-  return (
-    '<rect x="' + (+x).toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="17" rx="8.5" fill="' + F.c + '" stroke="#fff" stroke-width="1.4"/>' +
-    '<text x="' + (+x + w / 2).toFixed(1) + '" y="' + (y + 12.5) + '" font-family="Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fff" text-anchor="middle">' + t + '</text>'
-  );
-}
 // the family badges of a card: [] for non-cells
 function d42Fams(c) {
   if (c.cat !== 'Cell') return [];
@@ -18768,48 +18648,7 @@ function d42Fams(c) {
   if (c.tier === 3) return D42T3[c.name] ? [D42T3[c.name]] : [];
   return [];
 }
-// Two face layouts: A (picture cards, AP disc on the left, "AP"/"FREE" label at y=104) and B (flat cards, AP discs at the top right).
-// The badge goes just under the AP cost: for Tier 2 and 3 with "Evolves from" above it.
-function d42Face(c) {
-  let s = SVGS[c.id];
-  if (!s || c.cat !== 'Cell' || c.tier < 1) return;
-  const fs = d42Fams(c);
-  if (!fs.length) return;
-  const old = /<text[^>]*>Evolves from[^<]*<\/text>/,
-    isA = /<text x="56" y="104"[^>]*>(AP|FREE)<\/text>/.test(s),
-    ev = c.tier >= 2,
-    extra = c.tier === 3 ? ' T2' : '';
-  let g = '';
-  if (isA) {
-    if (ev)
-      g +=
-        '<text x="56" y="119" font-family="Liberation Sans, Arial, sans-serif" font-size="9" font-weight="bold" fill="#fff" stroke="#001B26" stroke-width="3" paint-order="stroke" text-anchor="middle" letter-spacing=".6">EVOLVES FROM</text>';
-    let y = ev ? 125 : 112;
-    for (const f of fs) {
-      const w = 18 + (D42FAM[f].s + extra).length * 8.2;
-      g += d42Chip(56 - w / 2, y, f, extra);
-      y += 21;
-    }
-    if (ev)
-      g +=
-        '<text x="56" y="' + (y + 6) + '" font-family="Liberation Sans, Arial, sans-serif" font-size="9" font-weight="bold" fill="#fff" stroke="#001B26" stroke-width="3" paint-order="stroke" text-anchor="middle">discard it</text>';
-  } else {
-    let x = 396;
-    const y = ev ? 83 : 78;
-    for (const f of fs.slice().reverse()) {
-      const w = 18 + (D42FAM[f].s + extra).length * 8.2;
-      x -= w;
-      g += d42Chip(x, y, f, extra);
-      x -= 5;
-    }
-    if (ev)
-      g += '<text x="396" y="79" font-family="Liberation Sans, Arial, sans-serif" font-size="10" font-style="italic" fill="#073F72" text-anchor="end">Evolves from (discard it)</text>';
-  }
-  s = s.replace(old, '');
-  SVGS[c.id] = s.replace(/<\/svg>\s*$/, '<g>' + g + '</g></svg>');
-}
 XVFAM = d42Famp();
-for (const c of Object.values(C)) d42Face(c);
 for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undefined' ? CURL : {}]) for (const k of Object.keys(o)) delete o[k];
 
 /* v50 phone layout (html.phone). Same game, same rules; only the layout and touch reading change.
@@ -18962,7 +18801,7 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
   function cardHTML(id, src) {
     const c = typeof CBYID === 'object' && CBYID[id];
     if (!c) return '';
-    const typ = [c.cat, c.sub, c.tier ? 'Tier ' + c.tier : '', c.leader ? 'Leader' : ''].filter(Boolean).join(' · ');
+    const typ = [c.cat, c.sub, c.tier ? T('Tier ', 'Palier ') + c.tier : '', c.leader ? 'Leader' : ''].filter(Boolean).map(x => (fr() ? {Cell: 'Cellule', Pathogen: 'Pathogène', Disease: 'Maladie', Molecule: 'Molécule', 'Antibody / complement': 'Anticorps / complément', Adaptive: 'Adaptative', Innate: 'Innée', Antibody: 'Anticorps', Complement: 'Complément', Cytokine: 'Cytokine', Chemokine: 'Chimiokine', 'Lab reagent': 'Réactif', 'Cell process': 'Processus cellulaire', Virus: 'Virus', 'Bacterium (extracellular)': 'Bactérie (extracellulaire)', 'Bacterium (intracellular)': 'Bactérie (intracellulaire)', Fungus: 'Champignon', Parasite: 'Parasite', 'Parasite (helminth)': 'Parasite (helminthe)', Allergy: 'Allergie', Autoimmune: 'Auto-immune', 'Chronic inflammation': 'Inflammation chronique', 'Immune-mediated': 'À médiation immunitaire', Marker: 'Marqueur', Biologic: 'Biologique', Drug: 'Médicament', Vaccine: 'Vaccin', Metastasis: 'Métastase'}[x] || x : x)).join(' · ');
     const atk = (c.atks || [])
       .map(
         a =>
@@ -18985,7 +18824,7 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
       '</div><div class="prchips"><span>' +
       esc(costTxt(c)) +
       '</span>' +
-      (c.hp ? '<span class="hp">' + c.hp + ' HP</span>' : '') +
+      (c.hp ? '<span class="hp">' + c.hp + T(' HP', ' PV') + '</span>' : '') +
       '</div></div></div><h3>' +
       esc(gk(c.name)) +
       '</h3><div class="prtyp">' +
@@ -19414,8 +19253,8 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
       turn: 2,
       t: ['Evolve a cell', 'Faites évoluer une cellule'],
       x: [
-        'A Tier 2 cell is played <b>on top of</b> a Tier 1 cell of its lineage. Click <b>Macrophage</b> in your hand, then your Monocyte or Neutrophil.',
-        'Une cellule de niveau 2 se joue <b>sur</b> une cellule de niveau 1 de sa lignée. Cliquez sur <b>Macrophage</b> dans votre main, puis sur votre Monocyte ou Neutrophil.'
+        'A Tier 2 cell is played <b>on top of</b> a Tier 1 cell of its family. Click <b>Macrophage</b> in your hand, then your Monocyte.',
+        'Une cellule de niveau 2 se joue <b>sur</b> une cellule de niveau 1 de sa famille. Cliquez sur <b>Macrophage</b> dans votre main, puis sur votre Monocyte.'
       ],
       done: () => me().im.some(x => x.c.id === 'C17'),
       can: () => inHand('C17') && me().im.some(x => T1M.includes(x.c.id)) && me().ap >= 2,
@@ -20464,6 +20303,85 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
       if (dx) n.style.left = (parseFloat(n.style.left) || 0) + dx / k + 'px';
     });
   }); }).observe(b, { childList: true });
+})();
+
+/* v59: card faces come from SPN (see SPINE above). SVGS keeps its old role: SVGS[id] is the face of a card in the language of the game. */
+const lang59 = () => (typeof LANG !== 'undefined' && LANG === 'fr' ? 'fr' : 'en');
+const svgURL59 = s => URL.createObjectURL(new Blob([s], {type: 'image/svg+xml'}));
+const last59 = (e, f, c) => { const t = TXT59[lang59()][c.id]; return (lang59() === 'fr' ? f : e) + (t ? t[0] : plain(c.name)); };
+const ART_URL59 = {};
+const artRaw59 = id => { // the picture alone, for the board tiles
+  const A = ART59[id === 'D09m' ? 'D09' : id];
+  if (!A) return '';
+  if (ART_URL59[id]) return ART_URL59[id];
+  const b = atob(A.u.split(',')[1]), n = b.length, a = new Uint8Array(n);
+  for (let i = 0; i < n; i++) a[i] = b.charCodeAt(i);
+  return (ART_URL59[id] = URL.createObjectURL(new Blob([a], {type: 'image/jpeg'})));
+};
+const kindFace59 = (s, k) => { const m = /data-card="([^"]+)"/.exec(s); return m && CBYID[m[1]] ? SPN.face(CBYID[m[1]], lang59(), k) : s; };
+// damage a cell deals now to a plain target (its best attack, with the bonuses that are on)
+function dmgNow59(x) {
+  const c = x.c;
+  if (x.fl && x.fl.exh) return 0;
+  if (!c.atks || !c.atks.length) return '';
+  if (isPD(c)) return c.atks[1] ? c.atks[1][2] + (G ? fuelBonus(G, x.owner, x) : 0) : c.atks[0][2];
+  let best = 0;
+  c.atks.forEach((a, i) => {
+    if (a[0] === 'Guard' || !a[2]) return;
+    let d = a[2];
+    try { d = atkDmg(G, x.owner, x, {c: {name: '', cat: 'Cell', tier: 1, lin: '', tags: new Set(), weak: [], resist: []}, att: [], ab: [], fl: {}, hp: 999, owner: 1 - x.owner}, i); } catch (e) { d = a[2]; }
+    if (d > best) best = d;
+  });
+  return best || '';
+}
+// the drawn part of a board tile (132 x 170): side, family, tier, name, damage
+const TC59 = {};
+function tileSVG59(x) {
+  const c = x.c, d = dmgNow59(x), gold = c.leader || (typeof LEADIDS !== 'undefined' && LEADIDS.has(c.id)), k = lang59() + c.id + '|' + d + (gold ? 'L' : '');
+  if (TC59[k]) return TC59[k];
+  const fr = lang59() === 'fr', K = SPN.kindOf(c), [C, ct, ac] = SPN.LIN[gold ? 'gold' : K[0]], C2 = !gold && K[0] !== 'S' && K[1] ? SPN.LIN[K[1]][0] : null, sci = K[0] === 'S' && !gold, ink = sci ? '#F2CE6A' : gold ? '#0B0F16' : ct, inkT = sci ? '#10151E' : ac, F = SPN.fams(c), T = SPN.T, W = SPN.W, nm = c.id === 'D09m' ? (fr ? 'Cellule B maligne' : 'Malignant B cell') : TXT59[lang59()][c.id][0];
+  let s = '<svg class="t59" viewBox="0 0 132 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tb59" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C1016" stop-opacity="0"/><stop offset="1" stop-color="#0C1016"/></linearGradient><radialGradient id="tr59" cx="1" cy=".35" r="1"><stop offset="0" stop-color="#04060A" stop-opacity=".7"/><stop offset="1" stop-color="#04060A" stop-opacity="0"/></radialGradient></defs><rect x="82" width="50" height="150" fill="url(#tr59)"/><rect x="31" y="84" width="101" height="40" fill="url(#tb59)"/><rect x="31" y="123.500" width="101" height="47" fill="#0C1016"/><rect width="31" height="170" fill="' + C + '"/>' + (C2 ? '<path d="M0 87.200L31 82.800V170H0Z" fill="' + C2 + '"/>' : '') + (sci ? '<rect x="30" width="1" height="170" fill="#D9AE45"/>' : ''), y = 5;
+  const L = c.id === 'D09m' ? ['B'] : c.cat === 'Cell' ? F.map(f => SPN.FT[f]) : [SPN.badge2(c, fr)[0]];
+  for (const t of L) { const h = L.length > 1 ? 16 : 19; let z = 16; while (W(t, 7) * z > 25) z -= 0.25; s += '<rect x="2" y="' + y + '" width="27" height="' + h + '" rx="4" fill="' + ink + '"/>' + T(t, 15.5, y + h / 2 + z * 0.35, z, 7, inkT, {a: 'm'}); y += h + 3; }
+  if (c.cat === 'Cell') { s += [0, 1, 2].map(i => '<circle cx="' + (7.5 + i * 8) + '" cy="' + (y + 3.5) + '" r="2.900" fill="' + (i < c.tier ? ct : 'none') + '" stroke="' + ct + '" stroke-width="1.300"/>').join(''); y += 10; }
+  const room = 164 - y - 4, z = Math.min(19, room / W(nm, 7)), cut = nm.lastIndexOf(' ', Math.ceil(nm.length * 0.62));
+  if (z < 12.5 && cut > 0) { const a = nm.slice(0, cut), b = nm.slice(cut + 1), q = Math.min(13.5, room / Math.max(W(a, 7), W(b, 7))); s += T(a, 15.5 - q * 0.2, 164, q, 7, ct, {r: 1}) + T(b, 15.5 + q * 0.85, 164, q, 7, ct, {r: 1}); }
+  else s += T(nm, 15.5 + z * 0.35, 164, z, 7, ct, {r: 1});
+  if (d !== '') s += T(String(d), 126, 163, 31, 7, ac, {a: 'e'});
+  return (TC59[k] = s + '</svg>');
+}
+/* hand: which side of the cards stays visible (button, or key X) */
+let HSIDE = false;
+try { HSIDE = localStorage.getItem('tcg_side') === 'hp'; } catch (e) {}
+const side59 = (function () {
+  const sync = () => {
+    const bd = document.getElementById('board'), hd = document.getElementById('hand');
+    if (!bd || !hd) return;
+    let b = document.getElementById('side59');
+    if (!b) { b = document.createElement('button'); b.id = 'side59'; b.type = 'button'; b.onclick = flip; }
+    if (b.parentNode !== bd) bd.append(b);
+    const n = hd.querySelectorAll('.hand-slot').length, fr = lang59() === 'fr', t = HSIDE ? (fr ? 'Voir les coûts' : 'Show costs') : fr ? 'Voir les PV' : 'Show HP';
+    if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = '<svg width="22" height="19" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7H23M18 2l5 5-5 5M25 17H5M10 12l-5 5 5 5"/></svg><span>' + t + '</span><kbd>X</kbd>'; }
+    b.classList.toggle('on', n > 1 && !!G && !G.over);
+    hd.classList.toggle('hpside', HSIDE && !SWIPE());
+  };
+  function flip() {
+    if (SWIPE() || !G) return;
+    HSIDE = !HSIDE;
+    try { localStorage.setItem('tcg_side', HSIDE ? 'hp' : 'cost'); } catch (e) {}
+    const hs = [...document.querySelectorAll('#hand .hand-slot')], n = hs.length, go = () => { hs.forEach((e, i) => e.style.setProperty('--z', HSIDE ? n - i : i + 1)); sync(); };
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches || !hs[0] || !hs[0].animate) return go();
+    hs.forEach((e, i) => e.animate([{translate: '0 0'}, {translate: (HSIDE ? -1 : 1) * (i - (n - 1) / 2) * 9 + 'px -16px'}, {translate: '0 0'}], {duration: 320, easing: 'ease-in-out'}));
+    setTimeout(go, 160);
+  }
+  addEventListener('keydown', e => {
+    if (e.key.toLowerCase() !== 'x' || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const b = document.getElementById('side59');
+    if (b && b.offsetParent) flip();
+  });
+  const _p = paint;
+  paint = function () { const r = _p.apply(this, arguments); sync(); return r; };
+  return {sync, flip};
 })();
 
 buildHome();i18nInit();OB.init();

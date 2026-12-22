@@ -176,8 +176,7 @@ const leaderURL = n => {
   return (
     LEADURL[n] ||
     (LEADURL[n] =
-      'data:image/svg+xml;charset=utf-8,' +
-      encodeURIComponent((typeof leaderFace === 'function' ? leaderFace(SVGS[c.id] || '') : SVGS[c.id] || '').replace(/<svg\s([^>]*)>/, (m, a) => (/(^|\s)width=/.test(a) ? m : '<svg width="420" height="650" ' + a + '>')))
+      svgURL59(leaderFace(SVGS[c.id] || ''))
     )
   );
 };
@@ -279,22 +278,12 @@ function esc(s) {
 }
 // ---------------------------------------------------------------- card art for tiles (cropped from the card SVG)
 const ARTC = {};
-function artURL(id) {
+function artURL(id) { // the picture alone, cropped to a wide window (366 x 190)
   if (ARTC[id]) return ARTC[id];
-  let s = SVGS[id] || '';
-  const m = s.match(/<rect x="24" y="106" width="372" height="(\d+)"/),
-    H = m ? +m[1] : 196;
-  s = s
-    .replace(/<svg [^>]*>/, t => t.replace(/\s(width|height|viewBox|preserveAspectRatio)="[^"]*"/g, ''))
-    .replace(
-      /<svg /,
-      '<svg width="366" height="' +
-        (H - 6) +
-        '" viewBox="' +
-        (m ? '27 109 366 ' + (H - 6) : '0 78 420 ' + Math.round((420 * (H - 6)) / 366)) +
-        '" preserveAspectRatio="xMidYMid slice" '
-    );
-  return (ARTC[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s));
+  const A = ART59[id === 'D09m' ? 'D09' : id];
+  if (!A) return '';
+  const w = 420, h = (420 * A.h) / A.w, H = 218, y = A.w / A.h > 0.85 ? (h - H) / 2 : 100;
+  return (ARTC[id] = svgURL59('<svg xmlns="http://www.w3.org/2000/svg" width="366" height="190" viewBox="0 ' + y + ' 420 ' + H + '" preserveAspectRatio="xMidYMid slice"><image href="' + A.u + '" width="' + w + '" height="' + h + '"/></svg>'));
 }
 const shortName = n => {
   n = n.replace(/ \(.*\)/, '');
@@ -334,14 +323,7 @@ const cardURL = id => {
     (!LD && typeof rareOwned === 'function' && rareOwned(id) && rareURL(id)) || // v46: cards unlocked in the In vitro lab show their silver rare face
     CURL[key] ||
     (CURL[key] =
-      'data:image/svg+xml;charset=utf-8,' +
-      encodeURIComponent(
-        (LD || (CBYID[id] && CBYID[id].leader)) && typeof leaderFace === 'function' // v47: Leaders get a gold holo face
-          ? leaderFace(SVGS[id] || '')
-          : (typeof lineFace === 'function' && CBYID[id] && CBYID[id].cat === 'Cell' ? lineFace(SVGS[id] || '', CBYID[id].lin) : SVGS[id] || '').replace(/<svg\s([^>]*)>/, (m, a) =>
-              /(^|\s)width=/.test(a) ? m : '<svg width="420" height="650" ' + a + '>'
-            )
-      ))
+      svgURL59(LD ? leaderFace(SVGS[id] || '') : SVGS[id] || ''))
   );
 };
 let UNDO = [];
@@ -548,10 +530,9 @@ function tileHTML(x, pos, o) {
     '<div class="tile k-' +
     k +
     '">' +
-    (pd ? '<span class="hz t"></span><span class="hz b"></span>' : '') +
     '<div class="t-art"><img alt="" src="' +
-    artURL(c.id) +
-    '"><span class="lin" aria-hidden="true">' +
+    artRaw59(c.id) +
+    '">' + tileSVG59(x) + '<span class="lin" aria-hidden="true">' +
     LETTER[k] +
     '</span><span class="t-info" data-info="' +
     c.id +
@@ -565,13 +546,10 @@ function tileHTML(x, pos, o) {
     esc(plain(c.name)) +
     '</div><div><div class="hpbar ' +
     hpClass(hp, m) +
-    '"><b style="width:' +
-    Math.min(100, Math.max(0, (hp / m) * 100)) +
-    '%"></b></div><div class="hprow"><span class="hp">' +
-    IC.heart +
+    '" style="--n:' + Math.max(10, Math.ceil(m / 10)) + ';--sq:' + Math.min(9, 96 / Math.max(10, Math.ceil(m / 10))).toFixed(2) + '"><b style="width:' +
+    Math.min(100, Math.max(0, (hp / Math.max(100, m)) * 100)) +
+    '%"></b></div><div class="hprow"><span class="hp' + (hp > c.hp ? ' up' : '') + '">' +
     hp +
-    '/' +
-    m +
     '</span>' +
     tag +
     '</div></div></div></div>' +
@@ -898,7 +876,7 @@ function handHTML(me) {
         'px;--r:' +
         r.toFixed(2) +
         'deg;--z:' +
-        (i + 1) +
+        (HSIDE && !sw ? n - i : i + 1) +
         ';--cw:' +
         cw +
         'px;--ch:' +
@@ -907,12 +885,12 @@ function handHTML(me) {
         '<span class="tab"><b aria-hidden="true">' +
         LETTER[k] +
         '</b><span>' +
-        esc(plain(c.name)) +
+        esc(TXT59[lang59()][c.id] ? TXT59[lang59()][c.id][0] : plain(c.name)) +
         '</span></span>' +
         '<span class="cimg"><img alt="" src="' +
         cardURL(c.id) +
         '"><span class="cost pill-ap ' +
-        cls +
+        cls + (!afford || (isPD(c) ? lab === 'FREE' && c.bsl > 1 : cs !== c.ap) ? ' chg' : '') +
         '">' +
         (afford ? lab : 'needs ' + (cs - me.ap)) +
         '</span><span class="fxl">' +
@@ -1460,7 +1438,7 @@ function convert(evs) {
     } else if (e.t === 'play') {
       mid();
       out.push({t: 'play', pos: posKey(e.pos)});
-      if (ai(e.pos.o)) setLast(e.card, 'Played ' + plain(e.card.name));
+      if (ai(e.pos.o)) setLast(e.card, last59('Played ', 'A joué ', e.card));
       else seen(e.card);
     } else if (e.t === 'evolve') {
       const k = posKey(e.pos),
@@ -1475,7 +1453,7 @@ function convert(evs) {
       });
       mid();
       out.push(ev);
-      if (ai(e.pos.o)) setLast(e.card, 'Evolved to ' + plain(e.card.name));
+      if (ai(e.pos.o)) setLast(e.card, last59('Evolved to ', 'A évolué en ', e.card));
       else seen(e.card);
     } else if (e.t === 'guard') {
       mid();
@@ -1504,7 +1482,7 @@ function convert(evs) {
       const enemy = e.pi !== ME,
         to = e.to ? posKey(e.to) : null,
         from = enemy ? {x: 130, y: 200} : S.from || {x: 536, y: 800};
-      if (enemy && !HOT) setLast(e.card, 'Played ' + plain(e.card.name));
+      if (enemy && !HOT) setLast(e.card, last59('Played ', 'A joué ', e.card));
       else seen(e.card);
       out.push({
         t: 'call',
@@ -2562,7 +2540,7 @@ const GLOSS = [
   ["Hand limit", "10 cards. With a full hand you simply do not draw."],
   ["Immune slots", "Each board has 4 immune slots. You can place at most 2 new cells per turn (Rapid response cells do not count)."],
   ["Free and paid attack", "A Pathogen/Disease attacks the Host for free at the start of its owner’s turn, and once more the moment it is played. Its paid attack costs AP, can hit the Host or an immune card, and cannot be used on the turn the card is played."],
-  ["Tier 1, 2, 3", "Tier 1 cells are basic (most cost 0 AP). A Tier 2 or 3 cell is played on top of a lower-tier cell of its lineage, shown by the badge under its AP cost."],
+  ["Tier 1, 2, 3", "Tier 1 cells are basic (most cost 0 AP). A Tier 2 or 3 cell is played on top of a lower-tier cell of its family, shown by the badge under its AP cost."],
   ["Guard", "A 1 AP action of 7 cells (Immature dendritic cell, Macrophage, Kupffer cell, Alveolar macrophage, Subcapsular sinus macrophage, Follicular dendritic cell, Multinucleated giant cell): heal your Host 10. Until your next turn, enemy attacks must hit the Guard cell first, so the Host is safe."],
   ["Open Host", "When a player has no immune cell on the board, the other player's immune cells can hit that Host directly (it glows). Pathogen and Disease attacks always can."],
   ["Inflammation", "A status: 10 damage per stack at the start of the card’s owner’s turn, for 3 turns, up to 3 stacks."],
@@ -2707,12 +2685,12 @@ function treeRender(tok) {
   const arrow = txt => `<div class="tarr"><span>\u25b6</span><small>${txt}</small></div>`;
   const n3 =
     tok === 'T cell'
-      ? '<div class="tnote">Engineered Treg needs a CD4 T cell (Tier 2) to evolve from. CAR T cell accepts any T cell (Tier 2).</div>'
+      ? '<div class="tnote">CAR T cell evolves from a Tier 2 CD8 cell, αβ T cell from a Tier 2 CD4 cell.</div>'
       : tok === 'Myeloid'
         ? '<div class="tnote">Bone marrow transplant accepts any Myeloid cell (Tier 2).</div>'
         : '';
   $('treebody').innerHTML =
-    `<div class="treecols">${col('Tier 1 \u00b7 basic, played without discarding', t1)}${arrow('discard any Tier 1 of this lineage')}${col('Tier 2', t2)}${arrow('discard a Tier 2 of this lineage')}${col('Tier 3', t3, n3)}</div>`;
+    `<div class="treecols">${col('Tier 1 \u00b7 basic, played without discarding', t1)}${arrow('discard a Tier 1 of the same family')}${col('Tier 2', t2)}${arrow('discard a Tier 2 of the same family')}${col('Tier 3', t3, n3)}</div>`;
 }
 function openTree(tok) {
   $('tree').style.display = 'flex';
@@ -3370,7 +3348,7 @@ function openDeckUI(ad) {
         '<div class="dui-rg"><span>' + t + '</span><span>' + it.reduce((a, c) => a + cnt[c.name], 0) + '</span></div>' +
         it.map(c => {
           const col = duiPD(c) ? '#FF6B57' : duiKind(c) === 'cell' ? DUI_LC[duiLin(c)] : duiKind(c) === 'ab' ? '#E9C46A' : '#9FB3D8';
-          return '<div class="dui-row" data-id="' + c.id + '"><i style="background:' + col + '"></i><span class="nm" style="background-image:url(&quot;' + cardURL(c.id) + '&quot;)"><span>' + esc(short(c.name)) + '</span></span><span class="ct"><button class="dui-mini" data-sub="' + esc(c.name) + '" aria-label="−">−</button><b>' + cnt[c.name] + '</b><button class="dui-mini" data-add="' + esc(c.name) + '" aria-label="+"' + (ad.why(c, cnt) ? ' disabled' : '') + '>+</button></span></div>';
+          return '<div class="dui-row" data-id="' + c.id + '"><i style="background:' + col + '"></i><span class="nm" style="background-image:url(&quot;' + artURL(c.id) + '&quot;)"><span>' + esc(short(c.name)) + '</span></span><span class="ct"><button class="dui-mini" data-sub="' + esc(c.name) + '" aria-label="−">−</button><b>' + cnt[c.name] + '</b><button class="dui-mini" data-add="' + esc(c.name) + '" aria-label="+"' + (ad.why(c, cnt) ? ' disabled' : '') + '>+</button></span></div>';
         }).join('');
     }
     return h || '<p class="dui-dim">' + T('Empty. Pick cards in the collection, or use Smart complete.', 'Vide. Choisissez des cartes dans la collection, ou utilisez Compléter.') + '</p>';

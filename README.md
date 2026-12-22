@@ -39,6 +39,22 @@
 </tr>
 </table>
 
+### 🆕 New in v59: a new card design
+
+<p align="center"><img src="docs/card_design.jpg" alt="Seven cards in the new design: CD8 T cell, gamma-delta T cell, macrophage, B cell, Influenza A, IgG1 and a gold Leader" width="860"></p>
+
+All 145 cards have been redrawn, in English and French.
+
+- **The coloured side tells you what the card is**: its cost, its cell family (CD4, CD8, MΦ, DC, B, NK...), its tier and its name.
+- **Colours**: blue for T cells, pink for myeloid cells, violet for B cells, orange for NK and innate lymphoid cells, coral for Pathogens and Diseases, teal for antibodies and complement, pearl for molecules. Leaders are gold.
+- **The round picture at the top shows what you need to play the card**: the cell it evolves from, or how many cards to discard.
+- **HP is counted in squares** (one square = 10 HP), and the pictures and texts are larger.
+- **The cards on the board follow the same design**, with their current HP and damage.
+- **Clearer duel screen**: Host, action points, kills and the next AI turn are easier to read. The HP you will lose for sure is shown in orange on your Host.
+- **On computer, press X** to choose which side of your cards stays visible in your hand: costs or HP.
+
+<p align="center"><img src="docs/duel.jpg" alt="A duel with the new cards and the new duel screen" width="720"></p>
+
 ### What it is
 
 Immunology TCG teaches how the immune system works by letting you play it. You build a deck from 145 cards: immune cells, cytokines, antibodies, molecules, pathogens and diseases. Cards follow the real biology: a naive T cell has to be primed before it becomes an effector, a B cell becomes a plasma cell, and a leader cell shapes the response. The goal is to protect your host while the pathogen attacks.
@@ -57,6 +73,9 @@ It was made for teaching, for students and for anyone curious about immunology, 
 - **Collection and decks**: browse every card and build decks with tier, evolution and biosafety rules.
 - 🚧 **Lab mini games** (under work): the Mice Room and an in vitro lab, to take care of mice and run small experiments.
 - **Phone version**: the same game in landscape, with tap-to-read cards.
+
+  <img src="docs/phone.jpg" alt="The game on a phone" width="640">
+
 - **Bilingual**: English and French.
 
 ### Play
@@ -130,6 +149,22 @@ Made with Claude AI and Midjourney, for teaching purposes. The game can send ano
 </tr>
 </table>
 
+### 🆕 Nouveau dans la v59 : un nouveau design de cartes
+
+<p align="center"><img src="docs/card_design.jpg" alt="Sept cartes dans le nouveau design : cellule T CD8, cellule T gamma delta, macrophage, cellule B, grippe A, IgG1 et un Leader doré" width="860"></p>
+
+Les 145 cartes ont été redessinées, en français et en anglais.
+
+- **Le côté coloré dit ce qu'est la carte** : son coût, sa famille de cellules (CD4, CD8, MΦ, DC, B, NK...), son palier et son nom.
+- **Couleurs** : bleu pour les cellules T, rose pour les cellules myéloïdes, violet pour les cellules B, orange pour les NK et les lymphoïdes innées, corail pour les pathogènes et les maladies, turquoise pour les anticorps et le complément, perle pour les molécules. Les Leaders sont dorés.
+- **La photo ronde en haut montre ce qu'il faut pour jouer la carte** : la cellule dont elle évolue, ou le nombre de cartes à défausser.
+- **Les PV sont comptés en carrés** (un carré = 10 PV), et les images et les textes sont plus grands.
+- **Les cartes sur le plateau suivent le même design**, avec leurs PV et leurs dégâts actuels.
+- **Écran de duel plus clair** : l'hôte, les points d'action, les éliminations et le prochain tour de l'IA se lisent mieux. Les PV que vous allez perdre à coup sûr sont en orange sur votre hôte.
+- **Sur ordinateur, la touche X** choisit le côté de vos cartes qui reste visible dans la main : les coûts ou les PV.
+
+<p align="center"><img src="docs/duel.jpg" alt="Un duel avec les nouvelles cartes et le nouvel écran de duel" width="720"></p>
+
 ### De quoi s'agit-il
 
 Immunology TCG explique le fonctionnement du système immunitaire en le faisant jouer. Vous construisez un deck parmi 145 cartes : cellules immunitaires, cytokines, anticorps, molécules, pathogènes et maladies. Les cartes suivent la vraie biologie : un lymphocyte T naïf doit être activé avant de devenir effecteur, un lymphocyte B devient plasmocyte, et une cellule leader oriente la réponse. Le but est de protéger votre hôte pendant que le pathogène attaque.
@@ -148,6 +183,9 @@ Le jeu a été conçu pour l'enseignement, pour les étudiants et pour toute per
 - **Collection et decks** : parcourez toutes les cartes et construisez des decks avec des règles de tiers, d'évolution et de biosécurité.
 - 🚧 **Mini-jeux du laboratoire** (en travaux) : la salle des souris et un laboratoire in vitro, pour soigner des souris et faire de petites expériences.
 - **Version téléphone** : le même jeu en mode paysage, avec lecture des cartes au toucher.
+
+  <img src="docs/phone.jpg" alt="Le jeu sur téléphone" width="640">
+
 - **Bilingue** : anglais et français.
 
 ### Jouer

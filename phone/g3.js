@@ -1540,7 +1540,7 @@ function aiMulligan(g, pi) {
 }
 
 // v48: Fuel is replaced by a Trigger (Exhaustion, Flare, Shield) written on each Disease card (`trig` in cards.json), chosen to fit the
-// disease. It is on while enough cells of its lineage are on the owner's board. Allergic rhinitis, SCID and the Pathogens have none.
+// disease. It is on while enough cells of its family are on the owner's board. Allergic rhinitis, SCID and the Pathogens have none.
 let TRIGGER = true;
 const TRIGDEF = {
   exh: {n: 2, f: c => c.cat === 'Cell' && (c.tags.has('CD8') || /\(IEL\)|Tissue-resident CD8|Gamma-delta/.test(c.name))},

@@ -458,3 +458,604 @@ html.phone #dlist.dl62 .mbox{width:calc(97vw / .62);max-width:none!important;hei
 #labover{position:fixed;inset:0;z-index:900}#labover iframe{width:100%;height:100%;border:0;min-height:0;border-radius:0}`;
   document.head.append(st);
 })();
+
+/* ==== v64 Infection run (replaces the roguelike): rules, state, screens ==== */
+{
+  const st = document.createElement('style');
+  st.textContent = "#menu .view.v-run{padding-bottom:20px}.r5{position:relative;color:#fff}#menu .r5 h1{font:800 34px/1.1 var(--font-display);margin:0}#menu .r5 h2{font:800 26px/1.1 var(--font-display);margin:0}#menu .r5 h3{font:800 15px var(--font-ui);margin:0 0 9px;color:#fff}#menu .r5 p{margin:0}#menu .r5 .lead{margin:6px 0 0}#menu .r5pick .lead{margin:8px auto 0;max-width:none}\n.r5i{width:24px;height:24px;flex:none}\n.r5top{display:flex;align-items:center;gap:20px;margin-bottom:14px;height:52px}.r5steps{display:flex;gap:7px}.r5steps i{font:800 15px var(--font-ui);min-width:34px;height:34px;border-radius:17px;display:grid;place-items:center;background:#1E2450;color:#AEB6E4;box-sizing:border-box}.r5steps .bs{padding:0 13px}.r5steps .dn{background:#3FBF6F;color:#0D1330}.r5steps .on{background:#FFC93C;color:#14193A}\n.r5host{flex:1;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font:700 14px var(--font-ui);color:#C9D0F2}.r5host b{color:#fff;text-align:right}.r5host div{grid-column:1/3;height:10px;border-radius:5px;background:#1E2450;overflow:hidden}.r5host i{display:block;height:100%;background:#3FBF6F;border-radius:5px}.r5host .low{background:#FF6B57}\n.r5try{font:700 14px var(--font-ui);color:#8FE3B0}.r5try.no{color:#FF9C8C}\n.r5map{display:grid;grid-template-columns:330px minmax(0,1fr);gap:26px}.r5body{width:330px;height:700px;display:block}\n.r5body .b0 *{fill:#4A5499;stroke:#4A5499;stroke-width:44;stroke-linecap:round;stroke-linejoin:round}.r5body .b1 *{fill:#1D2352;stroke:#1D2352;stroke-width:38;stroke-linecap:round;stroke-linejoin:round}.r5body .b0>path:first-child,.r5body .b1>path:first-child{fill:none}.r5body .b0 path:nth-child(2),.r5body .b0 ellipse{stroke-width:14}.r5body .b1 path:nth-child(2),.r5body .b1 ellipse{stroke-width:8}\n.r5body.boss .b1 *{fill:#46203A;stroke:#46203A}.r5body.boss .b1>path:first-child{fill:none}.r5body.boss .b0 *{stroke:#FF6B57;fill:#FF6B57}.r5body.boss .b0>path:first-child{fill:none}\n.r5body .og path,.r5body .og .ln{stroke-linecap:round;stroke-linejoin:round;stroke-width:2.4}.r5body .oa path{fill:var(--f);stroke:var(--s)}.r5body .oa .ln,.r5body .oa .tb{fill:none}.r5body .oa .tb{stroke-width:7}.r5body .off{--f:#343C7C;--s:#5A64AE}.r5body .dn{--f:#1F6B45;--s:#3FBF6F}.r5body .on{--f:#8A4B2B;--s:#FFC93C}\n.r5body .halo{fill:#FFC93C22;stroke:#FFC93C;stroke-width:2;animation:r5p 1.6s ease-in-out infinite}@keyframes r5p{50%{r:36px;opacity:.45}}.r5body .ck{fill:#3FBF6F}.r5body .ct{fill:none;stroke:#0D1330;stroke-width:2.4}.r5body .way{fill:none;stroke:#3FBF6F;stroke-width:4;stroke-dasharray:2 9;stroke-linecap:round}.r5body .nxt{fill:none;stroke:#FFC93C;stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round}\n.r5body text{font:800 14px var(--font-ui);fill:#FFC93C;text-anchor:middle;paint-order:stroke;stroke:#0E1230;stroke-width:5px;stroke-linejoin:round}\n.r5main{display:flex;flex-direction:column;gap:14px;min-width:0}.r5msg{color:#FFC93C;font-weight:700}.r5os{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}\n.r5o{border:2px solid #4A5499;border-radius:18px;background:#171C44;padding:18px 20px;display:flex;flex-direction:column;gap:14px}.r5o.hard{border-color:#FFC93C}.r5o.boss{border-color:#FF6B57;max-width:640px}.r5oh{display:flex;justify-content:space-between;align-items:center}.r5oh u{text-decoration:none;font:800 13px var(--font-ui);background:#2A3270;border-radius:12px;padding:4px 11px}.hard .r5oh u{background:#FFC93C;color:#14193A}.boss .r5oh u{background:#FF6B57}\n.r5ob{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;flex:1}.r5ob>img{width:140px;border-radius:9px;display:block}.r5ob>div{display:flex;flex-direction:column;gap:12px}#menu .r5 .r5v{font:600 14px var(--font-ui);color:#C9D0F2;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.r5v b{font:800 24px var(--font-display);color:#fff}\n.r5ln{display:flex;gap:10px;font:500 14px/1.35 var(--font-ui)}.r5ln b{display:block;font-weight:800;font-size:15px}.r5ln span{color:#C9D0F2}.r5ln.c{color:#FF9C8C}.r5ln.w{color:#FFC93C}.r5also{font:500 13px var(--font-ui);color:#AEB6E4;margin-top:auto}#menu .r5o .rn-go{width:100%}\n.r5two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:start;gap:18px}.r5strain,.r5rels{background:#141939;border-radius:16px;padding:15px 18px}.r5m{padding:8px 0;font:500 14px/1.35 var(--font-ui);color:#C9D0F2}.r5m+.r5m{border-top:1px solid #2A3270}.r5m b{display:block;color:#FF9C8C;font-size:15px}.r5m em{display:none;color:#8FE3B0;font-style:normal}.r5m.wild b{color:#8FE3B0}.r5strain:not(.s) .r5m em{display:block}\n.r5rl{display:grid;grid-template-columns:38px 1fr;gap:0 10px;padding:5px 0;font:500 13.5px/1.3 var(--font-ui);color:#C9D0F2}.r5rl .r5pc{grid-row:1/3}.r5rl b{color:#fff;font-size:14px}.r5rels p{color:#AEB6E4;font-size:14px}\n.r5st{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;margin-top:22px}#menu .r5cls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#menu .r5cls button{border:2px solid #2F3878;border-radius:16px;background:#171C44;color:#fff;padding:13px;cursor:pointer;text-align:left;font-family:var(--font-ui)}#menu .r5cls img{width:100%;border-radius:9px;display:block;margin-bottom:10px}#menu .r5cls b{display:block;font:800 18px var(--font-display)}#menu .r5cls small{color:#C9D0F2;font-size:13px}#menu .r5cls .on,#menu .r5rp button:hover,#menu .r5ep button:hover{border-color:#FFC93C}#menu .r5cls .on{background:#262C63}\n#menu .r5 .r5note{margin-top:14px;font-size:15px;line-height:1.45;color:#C9D0F2}#menu .r5lv{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}#menu .r5lv button{height:42px;border-radius:12px;border:2px solid #2F3878;background:none;color:#fff;font:700 13px var(--font-ui);cursor:pointer}#menu .r5lv .on{background:#FFC93C;border-color:#FFC93C;color:#14193A}\n.r5go{display:flex;align-items:center;gap:18px;margin-top:22px;font:600 15px var(--font-ui);color:#C9D0F2}.r5pick{text-align:center;padding-top:26px}.r5sk{margin-top:26px;min-height:52px}\n#menu .r5rp{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:34px auto 0;max-width:960px}#menu .r5rp button{border:2px solid #4A5499;border-radius:20px;background:#171C44;color:#fff;padding:30px 24px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:var(--font-ui)}#menu .r5rp .r5pc{width:112px;height:112px;border-width:3px}#menu .r5rp b{font:800 22px var(--font-display)}#menu .r5rp span{font-size:17px;line-height:1.4;color:#D9DEF8}\n#menu .r5cp{display:flex;justify-content:center;gap:28px;margin-top:26px}#menu .r5cp button{background:none;border:0;padding:0;cursor:pointer;color:#C9D0F2;font:700 14px var(--font-ui)}#menu .r5cp img{width:270px;border-radius:15px;display:block;margin-bottom:10px;transition:transform .15s}#menu .r5cp button:hover img{transform:translateY(-8px)}\n#menu .r5ep{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}#menu .r5ep button{display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid #4A5499;border-radius:18px;background:#171C44;padding:18px 12px;cursor:pointer;color:#FFC93C}#menu .r5ep img{border-radius:9px;width:118px}#menu .r5ep img:last-child{width:168px}#menu .r5ep svg{width:30px;height:30px;flex:none}\n#menu .r5dk{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:18px}#menu .r5dk span,#menu .r5dk button{position:relative;width:118px;background:none;border:0;padding:0}#menu .r5dk button{cursor:pointer}#menu .r5dk button:disabled{opacity:.35}#menu .r5dk button:not(:disabled):hover img{outline:3px solid #FF6B57}#menu .r5dk img{width:100%;border-radius:8px;display:block}#menu .r5dk i{position:absolute;right:-5px;bottom:-5px;background:#FFC93C;color:#14193A;font:800 14px var(--font-ui);border-radius:10px;padding:2px 8px}\n.r5mod{position:fixed;inset:0;background:#080A1Ccc;display:grid;place-items:center;z-index:60}.r5mod>div{background:#171C44;border:2px solid #4A5499;border-radius:20px;padding:24px 28px;max-width:1000px;max-height:84%;overflow:auto;text-align:center}.r5mod p{padding-top:16px;color:#C9D0F2}\n.r5nums{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.r5nums div{background:#141939;border-radius:16px;padding:16px;text-align:center}.r5nums b{display:block;font:800 36px var(--font-display)}.r5nums small{font-size:14px;color:#C9D0F2}\n#menu .r5rels.many{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-content:start}#menu .r5rels.many h3{grid-column:1/3}.r5v span{white-space:nowrap;margin-right:12px}.r5v b{margin-right:5px}#goalchip{cursor:pointer}#r5pn{position:fixed;inset:0;z-index:400;background:#080A1Ccc;display:grid;place-items:center;color:#fff;font:500 16px/1.4 Figtree,sans-serif}#r5pn>div{background:#171C44;border:2px solid #4A5499;border-radius:20px;padding:22px 28px;width:520px;max-width:88vw;max-height:84vh;overflow:auto}#r5pn h3{margin:12px 0 6px;font-size:18px}#r5pn p{margin:7px 0;color:#C9D0F2}#r5pn .r5pc{float:left;margin:2px 11px 0 0}#r5pn p{overflow:hidden}#r5pn b{color:#C3A6FF;display:block}#r5pn .m b{color:#FF9C8C}#r5pn button{margin-top:14px;height:46px;padding:0 24px;border-radius:23px;border:0;font-size:17px;cursor:pointer}\n.r5 button:focus-visible{outline:3px solid #5CC8F0;outline-offset:3px}@media(prefers-reduced-motion:reduce){.r5body .halo{animation:none}}\n.r5pc{display:inline-block;box-sizing:border-box;width:38px;height:38px;border-radius:50%;border:2px solid #C3A6FF;background:#1E2450 center/cover}#menu .r5mod .rn-ghost{margin-top:14px}#menu .r5.lk{max-width:640px}#menu .r5 .r5lkn{margin:18px 0;font-weight:700;color:#FFC93C}\nhtml.phone #menu .r5 h1{font-size:28px}html.phone .r5map{grid-template-columns:190px minmax(0,1fr);gap:16px}html.phone .r5body{width:190px;height:400px}html.phone .r5body text{font-size:22px}html.phone .r5top{gap:12px;margin-bottom:8px}html.phone .r5os{grid-template-columns:1fr 1fr;gap:12px}html.phone .r5o{padding:12px 14px;gap:9px}html.phone .r5ob{grid-template-columns:104px minmax(0,1fr);gap:12px}html.phone .r5ob>img{width:104px}html.phone .r5ob>div{gap:8px}html.phone .r5also{display:none}html.phone #menu .r5pick{padding-top:6px}html.phone #menu .r5cp{margin-top:14px}html.phone #menu .r5cp img{width:206px}html.phone #menu .r5rp{margin-top:18px}html.phone #menu .r5rp button{padding:18px 16px}html.phone #menu .r5ep{margin-top:16px}html.phone .r5sk{margin-top:14px}html.phone .r5st{margin-top:10px;gap:18px}html.phone #menu .r5cls img{width:62%}html.phone #menu .r5lv button{height:46px}html.phone .r5go{margin-top:14px}\n.r5rl{grid-template-rows:auto 1fr}#menu .r5 .lead{max-width:none}#menu .r5ep{grid-template-columns:repeat(3,minmax(0,1fr))}#menu .r5ep button{padding:18px 8px;gap:6px}#menu .r5ep img{width:36%}#menu .r5ep img:last-child{width:50%}html.phone #menu .r5ep svg{width:22px}html.phone #r5pn{font-size:13px}html.phone #r5pn h3{font-size:15px;margin:8px 0 4px}html.phone #r5pn>div{padding:14px 18px}html.phone #r5pn button{height:44px;font-size:15px;margin-top:8px}\n";
+  document.head.append(st);
+}
+/* ---- v64 Infection run: relics and strain mutations as real duel rules. They live in g.cfg.r5 = {rel: [...], mut: [...]}; without it nothing changes. ---- */
+const R5FR = () => typeof LANG !== 'undefined' && LANG === 'fr',
+  R5T = (en, fr) => (R5FR() ? fr : en),
+  r5tx = (a, i) => a[i + (R5FR() ? a.length / 2 : 0)]; // tables hold the English texts, then the French ones
+const R5REL = {
+  sentry: ['First line of defence', 'The first cell you play in each fight arrives on Guard.', 'Première ligne', 'La première cellule que vous jouez à chaque combat arrive en Garde.'],
+  rush: ['Rapid recruitment', 'The first new cell you play each turn can attack at once.', 'Recrutement rapide', 'La première nouvelle cellule jouée à chaque tour peut attaquer aussitôt.'],
+  lic: ['Differentiation signal', 'Cells you evolve gain +20 damage and +20 HP.', 'Signal de différenciation', 'Les cellules que vous faites évoluer gagnent +20 dégâts et +20 PV.'],
+  clonal: ['Clonal expansion', 'When you evolve a cell, the old card returns to your hand.', 'Expansion clonale', "Quand vous faites évoluer une cellule, l'ancienne carte revient dans votre main."],
+  stem: ['Stem cell niche', 'The first of your cells destroyed in each fight returns to your hand.', 'Niche de cellules souches', 'La première de vos cellules détruite à chaque combat revient dans votre main.'],
+  serum: ['Hyperimmune serum', 'Each antibody or Complement card you play also deals 15 to the enemy Host.', 'Sérum hyperimmun', "Chaque carte Anticorps ou Complément jouée inflige aussi 15 à l'hôte adverse."],
+  loop: ['Cytokine loop', 'The first Molecule you play each turn draws 1 card.', 'Boucle de cytokines', 'La première Molécule jouée à chaque tour fait piocher 1 carte.'],
+  metab: ['Metabolic switch', 'Your first card each turn costs 1 AP less.', 'Virage métabolique', 'Votre première carte de chaque tour coûte 1 PA de moins.'],
+  phago: ['Phagolysosome', 'Destroying a Pathogen or Disease on your turn gives back 2 AP.', 'Phagolysosome', 'Détruire un pathogène ou une maladie pendant votre tour rend 2 PA.'],
+  serial: ['Serial killer', 'Once per turn, a cell that destroys a card can attack again.', 'Tueuse en série', 'Une fois par tour, une cellule qui détruit une carte peut attaquer à nouveau.'],
+  spill: ['Bystander killing', 'Attack damage beyond what a card had left hits the enemy Host.', 'Dégâts collatéraux', "Les dégâts d'attaque en trop touchent l'hôte adverse."],
+  fever: ['Fever response', 'While your Host is below half, your cells deal +20 damage.', 'Réponse fébrile', 'Tant que votre hôte est sous la moitié, vos cellules infligent +20 dégâts.'],
+  swarm: ['Swarm', 'With 4 cells on your board, each of them deals +15 damage.', 'Essaim', 'Avec 4 cellules sur votre plateau, chacune inflige +15 dégâts.'],
+  barrier: ['Mucosal barrier', 'The first hit on your Host each enemy turn deals 20 less.', 'Barrière muqueuse', 'Le premier coup sur votre hôte à chaque tour adverse inflige 20 de moins.'],
+  chronic: ['Tissue repair', 'At the start of your turn, your most wounded cell heals 20.', 'Réparation tissulaire', 'Au début de votre tour, votre cellule la plus blessée récupère 20 PV.'],
+  niche: ['Tissue residents', 'You start each fight with a Tier 1 cell from your deck on the board.', 'Résidentes des tissus', 'Vous commencez chaque combat avec une cellule de palier 1 de votre deck sur le plateau.']
+};
+const R5MUT = {
+  resist: ['Resistant', 'Enemy cards heal 10 at the start of their turn.', 'Finish wounded targets the same turn.', 'Résistante', 'Les cartes ennemies récupèrent 10 PV au début de leur tour.', 'Achevez les cibles blessées dans le même tour.'],
+  escape: ['Immune escape', 'The first enemy Pathogen or Disease you would destroy survives with 10 HP.', 'Keep a small attack for the last 10 HP.', 'Échappement immunitaire', 'Le premier pathogène ou la première maladie que vous devriez détruire survit avec 10 PV.', 'Gardez une petite attaque pour les 10 derniers PV.'],
+  virul: ['Hypervirulent', 'Enemy hits on your Host deal 10 more.', 'Keep cells and Guard on your board.', 'Hypervirulente', 'Les coups ennemis sur votre hôte infligent 10 de plus.', 'Gardez des cellules et une Garde sur votre plateau.'],
+  repl: ['Fast replication', 'The enemy draws 1 extra card every 3rd turn.', 'Win early.', 'Réplication rapide', "L'ennemi pioche 1 carte de plus tous les 3 tours.", 'Gagnez vite.'],
+  capsule: ['Capsule', 'The first hit on each enemy card deals 20 less.', 'Open with a weak attack.', 'Capsule', 'Le premier coup sur chaque carte ennemie inflige 20 de moins.', 'Commencez par une attaque faible.'],
+  quorum: ['Quorum sensing', 'With 3 cards on its board, the enemy deals +10 damage.', 'Do not let its board fill up.', 'Détection du quorum', "Avec 3 cartes sur son plateau, l'ennemi inflige +10 dégâts.", 'Ne laissez pas son plateau se remplir.'],
+  toxin: ['Exotoxin', 'Each enemy turn, your cell with the least HP loses 10 HP.', 'Heal, or play sturdy cells.', 'Exotoxine', 'À chaque tour ennemi, votre cellule qui a le moins de PV perd 10 PV.', 'Soignez, ou jouez des cellules solides.']
+};
+const R5COND = {
+  bac: ['Bacteraemia', 'A bacterium takes one of your 4 cell slots until you destroy it.', 'Bactériémie', "Une bactérie occupe l'un de vos 4 emplacements de cellule jusqu'à ce que vous la détruisiez."],
+  wall: ['Granuloma', 'Hits on the enemy Host lose 20.', 'Granulome', "Les coups sur l'hôte adverse perdent 20."],
+  fever: ['Fever', 'From turn 2, both Hosts lose 8 at the start of their turn.', 'Fièvre', 'Dès le tour 2, les deux hôtes perdent 8 au début de leur tour.'],
+  wave: ['Second wave', 'From its turn 4, the enemy gains 1 more AP per turn.', 'Deuxième vague', "À partir de son tour 4, l'ennemi gagne 1 PA de plus par tour."]
+};
+const r5on = (g, k) => !!(g.cfg && g.cfg.r5 && g.cfg.r5.rel.includes(k));
+const r5mu = (g, k) => !!(g.cfg && g.cfg.r5 && g.cfg.r5.mut.includes(k));
+const r5say = (g, k, x, pi) => EV(g, Object.assign({t: 'lab', txt: r5tx(R5REL[k] || R5MUT[k], 0)}, x ? {pos: posOf(g, x)} : {pi: pi || 0}));
+const r5act = g => (g.t % 2 === 1 ? g.first : 1 - g.first); // whose turn it is
+function r5wrap(name, fn) {
+  const o = window[name];
+  if (typeof o !== 'function') throw new Error('r5: ' + name);
+  window[name] = function (...a) {
+    return a[0] && a[0].cfg && a[0].cfg.r5 ? fn(o, ...a) : o(...a);
+  };
+}
+r5wrap('newCell', (o, g, pi, card, old, old2) => {
+  const p = g.p[pi],
+    x = o(g, pi, card, old, old2);
+  if (pi !== 0 || !x) return x;
+  if (!old) {
+    if (r5on(g, 'sentry') && !p.used.r5sentry) {
+      p.used.r5sentry = 1;
+      x.fl.guard = true;
+      r5say(g, 'sentry', x);
+    }
+    if (r5on(g, 'rush') && !p.tb.r5rush) {
+      p.tb.r5rush = 1;
+      x.born = -1;
+      r5say(g, 'rush', x);
+    }
+  } else {
+    if (r5on(g, 'lic') && !x.fl.lic) {
+      giveLic(x);
+      r5say(g, 'lic', x);
+    }
+    if (r5on(g, 'clonal')) {
+      const k = p.disc.lastIndexOf(old.c);
+      if (k >= 0 && p.hand.length < HANDMAX) {
+        p.hand.push(p.disc.splice(k, 1)[0]);
+        r5say(g, 'clonal', x);
+      }
+    }
+  }
+  return x;
+});
+r5wrap('calc', (o, g, spi, t, ...r) => {
+  const d = o(g, spi, t, ...r);
+  return d > 0 && t.owner === 1 && spi === 0 && r5mu(g, 'capsule') && !t.fl.r5cap ? Math.max(0, d - 20) : d;
+});
+r5wrap('applyDamage', (o, g, spi, t, d, ...r) => {
+  if (t.owner === 1 && spi === 0) {
+    if (r5mu(g, 'escape') && isPD(t.c) && d >= t.hp && !g.p[1].used.r5esc) {
+      g.p[1].used.r5esc = 1;
+      r5say(g, 'escape', t);
+      if (t.hp <= 10) return 0;
+      d = t.hp - 10;
+    }
+    t.fl.r5cap = 1;
+  }
+  return o(g, spi, t, d, ...r);
+});
+r5wrap('destroy', (o, g, x, by, src) => {
+  const was = onBoard(g, x),
+    c = x.c,
+    inert = x.fl.inert;
+  o(g, x, by, src);
+  if (!was || onBoard(g, x) || inert || g.over) return;
+  const p = g.p[0];
+  if (x.owner === 0 && !isPD(c) && !c.leader && r5on(g, 'stem') && !p.used.r5stem) {
+    const k = p.disc.lastIndexOf(c);
+    if (k >= 0 && p.hand.length < HANDMAX) {
+      p.used.r5stem = 1;
+      p.hand.push(p.disc.splice(k, 1)[0]);
+      r5say(g, 'stem');
+    }
+  }
+  if (x.owner === 1 && isPD(c) && r5on(g, 'phago') && r5act(g) === 0) {
+    p.ap = Math.min(MAXAP, p.ap + 2);
+    r5say(g, 'phago');
+  }
+});
+r5wrap('doAttack', (o, g, pi, x, ai, t) => {
+  const real = pi === 0 && t && typeof t === 'object' && t.owner === 1 && x.c.atks[ai][2] > 0,
+    hp = real ? t.hp : 0,
+    d = real ? atkDmg(g, pi, x, t, ai) : 0,
+    esc0 = g.p[1].used.r5esc;
+  o(g, pi, x, ai, t);
+  if (!real || g.over || onBoard(g, t) || esc0 !== g.p[1].used.r5esc) return;
+  if (r5on(g, 'spill') && d > hp && x.c.name !== 'CAR T cell') {
+    const s = wallCut(g, 1, d - hp);
+    if (s > 0) {
+      g.p[1].host -= s;
+      EV(g, {t: 'host', pi: 1, d: s, src: null});
+      L(g, r5tx(R5REL.spill, 0) + R5T(': the enemy Host takes ', " : l'hôte adverse perd ") + s + '.');
+      hostDown(g, 0, g.p[1]);
+    }
+  }
+  if (r5on(g, 'serial') && !g.p[0].tb.r5serial && onBoard(g, x) && !g.over) {
+    g.p[0].tb.r5serial = 1;
+    x.fl.att = 0;
+    r5say(g, 'serial', x);
+  }
+});
+const r5plus = (g, pi) =>
+  pi === 0
+    ? (r5on(g, 'fever') && g.p[0].host < g.p[0].hmax / 2 ? 20 : 0) + (r5on(g, 'swarm') && g.p[0].im.filter(y => !y.fl.inert).length >= 4 ? 15 : 0)
+    : r5mu(g, 'quorum') && g.p[1].im.length + g.p[1].pd.length >= 3 ? 10 : 0;
+r5wrap('atkDmg', (o, g, pi, x, t, ai) => {
+  const d = o(g, pi, x, t, ai);
+  return d > 0 ? d + r5plus(g, pi) : d;
+});
+r5wrap('hostDmg', (o, g, pi, x, ai) => {
+  const d = o(g, pi, x, ai);
+  return d > 0 ? d + r5plus(g, pi) : d;
+});
+r5wrap('hostHit', (o, g, pi, x, base) => {
+  if (pi === 1 && base > 0) {
+    if (r5mu(g, 'virul')) base += 10;
+    if (r5on(g, 'barrier') && g.p[0].used.r5bar !== g.t) {
+      g.p[0].used.r5bar = g.t;
+      base = Math.max(0, base - 20);
+      r5say(g, 'barrier');
+    }
+  }
+  return o(g, pi, x, base);
+});
+r5wrap('costOf', (o, g, pi, c) => {
+  const a = o(g, pi, c);
+  return pi === 0 && a > 0 && a < 90 && r5on(g, 'metab') && !g.p[0].tb.r5c ? a - 1 : a;
+});
+r5wrap('tmPlay', (o, g, pi, card, cost) => {
+  if (pi === 0) {
+    const p = g.p[0];
+    if (card.ap > 0) p.tb.r5c = 1;
+    if (r5on(g, 'loop') && card.cat === 'Molecule' && !p.tb.r5m) {
+      p.tb.r5m = 1;
+      draw(g, 0, 1);
+      r5say(g, 'loop');
+    }
+    if (r5on(g, 'serum') && card.cat === 'Antibody / complement') {
+      const s = wallCut(g, 1, 15);
+      if (s > 0) {
+        g.p[1].host -= s;
+        EV(g, {t: 'host', pi: 1, d: s, src: null});
+        L(g, r5tx(R5REL.serum, 0) + R5T(': the enemy Host takes ', " : l'hôte adverse perd ") + s + '.');
+        hostDown(g, 0, g.p[1]);
+      }
+    }
+  }
+  return o(g, pi, card, cost);
+});
+r5wrap('startTurn', (o, g, pi) => {
+  o(g, pi);
+  if (g.over) return;
+  const p = g.p[pi];
+  if (pi === 0 && r5on(g, 'chronic')) {
+    const w = p.im.filter(x => x.hp < x.c.hp && !x.fl.inert);
+    if (w.length) {
+      const y = w.reduce((m, z) => (z.hp / z.c.hp < m.hp / m.c.hp ? z : m));
+      y.hp = healTo(y, 20);
+      r5say(g, 'chronic', y);
+    }
+  }
+  if (pi === 1) {
+    if (r5mu(g, 'resist')) for (const x of [...p.im, ...p.pd]) if (x.hp < x.c.hp) x.hp = Math.min(x.c.hp, x.hp + 10);
+    if (r5mu(g, 'toxin')) {
+      const w = g.p[0].im.filter(x => !x.fl.inert);
+      if (w.length) {
+        const y = w.reduce((m, z) => (z.hp < m.hp ? z : m));
+        r5say(g, 'toxin', y);
+        applyDamage(g, 1, y, 10, r5tx(R5MUT.toxin, 0), null, 'abil');
+      }
+    }
+  }
+});
+r5wrap('beginTurn', (o, g, pi) => {
+  o(g, pi);
+  if (pi === 1 && !g.over && r5mu(g, 'repl') && g.p[1].turn % 3 === 0) {
+    draw(g, 1, 1);
+    r5say(g, 'repl', null, 1);
+  }
+});
+{
+  const o = window.newGame;
+  window.newGame = function (d0, d1, first, cfg) {
+    const g = o(d0, d1, first, cfg);
+    if (cfg && cfg.r5 && cfg.r5.rel.includes('niche')) {
+      const p = g.p[0],
+        k = p.deck.findIndex(c => c.cat === 'Cell' && c.tier === 1);
+      if (k >= 0 && p.im.length < 4) p.im.push(new Inst(p.deck.splice(k, 1)[0], 0, -1));
+    }
+    return g;
+  };
+}
+/* ---- Infection run: state. 5 fights with a choice of 2 organs each, then the boss. ---- */
+const R5KEY = 'tcg_run_v5', R5BEST = 'tcg_run_v5_best';
+const R5DECKS = ['T Th1/CD8', 'B/Th2/Tfh', 'Myeloid tank'];
+const R5ORG = [['Skin', 'Throat', 'Lungs', 'Gut'], ['Blood', 'Spleen', 'Liver', 'Lymph node'], ['Heart', 'Kidney', 'Brain', 'Bone marrow']];
+const R5STEP = [ // organ group, missions that lend the enemy, deck depth, Host, AP, kills to win, deck size
+  {o: 0, ms: [3, 4, 5], c: 2, h: 200, ap: 4, k: 3, n: 20},
+  {o: 0, ms: [6, 7, 8], c: 4, h: 270, ap: 4, k: 3, n: 24},
+  {o: 1, ms: [8, 9, 10], c: 6, h: 340, ap: 5, k: 4, n: 28},
+  {o: 1, ms: [10, 11, 12], c: 8, h: 440, ap: 6, k: 4, n: 32},
+  {o: 2, ms: [11, 12, 13, 14], c: 9, h: 520, ap: 6, k: 4, n: 36}
+];
+const R5NUM = {host: 400, heal: 0.25, retry: 0.5, hardH: 50, hardC: 1, boss: {c: 9, h: 640, ap: 7}, maxDeck: 34, minDeck: 14};
+const R5REW = {
+  relic: ['Relic', 'Choose 1 of 3 relics.', 'Relique', 'Choisissez 1 relique parmi 3.'],
+  evolve: ['Evolution', 'Turn a cell of your deck into a stronger one, twice.', 'Évolution', 'Remplacez une cellule de votre deck par une plus forte, deux fois.'],
+  heal: ['Recovery', 'Heal completely and gain 40 maximum Host.', 'Guérison', "Soin complet et +40 à l'hôte maximum."],
+  purge: ['Clean-up', 'Remove up to 3 cards from your deck.', 'Nettoyage', "Retirez jusqu'à 3 cartes de votre deck."]
+};
+const R5ORGF = {Skin: ['La peau', 'dans la peau'], Throat: ['La gorge', 'dans la gorge'], Lungs: ['Les poumons', 'dans les poumons'], Gut: ["L'intestin", "dans l'intestin"], Blood: ['Le sang', 'dans le sang'], Spleen: ['La rate', 'dans la rate'], Liver: ['Le foie', 'dans le foie'], 'Lymph node': ['Le ganglion', 'dans le ganglion'], Heart: ['Le cœur', 'dans le cœur'], Kidney: ['Le rein', 'dans le rein'], Brain: ['Le cerveau', 'dans le cerveau'], 'Bone marrow': ['La moelle osseuse', 'dans la moelle osseuse']};
+let R5 = null, R5UI = {cls: 'T Th1/CD8', lvl: 0, seed: '', deck: false, quit: false};
+const r5hash = runHash;
+function r5rnd() {
+  R5.rs = (R5.rs + 0x6d2b79f5) | 0;
+  let t = Math.imul(R5.rs ^ (R5.rs >>> 15), 1 | R5.rs);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const r5pick = a => a[Math.floor(r5rnd() * a.length)];
+const r5shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r5rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const r5save = () => { try { R5 ? localStorage.setItem(R5KEY, JSON.stringify(R5)) : localStorage.removeItem(R5KEY); } catch (e) {} };
+const r5load = () => { try { const r = JSON.parse(localStorage.getItem(R5KEY)); R5 = r && r.v === 5 ? r : null; } catch (e) { R5 = null; } };
+const r5best = () => { try { return JSON.parse(localStorage.getItem(R5BEST)) || {}; } catch (e) { return {}; } };
+const r5newSeed = () => Math.random().toString(36).slice(2, 6).toUpperCase();
+const r5muts = (seed, lvl) => Object.keys(R5MUT).sort((a, b) => r5hash(seed + 'm' + a) - r5hash(seed + 'm' + b)).slice(0, lvl); // known before the run starts
+const r5n = () => Object.values(R5.deck).reduce((a, b) => a + b, 0);
+const r5add = n => (R5.deck[n] = (R5.deck[n] || 0) + 1);
+const r5del = n => { if (--R5.deck[n] <= 0) delete R5.deck[n]; };
+const r5t1 = () => Object.entries(R5.deck).reduce((a, [n, k]) => a + (C[n].cat === 'Cell' && C[n].tier === 1 ? k : 0), 0);
+const r5enemy = m => pname24(M24[m - 1]);
+function r5new(cls, lvl, seed) {
+  R5 = {v: 5, cls, lvl, seed, rs: r5hash('run' + seed), mut: r5muts(seed, lvl), rel: [], deck: runStartDeck(cls), host: R5NUM.host + (cls === 'B/Th2/Tfh' ? 50 : 0), hmax: R5NUM.host + (cls === 'B/Th2/Tfh' ? 50 : 0), step: 0, path: [], retry: 1, seen: [], screen: 'relic', first: true, st: {fights: 0, kills: 0, turns: 0, tries: 0}};
+  R5.offer = r5relics();
+  r5save();
+}
+const r5relics = () => r5shuf(Object.keys(R5REL).filter(k => !R5.rel.includes(k))).slice(0, 3);
+function r5map() {
+  // the two organs of this step: one hard fight with a condition that gives a relic, one plain fight with another reward
+  if (R5.step >= R5STEP.length) R5.opt = [{boss: true, org: 'Whole body', m: 15, e: r5enemy(15)}];
+  else {
+    const S = R5STEP[R5.step],
+      org = r5shuf(R5ORG[S.o].filter(o => !R5.path.includes(o))),
+      ms = r5shuf(S.ms.filter(m => !R5.seen.includes(m)));
+    if (ms.length < 2) ms.push(...r5shuf(S.ms.filter(m => !ms.includes(m))));
+    const plain = ['evolve', 'heal', 'purge'].filter(k => k !== R5.lastRew);
+    let rw = r5pick(plain);
+    if (R5.host < R5.hmax * 0.45 && plain.includes('heal')) rw = 'heal';
+    R5.opt = [{org: org[0], m: ms[0], hard: true, cond: r5pick(Object.keys(R5COND)), rew: 'relic'}, {org: org[1], m: ms[1], rew: rw}];
+    if (r5rnd() < 0.5) R5.opt.reverse();
+    R5.opt.forEach(x => (x.e = r5enemy(x.m)));
+  }
+  R5.screen = 'map';
+  r5save();
+}
+function r5vals(x) {
+  if (x.boss) return {c: R5NUM.boss.c, h: R5NUM.boss.h, ap: R5NUM.boss.ap, k: 99, n: 40};
+  const S = R5STEP[R5.step];
+  return {c: Math.min(9, S.c + (x.hard ? R5NUM.hardC : 0)), h: S.h + (x.hard ? R5NUM.hardH : 0), ap: S.ap, k: S.k, n: S.n};
+}
+function r5setup(x) {
+  const v = r5vals(x),
+    lim = SAVE24.limit;
+  let ai;
+  SAVE24.limit = 99;
+  try { ai = aiDeck24(Object.assign({}, M24[x.m - 1], {deck_limit: v.n, player_deck: 'own'})); } finally { SAVE24.limit = lim; }
+  ai = runScaleAI(ai, {c: v.c, k: x.boss ? 'B' : 'P'});
+  const cfg = {lead: [LEADERKEY[R5.cls] || null, null], host: [R5.hmax, v.h], hs: [R5.host, null], win: [v.k, 4], apinc: [4, v.ap], nopaid: [0, 0], label: x.e, r5: {rel: R5.rel.slice(), mut: R5.mut.slice()}};
+  if (x.boss) cfg.boss2 = {at: 0.5};
+  if (x.cond) cfg.mev = {k: x.cond};
+  return {you: deckFromCounts24(R5.deck), ai, cfg};
+}
+function r5cards() {
+  // 3 different cards to choose from: a cell, a molecule or antibody, and a free slot. Cards of your archetype come 4 times as often; Tier 2 and 3 cells only if your deck can evolve into them.
+  const fam = new Set(Object.keys(FIXEDDECKS[R5.cls])),
+    own = Object.keys(R5.deck).map(n => C[n]),
+    pool = CARDS_RAW.filter(c => !/^S\d/.test(c.id)).map(c => C[c.name]).filter(c => c && c.bsl !== 4 && (R5.deck[c.name] || 0) < runCap(c) &&
+      (c.cat !== 'Cell' || c.tier === 1 || (c.tier === 2 && own.some(o => evOk(c, o))) || (c.tier === 3 && R5.step >= 3 && own.some(o => evOk(c, o))))),
+    out = [];
+  for (const f of [c => c.cat === 'Cell', c => c.cat !== 'Cell' && !isPD24(c), () => true]) {
+    const p = pool.filter(c => f(c) && !out.includes(c.name)),
+      w = p.map(c => (fam.has(c.name) ? 4 : 1) * (c.cat === 'Cell' && c.tier > 1 ? 1.6 : 1));
+    let r = r5rnd() * w.reduce((a, b) => a + b, 0), i = 0;
+    while (i < p.length - 1 && (r -= w[i]) >= 0) i++;
+    if (p[i]) out.push(p[i].name);
+  }
+  return out;
+}
+function r5evos() {
+  // up to 3 evolutions: a cell of the deck and what it becomes
+  const o = [];
+  for (const n of Object.keys(R5.deck)) {
+    const c = C[n];
+    if (c.cat !== 'Cell' || c.tier > (R5.step >= 3 ? 2 : 1) || (c.tier === 1 && r5t1() <= 7)) continue;
+    for (const t of CARDS_RAW) if (!/^S\d/.test(t.id) && t.cat === 'Cell' && t.tier === c.tier + 1 && evOk(C[t.name], c) && (R5.deck[t.name] || 0) < runCap(C[t.name])) o.push([n, t.name]);
+  }
+  const s = r5shuf(o), out = [];
+  const fam = FIXEDDECKS[R5.cls];
+  s.sort((a, b) => (fam[b[1]] ? 1 : 0) - (fam[a[1]] ? 1 : 0));
+  for (const e of s) if (out.length < 3 && !out.some(z => z[1] === e[1])) out.push(e);
+  return out;
+}
+function r5result(win, g) {
+  const x = R5.opt[R5.cur], me = g.p[0];
+  R5.st.turns += Math.max(1, me.turn || 1);
+  R5.st.kills += me.kills;
+  if (!win) {
+    R5.st.tries++;
+    if (R5.retry > 0) {
+      R5.retry--;
+      R5.host = Math.max(R5.host0 || 0, Math.round(R5.hmax * R5NUM.retry));
+      R5.screen = 'map';
+      r5save();
+      return 'retry';
+    }
+    return r5end(false);
+  }
+  R5.st.fights++;
+  R5.path.push(x.org);
+  R5.seen.push(x.m);
+  if (x.boss) return r5end(true);
+  R5.host = Math.min(R5.hmax, Math.max(1, Math.round(me.host)) + Math.round(R5.hmax * R5NUM.heal));
+  R5.lastRew = x.rew;
+  R5.rew = x.rew;
+  R5.step++;
+  R5.offer = r5cards();
+  R5.screen = 'card';
+  r5save();
+  return 'win';
+}
+function r5end(win) {
+  R5.win = win;
+  R5.screen = 'end';
+  const b = r5best();
+  b.runs = (b.runs || 0) + 1;
+  if (win) { b.wins = (b.wins || 0) + 1; b.lvl = Math.max(b.lvl == null ? -1 : b.lvl, R5.lvl); }
+  try { localStorage.setItem(R5BEST, JSON.stringify(b)); } catch (e) {}
+  r5save();
+  return win ? 'won' : 'lost';
+}
+function r5bonus() {
+  // after the card choice: the reward printed on the organ
+  R5.offer = null;
+  if (R5.rew === 'heal') {
+    R5.hmax += 40;
+    R5.host = R5.hmax;
+    return r5map();
+  }
+  if (R5.rew === 'relic') { R5.offer = r5relics(); R5.screen = 'relic'; }
+  if (R5.rew === 'evolve') { R5.left = 2; R5.offer = r5evos(); R5.screen = 'evolve'; if (!R5.offer.length) return r5map(); }
+  if (R5.rew === 'purge') { R5.left = 3; R5.screen = 'purge'; }
+  r5save();
+}
+/* ---- Infection run: screens ---- */
+const R5XY = {Brain: [150, 46], Throat: [150, 112], 'Lymph node': [106, 142], Lungs: [178, 176], Heart: [142, 200], Liver: [122, 246], Spleen: [186, 246], Kidney: [186, 290], Gut: [146, 316], Blood: [58, 268], Skin: [246, 300], 'Bone marrow': [122, 446]};
+const R5ART = {
+  Brain: '<path d="M-22 6C-26-10-14-20-2-18C10-22 24-12 22 2C22 12 12 14 4 12C-6 18-20 16-22 6Z"/><path class="ln" d="M-12-6C-6-10-2-4-6 2M4-12C10-8 6-2 12 2"/>',
+  Throat: '<path d="M-7-14H7L5 14H-5Z"/><path class="ln" d="M-6-6H6M-6 1H6M-5 8H5"/>',
+  'Lymph node': '<path d="M-12-4C-10-14 8-14 12-2C14 8 2 14-6 10C-12 8-13 2-12-4Z"/><circle class="ln" cx="-2" cy="-2" r="3"/>',
+  Lungs: '<path d="M-6-20C-22-18-30 6-26 22C-18 26-8 20-6 12ZM6-20C22-18 30 6 26 22C18 26 8 20 6 12Z"/>',
+  Heart: '<path d="M0 18C-22 2-18-16-6-14C-2-14 0-10 0-8C2-14 16-16 17-2C17 8 8 14 0 18Z"/>',
+  Liver: '<path d="M-28-8C-14-18 14-16 28-10C24 2 4 6-8 14C-22 18-32 6-28-8Z"/>',
+  Spleen: '<path d="M-8-14C6-18 16-6 12 8C8 16-6 16-8 8C-4 0-12-4-8-14Z"/>',
+  Kidney: '<path d="M-2-16C12-16 14 14 0 16C-10 16-8 6-3 1C-9-4-11-15-2-16Z"/>',
+  Gut: '<path d="M-28-14H28V16H-28Z" style="fill:none;stroke-width:9"/><path class="tb" d="M-16-2H14M14 7H-16"/>',
+  Blood: '<path d="M0-16C8-4 12 2 12 8A12 12 0 0 1-12 8C-12 2-8-4 0-16Z"/>',
+  Skin: '<path d="M-14-10H14V-3H-14ZM-14 0H14V12H-14Z"/><path class="ln" d="M-7-10V-18M4-10V-19"/>',
+  'Bone marrow': '<path d="M-6-18A6 6 0 0 1 0-22A6 6 0 0 1 6-18L4 18A6 6 0 0 1 0 22A6 6 0 0 1-6 18Z"/>'
+};
+const R5ICO = {
+  relic: '<path d="M12 3l7 5v8l-7 5-7-5V8z"/><path d="M12 8v8M8 12h8"/>',
+  evolve: '<path d="M12 20V5M6 11l6-6 6 6"/>',
+  heal: '<path d="M12 20C5 15 3 11 4 8c1-4 6-4 8 0 2-4 7-4 8 0 1 3-1 7-8 12z"/>',
+  purge: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',
+  cond: '<path d="M12 3l9 16H3z"/><path d="M12 9v5M12 16.5v.5"/>'
+};
+const r5ic = k => '<svg class="r5i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + R5ICO[k] + '</svg>';
+const R5PIC = {sentry: 'C17', rush: 'C02', lic: 'C21', clonal: 'C35', stem: 'M69', serum: 'A02', loop: 'M07', metab: 'M27', phago: 'C18', serial: 'C25', spill: 'M54', fever: 'M37', swarm: 'L04', barrier: 'M58', chronic: 'C19', niche: 'C36'}; // each relic shows the art of a card
+const r5pic = k => '<span class="r5pc" style="background-image:url(&quot;' + artURL(R5PIC[k]) + '&quot;)"></span>';
+const r5nm = n => { const c = C[n], t = c && TXT59[lang59()][c.id]; return t ? t[0] : n; };
+const r5org = o => (R5FR() ? R5ORGF[o][0] : o);
+const r5s = (n, en, fr) => n + ' ' + R5T(en + (n === 1 ? '' : 's'), fr + (n > 1 ? 's' : ''));
+const r5muN = n => n + ' mutation' + (n > 1 ? 's' : '');
+const r5img = n => '<img alt="' + esc(r5nm(n)) + '" src="' + cardURL(C[n].id) + '">';
+const r5name = k => (DMETA[k] || {n: k}).n;
+function r5body() {
+  const P = R5.path, now = R5.screen === 'map' ? R5.opt.filter(x => !x.boss).map(x => x.org) : [], boss = R5.screen === 'map' && R5.opt[0].boss;
+  const limb = '<path d="M150 96V120M150 150V330M112 142L70 236 52 330M188 142L230 236 248 330M128 330L118 450 112 590M172 330L182 450 188 590"/>',
+    torso = '<path d="M108 134Q150 118 192 134Q206 190 190 262Q192 310 186 346H114Q108 310 110 262Q94 190 108 134Z"/>', head = '<ellipse cx="150" cy="54" rx="37" ry="44"/>',
+    way = (a, b, k) => '<path class="' + k + '" d="M' + a + 'Q' + ((a[0] + b[0]) / 2 + 22) + ' ' + (a[1] + b[1]) / 2 + ' ' + b + '"/>';
+  let o = '<svg class="r5body' + (boss ? ' boss' : '') + '" viewBox="0 0 300 620" role="img" aria-label="' + R5T('The path of the infection', "Le chemin de l'infection") + '"><g class="b0">' + limb + torso + head + '</g><g class="b1">' + limb + torso + head + '</g>';
+  for (let i = 1; i < P.length; i++) if (R5XY[P[i - 1]] && R5XY[P[i]]) o += way(R5XY[P[i - 1]], R5XY[P[i]], 'way');
+  if (P.length) for (const n of now) o += way(R5XY[P[P.length - 1]], R5XY[n], 'nxt');
+  for (const n of Object.keys(R5XY)) {
+    const st = P.includes(n) ? 'dn' : now.includes(n) ? 'on' : 'off', [x, y] = R5XY[n];
+    o += '<g class="og ' + st + '" transform="translate(' + x + ' ' + y + ')">' + (st === 'on' ? '<circle class="halo" r="32"/>' : '') + '<g class="oa">' + R5ART[n] + '</g>' + (st === 'dn' ? '<circle class="ck" cx="13" cy="-13" r="9"/><path class="ct" d="M9-13l3 3 5-6"/>' : '') + '</g>';
+  }
+  for (const n of now) { const [x, y] = R5XY[n]; o += '<text x="' + x + '" y="' + (y + 45) + '">' + r5org(n) + '</text>'; }
+  return o + '</svg>';
+}
+const r5mutHTML = list => list.length ? list.map(k => '<div class="r5m"><b>' + r5tx(R5MUT[k], 0) + '</b><span>' + r5tx(R5MUT[k], 1) + '</span><em>' + r5tx(R5MUT[k], 2) + '</em></div>').join('') : '<div class="r5m wild"><b>' + R5T('Wild type', 'Souche sauvage') + '</b><span>' + R5T('No mutation. A good first run.', 'Aucune mutation. Bien pour une première fois.') + '</span></div>';
+const r5strain = () => '<div class="r5strain s"><h3>' + R5T('The strain', 'La souche') + '</h3>' + r5mutHTML(R5.mut) + '</div>';
+function r5top() {
+  const pc = Math.round((100 * R5.host) / R5.hmax);
+  let st = '';
+  for (let i = 0; i < 6; i++) st += '<i class="' + (i < R5.step || (R5.win && i === 5) ? 'dn' : i === R5.step ? 'on' : '') + (i === 5 ? ' bs' : '') + '">' + (i === 5 ? 'Boss' : i + 1) + '</i>';
+  return '<div class="r5top"><div class="r5steps" role="img" aria-label="' + R5T('Fight ' + (R5.step + 1) + ' of 6', 'Combat ' + (R5.step + 1) + ' sur 6') + '">' + st + '</div><div class="r5host"><span>' + R5T('Your Host', 'Votre hôte') + '</span><b>' + R5.host + ' / ' + R5.hmax + '</b><div><i style="width:' + pc + '%"' + (pc < 40 ? ' class="low"' : '') + '></i></div></div>' +
+    '<span class="r5try' + (R5.retry ? '' : ' no') + '">' + (R5.retry ? R5T('1 second chance', '1 seconde chance') : R5T('No second chance left', 'Plus de seconde chance')) + '</span><button class="rn-ghost" data-r5="deck">Deck · ' + r5n() + '</button><button class="rn-ghost" data-r5="quit">' + (R5UI.quit ? R5T('Click again to end the run', 'Cliquez encore pour arrêter') : R5T('End run', 'Arrêter')) + '</button></div>';
+}
+const r5rels = () => '<div class="r5rels' + (R5.rel.length > 3 ? ' many' : '') + '"><h3>' + R5T('Your relics', 'Vos reliques') + '</h3>' + (R5.rel.length ? R5.rel.map(k => '<div class="r5rl">' + r5pic(k) + '<b>' + r5tx(R5REL[k], 0) + '</b><span>' + r5tx(R5REL[k], 1) + '</span></div>').join('') : '<p>' + R5T('None yet.', 'Aucune pour le moment.') + '</p>') + '</div>';
+function r5deckBox() {
+  if (!R5UI.deck) return '';
+  const o = {Cell: 0, Molecule: 1, 'Antibody / complement': 2}, L = Object.entries(R5.deck).sort((a, b) => (o[C[a[0]].cat] == null ? 3 : o[C[a[0]].cat]) - (o[C[b[0]].cat] == null ? 3 : o[C[b[0]].cat]) || C[b[0]].tier - C[a[0]].tier || a[0].localeCompare(b[0])), ld = esc(r5nm(LEADERKEY[R5.cls]));
+  return '<div class="r5mod" data-r5="deck"><div><h2>' + R5T('Your deck', 'Votre deck') + ' · ' + r5s(r5n(), 'card', 'carte') + '</h2><div class="r5dk">' + L.map(([n, k]) => '<span>' + r5img(n) + (k > 1 ? '<i>×' + k + '</i>' : '') + '</span>').join('') + '</div><p>' + R5T('Your Leader, ' + ld + ', waits outside the deck.', 'Votre Leader, ' + ld + ', attend hors du deck.') + '</p><button class="rn-ghost">' + R5T('Close', 'Fermer') + '</button></div></div>';
+}
+function r5start() {
+  const b = r5best(), mu = r5muts(R5UI.seed || (R5UI.seed = r5newSeed()), R5UI.lvl);
+  return '<h1>' + R5T('Infection run', 'Mode Infection') + '</h1><p class="lead">' + R5T('Five fights and a boss. Choose your way through the body, collect relics, and clear the infection.', "Cinq combats et un boss. Choisissez votre chemin dans le corps, trouvez des reliques et éliminez l'infection.") + '</p><div class="r5st"><div><h3>1. ' + R5T('Your deck', 'Votre deck') + '</h3><div class="r5cls">' +
+    R5DECKS.map(k => '<button class="' + (R5UI.cls === k ? 'on' : '') + '" aria-pressed="' + (R5UI.cls === k) + '" data-r5="cls" data-k="' + esc(k) + '"><img alt="" src="' + leaderURL(LEADERKEY[k]) + '"><b>' + esc(r5name(k)) + '</b><small>Leader' + R5T(': ', ' : ') + esc(r5nm(LEADERKEY[k])) + '</small></button>').join('') +
+    '</div><p class="r5note">' + R5T('You start with 20 cards. Your deck, your Host and your relics carry over from fight to fight. You may lose one fight and try it again.', "Vous commencez avec 20 cartes. Votre deck, votre hôte et vos reliques passent d'un combat à l'autre. Vous pouvez perdre un combat et le rejouer une fois.") + '</p></div>' +
+    '<div class="r5strain"><h3>2. ' + R5T('The strain', 'La souche') + '</h3><div class="r5lv" role="group" aria-label="' + R5T('Number of mutations', 'Nombre de mutations') + '">' + [0, 1, 2, 3].map(i => '<button class="' + (R5UI.lvl === i ? 'on' : '') + '" aria-pressed="' + (R5UI.lvl === i) + '" data-r5="lvl" data-k="' + i + '">' + (i ? r5muN(i) : R5T('Wild type', 'Sauvage')) + '</button>').join('') + '</div>' + r5mutHTML(mu) +
+    (R5UI.lvl ? '<button class="rn-ghost" data-r5="reroll">' + R5T('Another strain', 'Une autre souche') + '</button>' : '') + '</div></div><div class="r5go"><button class="rn-go" data-r5="begin">' + R5T('Start the run', 'Commencer') + '</button>' +
+    (b.runs ? '<span>' + r5s(b.runs, 'run', 'partie') + ', ' + (b.wins || 0) + R5T(' won', ' gagnée' + (b.wins > 1 ? 's' : '')) + (b.lvl > 0 ? R5T('. Best: ', '. Record : ') + r5muN(b.lvl) : '') + '</span>' : '') + '</div>';
+}
+function r5optHTML(x, i) {
+  const v = r5vals(x), nm = esc(r5nm(x.e));
+  if (x.boss)
+    return '<div class="r5o hard boss"><div class="r5oh"><h2>' + R5T('The boss', 'Le boss') + '</h2><u>' + R5T('Whole body', 'Tout le corps') + '</u></div><div class="r5ob">' + r5img(x.e) + '<div><p class="r5v"><span><b>' + v.h + '</b>' + R5T('Host', "d'hôte") + '</span></p><div class="r5ln c">' + r5ic('cond') + '<div><b>' + R5T('Two phases', 'Deux phases') + '</b><span>' +
+      R5T('Only the enemy Host counts. At half, ' + nm + ' takes over: enemy cells turn into pathogens.', "Seul l'hôte adverse compte. À la moitié, " + nm + ' prend le contrôle : les cellules ennemies deviennent des pathogènes.') + '</span></div></div></div></div><button class="rn-go boss" data-r5="fight" data-i="' + i + '">' + R5T('Fight the boss', 'Affronter le boss') + '</button></div>';
+  return '<div class="r5o' + (x.hard ? ' hard' : '') + '"><div class="r5oh"><h2>' + r5org(x.org) + '</h2><u>' + (x.hard ? R5T('Hard fight', 'Combat difficile') : R5T('Fight', 'Combat')) + '</u></div><div class="r5ob">' + (C[x.e] ? r5img(x.e) : '') + '<div><p class="r5v"><span><b>' + v.h + '</b>' + R5T('Host', "d'hôte") + '</span><span><b>' + v.k + '</b>' + R5T('kills to win', 'éliminations') + '</span></p>' +
+    (x.cond ? '<div class="r5ln c">' + r5ic('cond') + '<div><b>' + r5tx(R5COND[x.cond], 0) + '</b><span>' + r5tx(R5COND[x.cond], 1) + '</span></div></div>' : '') +
+    '<div class="r5ln w">' + r5ic(x.rew) + '<div><b>' + r5tx(R5REW[x.rew], 0) + '</b><span>' + r5tx(R5REW[x.rew], 1) + '</span></div></div><div class="r5also">' + R5T('Every win also offers a new card.', 'Chaque victoire propose aussi une nouvelle carte.') + '</div></div></div><button class="rn-go" data-r5="fight" data-i="' + i + '">' + R5T('Fight in the ' + x.org.toLowerCase(), 'Combattre ' + R5ORGF[x.org][1]) + '</button></div>';
+}
+function r5mapHTML() {
+  const boss = R5.opt[0].boss;
+  return r5top() + '<div class="r5map">' + r5body() + '<div class="r5main"><h1>' + (boss ? R5T('The infection has spread everywhere', "L'infection s'est répandue partout") : R5.step ? R5T('Where next?', 'Où aller ensuite ?') : R5T('Where do you meet the infection?', "Où affrontez-vous l'infection ?")) + '</h1>' + (R5UI.msg ? '<p class="r5msg">' + R5UI.msg + '</p>' : '') + '<div class="r5os">' + R5.opt.map(r5optHTML).join('') + '</div><div class="r5two">' + r5strain() + r5rels() + '</div></div></div>';
+}
+function r5pickHTML() {
+  const s = R5.screen;
+  let h, b, sk = '';
+  if (s === 'relic') {
+    h = [R5.first ? R5T('Choose your first relic', 'Choisissez votre première relique') : R5T('Choose a relic', 'Choisissez une relique'), R5T('It lasts for the whole run.', 'Elle dure toute la partie.')];
+    b = '<div class="r5rp">' + R5.offer.map(k => '<button data-r5="relic" data-k="' + k + '">' + r5pic(k) + '<b>' + r5tx(R5REL[k], 0) + '</b><span>' + r5tx(R5REL[k], 1) + '</span></button>').join('') + '</div>';
+  } else if (s === 'card') {
+    const full = r5n() >= R5NUM.maxDeck;
+    h = [R5T('You won. Add a card to your deck', 'Gagné ! Ajoutez une carte à votre deck'), full ? R5T('Your deck is full.', 'Votre deck est plein.') : R5T('Then: ', 'Ensuite : ') + r5tx(R5REW[R5.rew], 0).toLowerCase() + '.'];
+    b = '<div class="r5cp">' + R5.offer.map(n => '<button data-r5="card" data-k="' + esc(n) + '"' + (full ? ' disabled' : '') + '>' + r5img(n) + '<span>' + (R5.deck[n] ? R5T('You have ', 'Vous en avez ') + R5.deck[n] : R5T('New', 'Nouvelle')) + '</span></button>').join('') + '</div>';
+    sk = '<button class="rn-ghost big" data-r5="skip">' + R5T('Take no card', 'Ne rien prendre') + '</button>';
+  } else if (s === 'evolve') {
+    h = [R5T('Evolve a cell', 'Faites évoluer une cellule'), R5.left === 2 ? R5T('Choose one evolution. You will do this twice.', 'Choisissez une évolution. Vous le ferez deux fois.') : R5T('One more evolution.', 'Encore une évolution.')];
+    b = '<div class="r5ep">' + R5.offer.map((e, i) => '<button data-r5="evolve" data-i="' + i + '" aria-label="' + esc(r5nm(e[0]) + R5T(' becomes ', ' devient ') + r5nm(e[1])) + '">' + r5img(e[0]) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>' + r5img(e[1]) + '</button>').join('') + '</div>';
+    sk = '<button class="rn-ghost big" data-r5="next">' + R5T('Skip', 'Passer') + '</button>';
+  } else {
+    h = [R5T('Remove cards', 'Retirez des cartes'), R5T('Up to ' + R5.left + ' more. A smaller deck finds its best cards more often. Minimum ' + R5NUM.minDeck + ' cards.', 'Encore ' + R5.left + ' au maximum. Un petit deck trouve plus souvent ses meilleures cartes. Minimum ' + R5NUM.minDeck + ' cartes.')];
+    b = '<div class="r5dk pg">' + Object.entries(R5.deck).sort((a, b) => (C[a[0]].tier || 0) - (C[b[0]].tier || 0)).map(([n, k]) => { const c = C[n], no = r5n() <= R5NUM.minDeck || (c.cat === 'Cell' && c.tier === 1 && r5t1() <= 7); return '<button data-r5="purge" data-k="' + esc(n) + '"' + (no ? ' disabled' : '') + ' aria-label="' + R5T('Remove ', 'Retirer ') + esc(r5nm(n)) + '">' + r5img(n) + (k > 1 ? '<i>×' + k + '</i>' : '') + '</button>'; }).join('') + '</div>';
+    sk = '<button class="rn-go" data-r5="next">' + R5T('Done', 'Terminé') + '</button>';
+  }
+  return r5top() + '<div class="r5pick"><h1>' + h[0] + '</h1><p class="lead">' + h[1] + '</p>' + b + '<div class="r5sk">' + sk + '</div></div>';
+}
+function r5endHTML() {
+  const s = R5.st, m = R5.mut.length;
+  return '<div class="r5map fin">' + r5body() + '<div class="r5main"><h1>' + (R5.win ? R5T('The infection is cleared', "L'infection est éliminée") : R5T('The infection won this time', "L'infection a gagné cette fois")) + '</h1><p class="lead">' +
+    (!R5.win ? R5T('You reached fight ' + (R5.step + 1) + ' of 6.', 'Vous avez atteint le combat ' + (R5.step + 1) + ' sur 6.') : m ? R5T('You beat the boss with ' + r5muN(m) + '.', 'Vous avez battu le boss avec ' + r5muN(m) + '.') : R5T('You beat the boss with the wild type strain.', 'Vous avez battu le boss avec la souche sauvage.')) + '</p><div class="r5nums">' +
+    [[s.fights, R5T('fights won', 'combats gagnés')], [s.kills, R5T('pathogens destroyed', 'pathogènes détruits')], [s.turns, R5T('turns played', 'tours joués')], [r5n(), R5T('cards in your deck', 'cartes dans le deck')]].map(a => '<div><b>' + a[0] + '</b><small>' + a[1] + '</small></div>').join('') + '</div><div class="r5two">' + r5strain() + r5rels() + '</div><div class="r5go"><button class="rn-go" data-r5="new">' +
+    (R5.win && R5.lvl < 3 ? R5T('New run, one more mutation', 'Rejouer, une mutation de plus') : R5T('New run', 'Rejouer')) + '</button><button class="rn-ghost big" data-r5="again">' + R5T('Same strain again', 'Même souche') + '</button><button class="rn-ghost big" data-r5="deck">' + R5T('See the deck', 'Voir le deck') + '</button></div></div></div>';
+}
+// the run opens after the three training missions; players who already know the game (three missions won, or an earlier run) keep it
+const r5open = () => {
+  if (R5 || trained24() || Object.keys(SAVE24.done || {}).length >= 3 || r5best().runs) return true;
+  try { return !!JSON.parse(localStorage.getItem('tcg_run_meta_v1') || '{}').runs; } catch (e) { return false; }
+};
+const r5lock = () => '<div class="r5 lk"><h1>' + R5T('Infection run', 'Mode Infection') + '</h1><p class="lead">' + R5T('Five fights and a boss, with relics and mutating strains. It opens when you finish the training missions of the campaign.', "Cinq combats et un boss, avec des reliques et des souches qui mutent. Il s'ouvre quand vous terminez les missions d'entraînement de la campagne.") + '</p><p class="r5lkn">' + R5T('Training missions: ', "Missions d'entraînement : ") + TRAIN24.filter(i => SAVE24.done[i]).length + ' / ' + TRAIN24.length + '</p><button class="rn-go" data-r5="camp">' + R5T('Go to the campaign', 'Aller à la campagne') + '</button></div>';
+VIEWS.run = () => {
+  if (!R5) r5load();
+  if (!r5open()) return r5lock();
+  return '<div class="r5">' + (!R5 ? r5start() : R5.screen === 'map' ? r5mapHTML() : R5.screen === 'end' ? r5endHTML() : r5pickHTML()) + (R5 ? r5deckBox() : '') + '</div>';
+};
+const r5go = () => { HS.view = 'run'; buildHome(); for (const k of ['menu', 'views', 'pstage']) if ($(k)) $(k).scrollTop = 0; };
+function r5fight(i) {
+  const x = R5.opt[i];
+  R5.cur = i;
+  R5.host0 = R5.host;
+  R5UI.msg = '';
+  r5save();
+  const s = r5setup(x);
+  if (CFG._lvl == null) CFG._lvl = CFG.level;
+  if (CFG._you == null) CFG._you = CFG.you;
+  Object.assign(CFG, {youList: s.you, aiList: s.ai, you: R5.cls, level: 'postdoc', mode: 'ai', mission: null, m24: null, s24: null, hard24: false, cfg: s.cfg, tutorial: false, run: 'r5'});
+  seedRnd(r5hash(R5.seed + R5.step + 't' + R5.st.tries));
+  newGameFromCfg();
+}
+// the chip on the duel board; a click opens the list of relics and mutations
+window.runChip = () => (R5 && R5.opt && R5.cur != null && G ? (R5.opt[R5.cur].boss ? 'Boss' : R5T('Fight ' + (R5.step + 1) + ' of 6', 'Combat ' + (R5.step + 1) + ' sur 6')) + ' · ' + R5T('Goal: ', 'But : ') + (G.cfg.boss2 ? R5T('enemy Host to 0', 'hôte adverse à 0') : winOf(G, 0) + R5T(' kills', ' éliminations')) + ' · ' + R5T('Relics and strain', 'Reliques et souche') : '');
+function r5panel(open) {
+  let o = $('r5pn');
+  if (o) o.remove();
+  if (!open || !G || !G.cfg || !G.cfg.r5) return;
+  o = document.createElement('div');
+  o.id = 'r5pn';
+  o.setAttribute('role', 'dialog');
+  const x = R5.opt[R5.cur], row = (t, m) => '<p class="' + (m ? 'm' : '') + '">' + (m ? '' : r5pic(t)) + '<b>' + r5tx(m ? m[t] : R5REL[t], 0) + '</b>' + r5tx(m ? m[t] : R5REL[t], 1) + '</p>';
+  o.innerHTML = '<div><h3>' + R5T('Your relics', 'Vos reliques') + '</h3>' + G.cfg.r5.rel.map(k => row(k)).join('') + '<h3>' + R5T('The strain', 'La souche') + '</h3>' + (G.cfg.r5.mut.map(k => row(k, R5MUT)).join('') || '<p>' + R5T('Wild type: no mutation.', 'Souche sauvage : aucune mutation.') + '</p>') + (x.cond ? '<h3>' + R5T('This organ', 'Cet organe') + '</h3>' + row(x.cond, R5COND) : '') + '<button class="btn-primary">' + R5T('Close', 'Fermer') + '</button></div>';
+  o.onclick = e => { if (e.target === o || e.target.closest('button')) o.remove(); };
+  document.body.appendChild(o);
+  o.querySelector('button').focus({preventScroll: true});
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('r5pn')) r5panel(false); else if (R5UI.deck && R5) { R5UI.deck = false; if (HS.view === 'run') buildHome(); } } });
+document.addEventListener('click', e => {
+  if (e.target.closest('#goalchip') && CFG.run === 'r5') return r5panel(true);
+  const b = e.target.closest('[data-r5]');
+  if (!b || b.disabled) return;
+  const a = b.dataset.r5, k = b.dataset.k;
+  if (a !== 'quit') R5UI.quit = false;
+  if (a === 'cont') { CFG.run = null; HS.view = 'run'; toMenu(); return; }
+  if (a === 'camp') { HS.view = 'camp'; buildHome(); return; }
+  if (a === 'cls') R5UI.cls = k;
+  else if (a === 'lvl') R5UI.lvl = +k;
+  else if (a === 'reroll') R5UI.seed = r5newSeed();
+  else if (a === 'begin') r5new(R5UI.cls, R5UI.lvl, R5UI.seed);
+  else if (a === 'deck') { R5UI.deck = !R5UI.deck; buildHome(); return; }
+  else if (a === 'quit') { if (!R5UI.quit) { R5UI.quit = true; buildHome(); return; } R5UI.quit = false; R5UI.msg = ''; R5 = null; r5save(); R5UI.seed = ''; }
+  else if (a === 'relic') { R5.rel.push(k); R5.first = false; r5map(); }
+  else if (a === 'card' || a === 'skip') { if (a === 'card') r5add(k); const h = R5.rew === 'heal'; r5bonus(); R5UI.msg = h ? R5T('You recovered: ' + R5.host + ' / ' + R5.hmax + ' Host.', 'Vous êtes guéri : hôte ' + R5.host + ' / ' + R5.hmax + '.') : ''; }
+  else if (a === 'evolve') { const [f, t] = R5.offer[+b.dataset.i]; r5del(f); r5add(t); if (--R5.left <= 0 || !(R5.offer = r5evos()).length) r5map(); else r5save(); }
+  else if (a === 'purge') { r5del(k); if (--R5.left <= 0) r5map(); else r5save(); }
+  else if (a === 'next') r5map();
+  else if (a === 'fight') { r5fight(+b.dataset.i); return; }
+  else if (a === 'new' || a === 'again') {
+    const w = R5.win, c = R5.cls, l = R5.lvl, s = R5.seed;
+    R5 = null; r5save(); R5UI.msg = ''; R5UI.cls = c;
+    if (a === 'again') r5new(c, l, s); else { R5UI.lvl = Math.min(3, l + (w ? 1 : 0)); R5UI.seed = r5newSeed(); }
+  }
+  r5go();
+});
+{
+  const o = window.onGameOver;
+  window.onGameOver = (win, g) => {
+    if (o) o(win, g);
+    if (CFG.run !== 'r5' || !R5 || g.r5done) return;
+    g.r5done = 1;
+    r5panel(false);
+    const r = r5result(win, g), ov = $('over'), st = ov.querySelector('.stats'), btns = ov.querySelector('.btns'), h = R5.host;
+    R5UI.msg = r === 'retry' ? R5T('You lost, but the run goes on: this was your second chance. Choose again.', "Perdu, mais la partie continue : c'était votre seconde chance. Choisissez à nouveau.") : '';
+    const t = {win: R5T('Host ' + h + ' / ' + R5.hmax + ' after healing.', 'Hôte ' + h + ' / ' + R5.hmax + ' après les soins.'), retry: R5T('You use your second chance. You continue with ' + h + ' Host.', 'Vous utilisez votre seconde chance. Vous continuez avec ' + h + " d'hôte."), won: R5T('The infection is cleared.', "L'infection est éliminée."), lost: R5T('Your run ends here.', "Votre partie s'arrête ici.")}[r];
+    if (st) st.insertAdjacentHTML('afterend', '<p class="c24res">' + t + '</p>');
+    if (btns) btns.innerHTML = '<button class="btn-primary" data-r5="cont">' + {win: R5T('Take your reward', 'Prendre la récompense'), retry: R5T('Back to the run', 'Retour à la carte'), won: R5T('See your run', 'Voir le bilan'), lost: R5T('See your run', 'Voir le bilan')}[r] + '</button>';
+  };
+  // the seat intro plays before the first fight of a run only
+  const i = BENCH.intro;
+  BENCH.intro = d => (CFG.run === 'r5' && R5 && (R5.step || R5.st.tries) ? d && d() : i(d));
+  const m = window.onMenu;
+  window.onMenu = () => {
+    const was = CFG.run === 'r5';
+    CFG.run = null;
+    r5panel(false);
+    if (was) { HS.view = 'run'; if (R5 && R5.screen === 'map') R5UI.msg = R5T('You left the fight. It starts again from the beginning.', 'Vous avez quitté le combat. Il recommencera depuis le début.'); }
+    m();
+  };
+}

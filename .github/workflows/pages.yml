@@ -26,6 +26,7 @@ jobs:
           cp -r demo _site/demo
           cp -r lab _site/lab
           cp -r sfx _site/sfx
+          cp -r art _site/art
       - uses: actions/configure-pages@v5
         with:
           enablement: true

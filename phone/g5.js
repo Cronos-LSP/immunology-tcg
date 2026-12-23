@@ -692,7 +692,7 @@ function hostHTML(p, side, adj) {
       '</div>';
   }
   let kp = '';
-  for (let i = 0; i < WIN; i++) kp += '<i class="' + (i < p.kills ? 'on' : '') + '"></i>';
+  for (let i = 0, n = winOf(G, pi); i < (n >= 99 ? 0 : n); i++) kp += '<i class="' + (i < p.kills ? 'on' : '') + '"></i>';
   let mp = '';
   for (let j = 0; j < 8; j++) mp += '<i class="' + (j < p.ap ? 'on' : '') + '"></i>';
   let cb = '';
@@ -1370,7 +1370,7 @@ function paint(adj) {
     gc.style.display = m || CFG.run ? '' : 'none';
     if (!m && CFG.run && window.runChip) {
       gc.textContent = runChip();
-      gc.title = 'Roguelike run: win by destroying the goal number of Pathogens or Diseases, or by taking the enemy Host to 0.';
+      gc.title = LANG === 'fr' ? 'Mode Infection : cliquez pour voir vos reliques et la souche' : 'Infection run: click to see your relics and the strain';
     }
     if (m) {
       gc.textContent = G.cfg && G.cfg.boss2 ? (G.ph2 ? (FRL() ? 'Phase 2 : Hôte ennemi à 0' : 'Phase 2: enemy Host to 0') : (FRL() ? 'But : Hôte ennemi à 0' : 'Goal: enemy Host to 0')) : G.cfg && G.cfg.surv ? (FRL() ? 'Survivez jusqu’au tour ' : 'Survive until turn ') + G.cfg.surv : tr('Goal: ' + winOf(G, ME) + ' kills');

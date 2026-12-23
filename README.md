@@ -63,11 +63,11 @@ It was made for teaching, for students and for anyone curious about immunology, 
 
 ### Features
 
-> **Beta launch.** The game is playable, but not every feature is ready yet. Features still under work are marked 🚧: the Immunopedia, the lab mini games and the roguelike run.
+> **Beta launch.** The game is playable, but not every feature is ready yet. Features still under work are marked 🚧: the Immunopedia and the lab mini games.
 
 - **Quick duel** against an AI, with several difficulty levels.
 - **Campaign**: pick an immune family (myeloid, T cells, B cells) and clear missions with your own deck.
-- 🚧 **Roguelike run** (under work): a run through a map of encounters.
+- **Infection run**: five fights and a boss. Choose your way through the body, collect relics and face strains that mutate. It opens after the three training missions of the campaign.
 - **Multiplayer**: two players on one screen, or a LAN duel.
 - **Learn**: tutorial, how to play, glossary, quiz and the 🚧 **Immunopedia** (under work), a page of real immunology for each card, unlocked as you play it.
 - **Collection and decks**: browse every card and build decks with tier, evolution and biosafety rules.
@@ -173,11 +173,11 @@ Le jeu a été conçu pour l'enseignement, pour les étudiants et pour toute per
 
 ### Fonctionnalités
 
-> **Lancement bêta.** Le jeu est jouable, mais toutes les fonctionnalités ne sont pas encore prêtes. Celles encore en travaux sont marquées 🚧 : l'Immunopédia, les mini-jeux du laboratoire et le run roguelike.
+> **Lancement bêta.** Le jeu est jouable, mais toutes les fonctionnalités ne sont pas encore prêtes. Celles encore en travaux sont marquées 🚧 : l'Immunopédia et les mini-jeux du laboratoire.
 
 - **Duel rapide** contre une IA, avec plusieurs niveaux de difficulté.
 - **Campagne** : choisissez une famille immunitaire (myéloïde, lymphocytes T, lymphocytes B) et réussissez des missions avec votre propre deck.
-- 🚧 **Run roguelike** (en travaux) : un parcours sur une carte de rencontres.
+- **Mode Infection** : cinq combats et un boss. Choisissez votre chemin dans le corps, trouvez des reliques et affrontez des souches qui mutent. Il s'ouvre après les trois missions d'entraînement de la campagne.
 - **Multijoueur** : deux joueurs sur le même écran, ou duel en réseau local.
 - **Apprendre** : tutoriel, comment jouer, glossaire, quiz et 🚧 **Immunopédia** (en travaux), une page d'immunologie réelle pour chaque carte, débloquée quand vous la jouez.
 - **Collection et decks** : parcourez toutes les cartes et construisez des decks avec des règles de tiers, d'évolution et de biosécurité.

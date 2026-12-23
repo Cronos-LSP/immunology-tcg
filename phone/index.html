@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=89eb354250" as="script"><link rel="preload" href="g2.js?v=679316ed59" as="script"><link rel="preload" href="g3.js?v=ea9c05bc3b" as="script"><link rel="preload" href="g4.js?v=86d29b8993" as="script"><link rel="preload" href="g5.js?v=279525bee4" as="script"><link rel="preload" href="g6.js?v=3b899f050f" as="script"><link rel="preload" href="g7.js?v=35d752c7cd" as="script">
+<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=89eb354250" as="script"><link rel="preload" href="g2.js?v=679316ed59" as="script"><link rel="preload" href="g3.js?v=ea9c05bc3b" as="script"><link rel="preload" href="g4.js?v=86d29b8993" as="script"><link rel="preload" href="g5.js?v=279525bee4" as="script"><link rel="preload" href="g6.js?v=3b899f050f" as="script"><link rel="preload" href="g7.js?v=8a184cf342" as="script">
 <title>Immunology TCG</title>
 <style>#pload{position:fixed;inset:0;z-index:2147483000;background:#0E1128;display:flex;align-items:center;justify-content:center;font-family:Figtree,system-ui,sans-serif;color:#E8EBFF}.pl-in{width:min(420px,80vw);text-align:center}.pl-t{font:800 34px 'Bricolage Grotesque',system-ui,sans-serif;margin-bottom:18px}.pl-t span{color:#FFD35A}.pl-bar{height:8px;border-radius:4px;background:#262C66;overflow:hidden}.pl-bar i{display:block;height:100%;width:0;background:#FFD35A;transition:width .2s}#pltxt{margin-top:12px;font-size:14px;color:#AEB5E8}/* Immunology TCG redesign, round 2: design tokens (extends round 1; names kept) */
 :root{
@@ -2039,11 +2039,11 @@ body:has(#mull[style*="flex"]) .hand-zone{visibility:hidden}
 #views .mpgrid .fcard h2{font-size:32px}
 #views .mpgrid .fcard p{font-size:18px;line-height:1.5;max-width:none}
 #menu .mppic{height:190px;border-radius:18px;background:radial-gradient(circle at 50% 50%,#2D3470,#171C40 75%);display:flex;align-items:center;justify-content:center;gap:18px;overflow:hidden;position:relative}
-#menu .mpfan{position:relative;width:150px;height:150px}
+#menu .mpfan{position:relative;width:176px;height:150px}
 #menu .mpfan img{position:absolute;left:50%;top:14px;width:78px;margin-left:-39px;border-radius:7px;box-shadow:0 0 0 2px #14193A,0 6px 14px rgba(0,0,0,.45);transform:rotate(var(--r));transform-origin:50% 160%}
 #menu .mpvs{font:800 26px var(--font-display);color:var(--action)}
 #menu .mpdev{width:170px;height:150px;border-radius:14px;border:3px solid #9AA3D6;background:#12172E;display:grid;place-items:center;overflow:hidden}
-#menu .mpdev .mpfan{transform:scale(.85)}
+#menu .mpdev .mpfan{transform:scale(.85);margin:0 -10px}
 #menu .mplink{width:60px;border-top:4px dashed var(--friendly);position:relative}
 #menu .mplink::after{content:"";position:absolute;left:50%;top:-11px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--friendly)}
 
@@ -2443,7 +2443,7 @@ html.phone #aip .aipu{font-size:16px}
 <script>
 window.PHONE_BUILD=true;
 (function(){
-var FILES=["g1.js?v=89eb354250", "g2.js?v=679316ed59", "g3.js?v=ea9c05bc3b", "g4.js?v=86d29b8993", "g5.js?v=279525bee4", "g6.js?v=3b899f050f", "g7.js?v=35d752c7cd", "g8.js?v=fd4d157dda"], FACES="faces.json?v=20ba4b50b9", SIZE=6375691, AUDIO="films_audio.js?v=63df2809fb";
+var FILES=["g1.js?v=89eb354250", "g2.js?v=679316ed59", "g3.js?v=ea9c05bc3b", "g4.js?v=86d29b8993", "g5.js?v=279525bee4", "g6.js?v=3b899f050f", "g7.js?v=8a184cf342", "g8.js?v=fd4d157dda"], FACES="faces.json?v=20ba4b50b9", SIZE=6375691, AUDIO="films_audio.js?v=63df2809fb";
 function txt(m){document.getElementById('pltxt').textContent=m}
 function fill(f){document.getElementById('plfill').style.width=Math.min(100,Math.round(f*100))+'%'}
 function fail(){txt('Could not load the game. Check your connection and reload the page.')}

@@ -2039,11 +2039,11 @@ body:has(#mull[style*="flex"]) .hand-zone{visibility:hidden}
 #views .mpgrid .fcard h2{font-size:32px}
 #views .mpgrid .fcard p{font-size:18px;line-height:1.5;max-width:none}
 #menu .mppic{height:190px;border-radius:18px;background:radial-gradient(circle at 50% 50%,#2D3470,#171C40 75%);display:flex;align-items:center;justify-content:center;gap:18px;overflow:hidden;position:relative}
-#menu .mpfan{position:relative;width:150px;height:150px}
+#menu .mpfan{position:relative;width:176px;height:150px}
 #menu .mpfan img{position:absolute;left:50%;top:14px;width:78px;margin-left:-39px;border-radius:7px;box-shadow:0 0 0 2px #14193A,0 6px 14px rgba(0,0,0,.45);transform:rotate(var(--r));transform-origin:50% 160%}
 #menu .mpvs{font:800 26px var(--font-display);color:var(--action)}
 #menu .mpdev{width:170px;height:150px;border-radius:14px;border:3px solid #9AA3D6;background:#12172E;display:grid;place-items:center;overflow:hidden}
-#menu .mpdev .mpfan{transform:scale(.85)}
+#menu .mpdev .mpfan{transform:scale(.85);margin:0 -10px}
 #menu .mplink{width:60px;border-top:4px dashed var(--friendly);position:relative}
 #menu .mplink::after{content:"";position:absolute;left:50%;top:-11px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--friendly)}
 
@@ -13873,14 +13873,17 @@ function vTut() {
 }
 function vMulti() {
   // two wide boxes, each with a picture of what happens: two hands at one screen, or two screens joined by a link
-  const fan = (names, flip) => '<div class="mpfan' + (flip ? ' flip' : '') + '">' + names.map((n, i) => '<img alt="" style="--r:' + (i - 1) * 10 + 'deg" src="' + leaderURL(n) + '">').join('') + '</div>';
-  const A = ['cDC1', 'IgM plasmablast', 'Multinucleated giant cell'],
-    B = ['Neutrophil swarm', 'CD103\u207a sentinel TRM', 'Broadly neutralizing B cell'];
+  const fan = (names, flip) => '<div class="mpfan' + (flip ? ' flip' : '') + '">' + names.map((n, i) => '<img alt="" style="--r:' + (i - 1) * 15 + 'deg" src="' + cardURL(C[n].id) + '">').join('') + '</div>';
+  // one card of each kind, so the four hands show every colour of the game
+  const A = ['Influenza A (seasonal)', 'IgG1', 'Cytotoxic T lymphocyte (CTL)'],
+    B = ['Rheumatoid arthritis', 'IL-12', 'M1 macrophage'],
+    D = ['Listeria monocytogenes', 'IFN-g', 'Activated NK cell'],
+    E = ['SARS-CoV-2', 'C3b', 'Germinal center B cell'];
   return (
     '<h1>' + L2('Multiplayer', 'Multijoueur') + '</h1><p class="lead">' + L2('Play a friend, on one screen or on two devices.', 'Jouez contre un ami, sur un écran ou sur deux appareils.') + '</p><div class="mpgrid">' +
     '<div class="fcard nobar"><div class="mppic one">' + fan(A) + '<span class="mpvs">VS</span>' + fan(B) + '</div><h2>' + L2('Two players, one device', 'Deux joueurs, un appareil') + '</h2><p>' + L2('Share one screen and take turns. Each player picks a deck, then the screen hides your hand while the other player plays.', 'Partagez un écran et jouez chacun votre tour. Chaque joueur choisit un deck, puis l’écran cache votre main pendant que l’autre joue.') + '</p>' +
     '<button class="btn-primary gobtn" data-view="hot">' + L2('Choose the decks', 'Choisir les decks') + '</button></div>' +
-    '<div class="fcard nobar"><div class="mppic two"><div class="mpdev">' + fan(A) + '</div><span class="mplink" aria-hidden="true"></span><div class="mpdev">' + fan(B) + '</div></div><h2>LAN duel</h2><p>' + L2('Play a friend on another device, with no server and no account. One of you creates a code, the other pastes it, and the duel starts. It works on the same Wi-Fi, and often over the Internet too.', 'Jouez contre un ami sur un autre appareil, sans serveur ni compte. L’un crée un code, l’autre le colle, et le duel commence. Cela marche sur le même Wi-Fi, et souvent par Internet aussi.') + '</p>' +
+    '<div class="fcard nobar"><div class="mppic two"><div class="mpdev">' + fan(D) + '</div><span class="mplink" aria-hidden="true"></span><div class="mpdev">' + fan(E) + '</div></div><h2>LAN duel</h2><p>' + L2('Play a friend on another device, with no server and no account. One of you creates a code, the other pastes it, and the duel starts. It works on the same Wi-Fi, and often over the Internet too.', 'Jouez contre un ami sur un autre appareil, sans serveur ni compte. L’un crée un code, l’autre le colle, et le duel commence. Cela marche sur le même Wi-Fi, et souvent par Internet aussi.') + '</p>' +
     '<button class="btn-primary gobtn" data-lanentry data-start>' + L2('Connect to a player', 'Se connecter à un joueur') + '</button></div></div>'
   );
 }

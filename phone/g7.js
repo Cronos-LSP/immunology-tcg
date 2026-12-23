@@ -1712,10 +1712,10 @@ function vColl() {
       })
       .join('') +
     '<div class="cat"><span>Campaign</span><div class="bar"><i style="width:' +
-    (C24N() / M24.length) * 100 +
+    (C24N() / ROAD24.length) * 100 +
     '%;background:#3FBF6F"></i></div><span>' +
     C24N() +
-    '/' + M24.length +
+    '/' + ROAD24.length +
     '</span></div>' +
     famHTML() +
     nextHTML() +
@@ -5489,6 +5489,10 @@ function trLog(l) {
       save.copies[n] = (save.copies[n] || 1) + 1;
       return {name: n, fresh: false};
     };
+    const inRoad = (arch, n) => {
+      const R = S.road(arch);
+      return [...Object.values(R.win), ...Object.values(R.shop)].some(L => L.some(t => t.split('*')[0] === n));
+    };
     const S = {
       eventOnly: n => EVENT.has(n),
       copiesOf,
@@ -5516,23 +5520,15 @@ function trLog(l) {
         if (AS) for (const t of AS) for (const [n, k, m] of expandC(t)) grant(s, n, k, m);
         return s;
       },
+      grant,
+      road: arch => (UNL.road || {})[arch] || (UNL.road || {})['T Th1/CD8'],
       missionRewards(id, arch) {
-        const out = {cards: [], items: [], limit: null};
-        for (const [k, v] of Object.entries(UNL.after)) {
-          const [a, b] = rangeOf(k);
-          if (b === id) {
-            const A = arch && UNL.arch && UNL.arch[arch];
-            const toks = v.cards
-              .map(t => (A ? t.replace(/^__deck:[^:]*:/, '__deck:' + arch + ':') : t))
-              .concat(A && A.after && A.after[id] ? A.after[id] : []);
-            for (const t of toks)
-              for (const it of expandC(t)) {
-                if (!fits(arch, it[0])) continue;
-                out.items.push(it);
-                if (!out.cards.includes(it[0])) out.cards.push(it[0]);
-              }
-            if (v.deck_limit) out.limit = v.deck_limit;
-          }
+        // v64: UNL.road[archetype].win[mission] = what a first win gives ("Name*n" = you own at least n copies afterwards)
+        const out = {cards: [], items: [], limit: (UNL.roadLimit || {})[id] || null};
+        for (const t of S.road(arch).win[id] || []) {
+          const it = expandC(/\*\d+$/.test(t) ? t : t + '*1')[0];
+          out.items.push(it);
+          out.cards.push(it[0]);
         }
         return out;
       },
@@ -5540,7 +5536,8 @@ function trLog(l) {
       complete(save, id, won, bonus, hard) {
         if (!won) return {unlocked: [], star: 0};
         const first = !save.done[id];
-        const r = {unlocked: [], star: 0, shop: []};
+        const r = {unlocked: [], star: 0, shop: []},
+          before = new Set(S.shopStars(save).map(x => x.name));
         if (first) {
           const rw = S.missionRewards(id, save.arch);
           for (const [n, k, m] of rw.items) {
@@ -5549,7 +5546,7 @@ function trLog(l) {
           }
           if (rw.limit) save.limit = Math.max(save.limit, rw.limit);
           save.done[id] = {bonus: false, hard: false};
-          r.shop = S.shopNew(id).filter(n => byName[n] && !save.owned.has(n) && fits(save.arch, n));
+          r.shop = S.shopStars(save).map(x => x.name).filter(n => !before.has(n));
         }
         const d = save.done[id];
         if (bonus && !d.bonus) {
@@ -5570,29 +5567,36 @@ function trLog(l) {
       // (UNL.shop[mission]) is sold here, for stars, once that mission is cleared.
       archSet,
       fits,
-      shopNew(id) {
-        return (UNL.shop && UNL.shop[id]) || [];
-      },
+      // v64: the shelf grows with the road: UNL.road[archetype].shop[mission], plus the rewards of a road you did not take (one mission after the fork)
       shopStars(save) {
-        const names = M.filter(m => save.done[m.id]).map(m => m.bonus_star_card);
-        for (const k of Object.keys(UNL.shop || {})) if (save.done[k]) names.push(...UNL.shop[k]);
+        const R = S.road(save.arch), names = [], from = {};
+        for (const k of Object.keys(save.done).map(Number).sort((a, b) => b - a)) {
+          for (const f of UNL.forks || []) {
+            if (k !== f[1] + 1) continue;
+            const o = f.filter(x => !save.done[x]);
+            if (o.length === 1) for (const t of R.win[o[0]]) { const n = t.split('*')[0]; names.push(n); from[n] = o[0]; }
+          }
+          names.push(...(R.shop[k] || []));
+        }
         return [...new Set(names)]
-          .filter(n => byName[n] && !save.owned.has(n) && fits(save.arch, n))
-          .map(n => ({name: n, price: priceStar(n), kind: 'star'}));
+          .filter(n => byName[n] && !save.owned.has(n) && !EVENT.has(n))
+          .map(n => ({name: n, price: isPD(byName[n]) ? priceCopy(n) : priceStar(n), kind: 'star', road: from[n] || 0}));
       },
       shopCopies(save) {
         const out = [];
         for (const n of save.owned) {
           const c = byName[n];
           if (!c || unlimited(c) || /^S\d/.test(c.id || '')) continue;
-          if (!fits(save.arch, n)) continue;
+          if (!fits(save.arch, n) && !inRoad(save.arch, n)) continue;
           const max = isPD(c) ? c.maxc || 2 : c.maxc || (c.tier >= 3 ? 1 : 3),
             have = copiesOf(save, n);
           if (have >= max) continue;
           out.push({name: n, price: priceCopy(n), kind: 'copy', have, max, cat: c.cat, tier: c.tier});
         }
         const ord = {Cell: 0, 'Antibody / complement': 1, Molecule: 2, Pathogen: 3, Disease: 3};
-        return out.sort((a, b) => ord[a.cat] - ord[b.cat] || b.tier - a.tier || a.name.localeCompare(b.name));
+        const L = DECKS[save.arch] || DECKS['T Th1/CD8'] || {},
+          rk = x => (isPD(byName[x.name]) ? 2 : 0) + ((L[x.name] || 0) > x.have ? 0 : 1);
+        return out.sort((a, b) => rk(a) - rk(b) || ord[a.cat] - ord[b.cat] || b.tier - a.tier || a.name.localeCompare(b.name));
       },
       shop(save) {
         return S.shopStars(save).concat(S.shopCopies(save));
@@ -7047,6 +7051,116 @@ const CS = CampaignState.make(CARDS_RAW, FIXEDDECKS, CAMP24, UNL24),
   M24 = CAMP24.missions;
 const LAST24 = () => M24.length,
   CTL24 = 13; // from this mission on the AI also plays control cards (v39: missions 13-15, formerly 16-18)
+// ---- v64: the road, its rewards and the shop shelf
+const TRAIN24 = [1, 3, 5],
+  ROAD24 = [[1], [3], [5], [6], [7, 8], [9], [10], [11, 12], [13], [14], [15]];
+UNL24.forks = ROAD24.filter(s => s.length > 1);
+UNL24.roadLimit = {5: 30, 10: 40};
+UNL24.road = {
+  'T Th1/CD8': {
+    win: {
+      1: ['Th1 cell', 'Cytotoxic T lymphocyte (CTL)', 'Immature dendritic cell', 'Mature dendritic cell', 'Tissue-resident CD8 T cell', 'Allergic rhinitis (hay fever)'],
+      3: ['Candida albicans', 'IL-2', 'IFN-g', 'IL-12', 'Staphylococcus aureus', 'Chronic viral hepatitis*2'],
+      5: ['Influenza A (seasonal)', 'Mature dendritic cell*3', 'Th1 cell*3', 'Cytotoxic T lymphocyte (CTL)*3', 'Cross-presentation*2'],
+      6: ['Streptococcus pneumoniae', 'Immunopathology', 'Anti-CD28'],
+      7: ['SARS-CoV-2', 'Type 1 diabetes*2', 'CTLA-4'],
+      8: ['Listeria monocytogenes', 'Celiac disease*2', 'Perforin'],
+      9: ['Plasmodium falciparum', 'IL-2*2'],
+      10: ['Yersinia pestis', 'CAR T cell'],
+      11: ['HIV', 'IL-2*3', 'IL-12*2'],
+      12: ['Mycobacterium tuberculosis', 'IFN-g*3'],
+      13: ['Melanoma', 'Checkpoint inhibitor*2'],
+      14: ['B-cell lymphoma', 'CXCL12'],
+      15: ['Ebola virus']
+    },
+    shop: {1: ['Saccharomyces cerevisiae'], 3: ['Anti-CD3'], 6: ['IL-18'], 9: ['Immune exhaustion'], 10: ['Allergic asthma']}
+  },
+  'B/Th2/Tfh': {
+    win: {
+      1: ['Plasmablast', 'IgM*2', 'C3b', 'Subcapsular sinus macrophage', 'Allergic rhinitis (hay fever)*2'],
+      3: ['Candida albicans', 'Plasma cell', 'IgG1', 'Opsonization*2', 'C1q', 'Staphylococcus aureus', 'Autoimmune haemolytic anaemia (AIHA)*2'],
+      5: ['Influenza A (seasonal)', 'Follicular dendritic cell', 'Plasma cell*3', 'Plasmablast*3', 'IgM*3', 'IgG1*3', 'C3b*2', 'Membrane attack complex', 'Long-lived plasma cell'],
+      6: ['Streptococcus pneumoniae', 'Membrane attack complex*2', 'IgG3'],
+      7: ['SARS-CoV-2', 'IgA*2'],
+      8: ['Listeria monocytogenes', 'CD40L*2'],
+      9: ['Plasmodium falciparum', 'Anergy'],
+      10: ['Yersinia pestis', 'Naive B cell', 'BAFF'],
+      11: ['HIV', 'Germinal center B cell*2'],
+      12: ['Mycobacterium tuberculosis', 'C1q*3'],
+      13: ['Melanoma', 'IgG3*3'],
+      14: ['B-cell lymphoma', 'Germinal center B cell*3'],
+      15: ['Ebola virus']
+    },
+    shop: {1: ['Saccharomyces cerevisiae'], 3: ['Ki67'], 6: ['Allergic asthma'], 9: ['Memory recall'], 10: ['Celiac disease']}
+  },
+  'Myeloid tank': {
+    win: {
+      1: ['Macrophage*2', 'M1 macrophage', 'Alveolar macrophage', 'Kupffer cell', 'Th1 cell', 'GM-CSF', 'Allergic rhinitis (hay fever)'],
+      3: ['Candida albicans', 'M1 macrophage*2', 'TNF', 'IL-6', 'Staphylococcus aureus', 'Atherosclerosis*2'],
+      5: ['Influenza A (seasonal)', 'Macrophage*3', 'M1 macrophage*3', 'M2 macrophage*2', 'Granuloma formation*2', 'DAMP release', 'Th1 cell*3'],
+      6: ['Streptococcus pneumoniae', 'Rheumatoid arthritis*2', 'IL-1b'],
+      7: ['SARS-CoV-2', 'IL-6*3', 'Vascular leak'],
+      8: ['Listeria monocytogenes', 'NETosis*2'],
+      9: ['Plasmodium falciparum', 'TNF*2', 'GM-CSF*2'],
+      10: ['Yersinia pestis', 'Bone marrow transplant', 'Inflammatory monocyte'],
+      11: ['HIV', 'Decoy receptor*2'],
+      12: ['Mycobacterium tuberculosis', 'IL-23*2'],
+      13: ['Melanoma', 'M2 macrophage*3'],
+      14: ['B-cell lymphoma', 'Cytokine storm'],
+      15: ['Ebola virus']
+    },
+    shop: {1: ['Saccharomyces cerevisiae'], 3: ['IL-17'], 6: ['Allergic asthma'], 9: ['Methotrexate'], 10: ['Emergency haematopoiesis', 'Celiac disease']}
+  }
+};
+// the lessons of the two removed missions: kills and Guard go to Candida, molecules to Influenza
+Object.assign(M24[2], {
+  brief: {
+    title: 'Kills, Guard and stronger cells',
+    lines: [
+      '## A second way to win',
+      'Destroy 3 enemy Pathogen or Disease cards (3 kills), or take the enemy Host to 0.',
+      '## Guard',
+      'While a Guard cell stands, enemy attacks must hit it first. Put it in front of your fragile attackers.',
+      '## Tier 2 cells',
+      'They are stronger. Play one on top of a matching Tier 1 cell that is already on your board.',
+      '## Your deck',
+      'You can now change your deck: Edit deck, on the campaign page.'
+    ]
+  },
+  brief_fr: {
+    title: 'Éliminations, Garde et cellules plus fortes',
+    lines: [
+      '## Une deuxième façon de gagner',
+      'Détruisez 3 cartes Pathogène ou Maladie ennemies (3 éliminations), ou amenez l’Hôte ennemi à 0.',
+      '## Garde',
+      'Tant qu’une cellule Garde est debout, les attaques ennemies doivent la toucher en premier. Placez-la devant vos attaquants fragiles.',
+      '## Cellules de Tier 2',
+      'Elles sont plus fortes. Posez-en une sur une cellule de Tier 1 correspondante déjà sur votre plateau.',
+      '## Votre deck',
+      'Vous pouvez maintenant changer votre deck : Modifier le deck, sur la page campagne.'
+    ]
+  }
+});
+Object.assign(M24[4], {
+  brief: {
+    title: 'Molecules, and your last training battle',
+    lines: [
+      '## Molecules',
+      'Molecule cards are not cells. You play them from your hand for their effect, and they do not stay on the board as fighters. Read them first: the right one at the right moment often decides a battle.',
+      '## After this battle',
+      'Your deck grows to 30 cards, and your cells gain a special power.'
+    ]
+  },
+  brief_fr: {
+    title: 'Les molécules, et votre dernier entraînement',
+    lines: [
+      '## Molécules',
+      'Les cartes Molécule ne sont pas des cellules. Vous les jouez depuis la main pour leur effet, et elles ne restent pas sur le plateau. Lisez-les d’abord : la bonne au bon moment décide souvent d’un combat.',
+      '## Après ce combat',
+      'Votre deck passe à 30 cartes, et vos cellules gagnent un pouvoir spécial.'
+    ]
+  }
+});
 const PALIAS = {
   'E. coli K-12': 'Escherichia coli K-12 (lab strain)',
   'Influenza A': 'Influenza A (seasonal)'
@@ -7354,9 +7468,13 @@ let SAVE24 = (() => {
     s.extra = p.extra || {};
     s.deck = p.deck || null;
     s.mem = p.mem || {};
+    s.news = p.news || null;
+    s.shopSeen = p.shopSeen || [];
     // v50d: Memory cells are event cards only in the campaign: drop them from older saves (collection and saved deck)
     for (const n of [...s.owned]) if (CS.eventOnly(n)) s.owned.delete(n);
     if (s.deck) for (const n of Object.keys(s.deck)) if (CS.eventOnly(n)) delete s.deck[n];
+    // v64: the rewards moved. A save that already cleared a mission gets what this mission gives now (nothing is ever taken back).
+    for (const id of Object.keys(s.done)) for (const [n, k, m] of CS.missionRewards(+id, s.arch).items) CS.grant(s, n, k, m);
   }
   return s;
 })();
@@ -7376,12 +7494,23 @@ function save24() {
     deck: SAVE24.deck,
     shopBought: SAVE24.shopBought,
     limit: SAVE24.limit,
-    mem: SAVE24.mem || {}
+    mem: SAVE24.mem || {},
+    news: SAVE24.news || null,
+    shopSeen: SAVE24.shopSeen || []
   };
   saveProg();
 }
-const C24N = () => Object.keys(SAVE24.done).length;
-const open24 = id => id === 1 || !!SAVE24.done[id - 1];
+// v64: the road is a list of steps; a step with two missions is a fork: winning one closes the other for this campaign.
+// Missions keep their inner id (saves, films, events); the player sees num24(id). Saccharomyces (2) and Staphylococcus (4) left the road.
+const step24 = id => ROAD24.findIndex(s => s.includes(id));
+const C24N = () => ROAD24.filter(s => s.some(x => SAVE24.done[x])).length;
+const fork24 = id => ROAD24.find(s => s.length > 1 && s.includes(id));
+const shut24 = id => { const f = fork24(id); return !!f && !SAVE24.done[id] && f.some(x => SAVE24.done[x]); };
+const open24 = id => { const k = step24(id); return k === 0 || !!SAVE24.done[id] || (k > 0 && !shut24(id) && ROAD24[k - 1].some(x => SAVE24.done[x])); };
+const num24 = id => { const k = step24(id), s = ROAD24[k]; return k < 0 ? String(id) : k + 1 + (s.length > 1 ? 'AB'[s.indexOf(id)] : ''); };
+const next24 = id => (ROAD24[step24(id) + 1] || [LAST24()])[0];
+const cur24 = () => (ROAD24.find(s => !s.some(x => SAVE24.done[x])) || [LAST24()])[0];
+const trained24 = () => TRAIN24.every(id => SAVE24.done[id]);
 const pname24 = m => PALIAS[m.enemy] || m.enemy;
 const size24 = m => Math.min(SAVE24.limit, m.deck_limit || SAVE24.limit);
 const npath24 = m => Math.max(1, Math.floor(size24(m) * 0.2));
@@ -7445,10 +7574,18 @@ function autoCounts24(base, size, mid) {
   playerDeck24(m, base).forEach(c => (cnt[c.name] = (cnt[c.name] || 0) + 1));
   return cnt;
 }
+// v64: two archetypes own only two kinds of cells at the start (8 cards): mission 1 lends them the 6 missing cells, for that battle only
+const LEND24 = {
+  'B/Th2/Tfh': [['Naive B cell', 4], ['Plasmacytoid DC', 2]],
+  'Myeloid tank': [['Inflammatory monocyte', 2], ['Mast cell', 2], ['Plasmacytoid DC', 2]]
+};
 function playerDeck24(m, baseKey) {
   if (m.id === 1 && !m.player_pd) {
     const d = playerDeck24x(m, baseKey).filter(c => !isPD24(c));
-    return d.slice(0, size24(m) - 6).concat(Array(6).fill(C[ECOLI24]));
+    const n = size24(m) - 6,
+      out = d.slice(0, n);
+    for (const [c, k] of LEND24[ARCH24()] || []) for (let i = 0; i < k && out.length < n; i++) out.push(C[c]);
+    return out.concat(Array(6).fill(C[ECOLI24]));
   }
   return playerDeck24x(m, baseKey);
 }
@@ -7707,6 +7844,7 @@ function cfg24(m, hard) {
   if (m.id === 15) {
     cf.boss2 = {at: 0.5}; // v47: two-phase final boss. Only the Host counts; at half the pathogen takes over (engine: bossPhase2)
     cf.win[0] = 99;
+    if (ARCH24() === 'Myeloid tank') cf.boss2.at = 0.3; // v64: for the macrophage deck the pathogen takes over later (at 120 Host, not 200)
   }
   return cf;
 }
@@ -7764,7 +7902,7 @@ function showBrief24(m, go) {
   o.setAttribute('aria-modal', 'true');
   o.innerHTML = box24(
     'mission',
-    chip24('mission', m.id, 'Mission ' + m.id + ' · ' + esc(m.enemy)),
+    chip24('mission', num24(m.id), 'Mission ' + num24(m.id) + ' · ' + esc(m.enemy)),
     esc(b.title),
     body24(b.lines),
     '<button class="ghost" data-x>' + (fr ? 'Annuler' : 'Back') + '</button><button class="go" data-go>' + (fr ? 'Lancer la mission' : 'Start the mission') + '</button>'
@@ -7863,7 +8001,7 @@ const TUT24 = [
     en: {
       t: 'Your Leader cell',
       l: [
-        'From mission 10 your deck has a Leader, kept outside the 40 cards: the gold LEADER CELL button under your Host.',
+        'From mission 7 your deck has a Leader, kept outside the 40 cards: the gold LEADER CELL button under your Host.',
         'Click it, choose Evolve, then pick the Tier 2 cell it names (Mature dendritic cell, M1 macrophage, Plasma cell or Plasmablast). It takes that cell\'s slot.',
         'If it is destroyed it counts as a kill for the enemy and does not come back, so protect it.'
       ]
@@ -7871,7 +8009,7 @@ const TUT24 = [
     fr: {
       t: 'Votre cellule leader',
       l: [
-        'À partir de la mission 10, votre deck a un Leader, gardé hors des 40 cartes : le bouton doré CELLULE LEADER sous votre hôte.',
+        'À partir de la mission 7, votre deck a un Leader, gardé hors des 40 cartes : le bouton doré CELLULE LEADER sous votre hôte.',
         'Cliquez dessus, choisissez Évoluer, puis la cellule de niveau 2 qu\'il nomme (DC mature, macrophage M1, plasmocyte ou plasmablaste). Il prend sa place.',
         'S\'il est détruit, il compte comme une victime pour l\'ennemi et ne revient pas : protégez-le.'
       ]
@@ -7899,19 +8037,19 @@ const TUT24 = [
   },
   {
     id: 'kills',
-    t: () => CFG.m24 === 2 && G.p[ME].turn === 1,
+    t: () => CFG.m24 === 3 && G.p[ME].turn === 1,
     en: {
       t: 'New: winning by kills',
       l: [
         'A kill is a destroyed enemy Pathogen or Disease card. The counter next to each Host shows kills.',
-        'Destroy 3 enemy Pathogens to win. Their Host is too large to wear down, so aim your attacks at the Pathogen cards.'
+        'Destroy 3 enemy Pathogens to win, or take the enemy Host to 0. Kills are usually the faster way here.'
       ]
     },
     fr: {
       t: 'Nouveau : gagner par éliminations',
       l: [
         'Une élimination est un pathogène ou une maladie ennemi détruit. Le compteur à côté de chaque Hôte les indique.',
-        'Détruisez 3 pathogènes ennemis pour gagner. Leur Hôte est trop grand pour être usé : visez les cartes Pathogène.'
+        'Détruisez 3 pathogènes ennemis pour gagner, ou amenez leur Hôte à 0. Ici, les éliminations vont souvent plus vite.'
       ]
     }
   },
@@ -8007,12 +8145,12 @@ function startMission24(id, skipBrief) {
     ai = aiDeck24(m);
   const cnt = {};
   you.forEach(c => (cnt[c.name] = (cnt[c.name] || 0) + 1));
-  const errs = CS.validateDeck(SAVE24, cnt, id).filter(e => !(id === 1 && /Escherichia coli/.test(e)));
+  const errs = id === 1 ? [] : CS.validateDeck(SAVE24, cnt, id); // mission 1 is a fixed deck
   if (id <= 2 && you.some(c => ban24(c, id)))
     errs.unshift(
       FRL()
-        ? 'missions 1 et 2 : cartes de Tier 1 seulement, sans Garde ni Réponse rapide'
-        : 'missions 1 and 2: Tier 1 cards only, no Guard and no Rapid response (remove them from your deck)'
+        ? 'mission 1 : cartes de Tier 1 seulement, sans Garde ni Réponse rapide'
+        : 'mission 1: Tier 1 cards only, no Guard and no Rapid response (remove them from your deck)'
     );
   if (errs.length && !/loan:/.test(m.player_deck)) {
     hubToast((FRL() ? 'Problème de deck : ' : 'Deck problem: ') + errs[0]);
@@ -8047,19 +8185,19 @@ function showPowers24() {
   const P = {
     T: {
       t: fr ? 'Vos lymphocytes T cytotoxiques se réveillent' : 'Your cytotoxic T cells awaken',
-      d: fr ? 'Deux pouvoirs spéciaux rejoignent votre deck Th1/CD8 à partir de la mission 6.' : 'Two special powers join your Th1/CD8 deck from mission 6 on.',
+      d: fr ? 'Deux pouvoirs spéciaux rejoignent votre deck Th1/CD8 à partir de la mission 4.' : 'Two special powers join your Th1/CD8 deck from mission 4 on.',
       h: 'IFN-γ Surge',
       l: fr ? ['Jouez 3 cytokines pour la recharger', 'Cellules Th1/CD8 et macrophages : +25 dégâts et 1 PA de moins pendant le tour'] : ['Play 3 cytokines to recharge it', 'Th1/CD8 cells and macrophages: +25 damage and 1 AP less for the turn']
     },
     B: {
       t: fr ? 'Vos lymphocytes B mûrissent' : 'Your B cells mature',
-      d: fr ? 'Un pouvoir spécial rejoint votre deck B cells à partir de la mission 6.' : 'A special power joins your B cell deck from mission 6 on.',
+      d: fr ? 'Un pouvoir spécial rejoint votre deck B cells à partir de la mission 4.' : 'A special power joins your B cell deck from mission 4 on.',
       h: 'Affinity maturation',
       l: fr ? ['Jouez 3 anticorps pour la recharger', 'Un de vos lymphocytes B : +40 dégâts ce tour et +30 PV'] : ['Play 3 antibodies to recharge it', 'One of your B cells: +40 damage this turn and +30 HP']
     },
     M: {
       t: fr ? 'Vos macrophages se réveillent' : 'Your macrophages awaken',
-      d: fr ? 'Un pouvoir spécial rejoint votre deck Macrophages à partir de la mission 6.' : 'A special power joins your Macrophage deck from mission 6 on.',
+      d: fr ? 'Un pouvoir spécial rejoint votre deck Macrophages à partir de la mission 4.' : 'A special power joins your Macrophage deck from mission 4 on.',
       h: 'Efferocytosis',
       l: fr ? ['Détruisez 3 cartes ennemies pour la recharger', 'Votre Hôte regagne 40 PV et chaque cellule myéloïde 30 PV'] : ['Destroy 3 enemy cards to recharge it', 'Your Host heals 40 and every Myeloid cell heals 30']
     }
@@ -8070,7 +8208,7 @@ function showPowers24() {
   const tile = (c, h, l) => '<div class="tile24" style="--c:' + c + '"><b>' + h + '</b><span>' + l.join('. ') + '.</span></div>';
   o.innerHTML = box24(
     kd,
-    chip24(kd, kd, (fr ? 'Pouvoir · mission 5 réussie' : 'Power · mission 5 cleared')),
+    chip24(kd, kd, (fr ? 'Pouvoir · mission 3 réussie' : 'Power · mission 3 cleared')),
     P.t,
     '<p>' + P.d + '</p><div class="tiles24">' + tile(K24[kd], P.h, [P.l[1], P.l[0]]) +
       (kd === 'T'
@@ -8091,17 +8229,17 @@ const chTxt24 = id =>
 
 // ---- campaign map: a winding road through the 15 locations, with an icon for each place
 const ACOL24 = ['#F4B183', '#8FD3F4', '#F7C873', '#F28B82', '#C3A6FF'];
+// v64: three training missions in the banner, then the road with its two forks. The whole map fits one screen: tall on a computer, wide on a phone.
+const MAP24 = {
+  pc: {w: 640, h: 704, bw: 640, bh: 178, ry: 208, xy: {1: [110, 94], 3: [320, 90], 5: [530, 94], 6: [560, 314], 7: [352, 244], 8: [352, 384], 9: [140, 314],
+    10: [66, 560], 11: [214, 492], 12: [214, 630], 13: [352, 560], 14: [462, 560], 15: [574, 560]}},
+  ph: {w: 1000, h: 472, bw: 372, bh: 178, ry: 222, xy: {1: [72, 94], 3: [186, 90], 5: [300, 94], 6: [452, 116], 7: [606, 46], 8: [606, 178], 9: [760, 116],
+    10: [920, 210], 11: [770, 268], 12: [770, 400], 13: [610, 334], 14: [450, 334], 15: [290, 334]}}
+};
+const map24 = () => MAP24[document.documentElement.classList.contains('phone') ? 'ph' : 'pc'];
 function pos24(i) {
-  // missions 1-5: one row inside the bone-marrow banner; missions 6-15: the road below it (snake of 4, first row runs right to left)
-  if (i < 5) return [70 + i * 125, 100 + Math.sin(i * 1.7) * 8];
-  const k = i - 5,
-    r = Math.floor(k / 4),
-    c = k % 4,
-    x = r % 2 === 0 ? 3 - c : c;
-  return [90 + x * 150, ROAD24Y + 74 + r * 150 + Math.sin(i * 1.7) * 14];
+  return map24().xy[i + 1] || [-99, -99];
 }
-const BANNER24H = 196,
-  ROAD24Y = 224; // banner height; top of the road area
 function marrow24(w, h, fr) {
   // bone marrow backdrop for the training missions (bone rim, red marrow, cells, trabeculae)
   let o =
@@ -8165,43 +8303,30 @@ const ICON18 = {
   15: '<path d="M-22 24 C-30 4 -20 -18 -2 -18 C14 -18 22 -6 14 4 C8 12 -4 4 2 -4" fill="none" stroke="#14193A" stroke-width="12" stroke-linecap="round"/><path d="M-22 24 C-30 4 -20 -18 -2 -18 C14 -18 22 -6 14 4 C8 12 -4 4 2 -4" fill="none" stroke="#5FD0C0" stroke-width="7" stroke-linecap="round"/><path d="M-14 6 l5 2 M-20 -6 l5 0 M-8 -12 l3 4 M6 -14 l-2 5" stroke="#FFF" stroke-width="2" stroke-linecap="round" opacity=".7"/>'
 };
 function mapSVG24(sel) {
-  const pts = M24.map((m, i) => pos24(i));
-  let last = 0;
-  for (const m of M24) {
-    if (SAVE24.done[m.id]) last = m.id;
-    else break;
-  }
-  const seg = (a, b) => road24(pts.slice(a, b + 1));
-  const base = road24(pts),
-    W = 640,
-    H = ROAD24Y + 74 + (Math.ceil((M24.length - 5) / 4) - 1) * 150 + 90,
-    fr = FRL();
+  const P = id => pos24(id - 1), fr = FRL(), {w: W, h: H, bw, bh, ry} = map24(), phone = bh && W > 700, ok = id => !!SAVE24.done[id], ord = {shut: 0, far: 1, done: 2, next: 3}, L = [];
+  const put = (d, st) => L.push([st, '<path d="' + d + '" fill="none" stroke-dasharray="3 12" stroke-linecap="round" ' +
+    {shut: 'stroke="#6B75B8" stroke-width="3" opacity=".28"', far: 'stroke="#6B75B8" stroke-width="4" opacity=".75"', done: 'stroke="#3FBF6F" stroke-width="5"', next: 'stroke="#FFC93C" stroke-width="6" class="c24next"'}[st] + '/>']);
+  // a curve between two stops; the arms of a fork leave and arrive sideways
+  const arc = (a, b) => {
+    const [x, y] = P(a), [u, v] = P(b), m = (x + u) / 2;
+    if (phone && (b === 6 || b === 10)) return 'M' + x + ' ' + y + ' C' + (x + 80) + ' ' + y + ' ' + (b === 6 ? m : u) + ' ' + (b === 6 ? v : v - 60) + ' ' + u + ' ' + v;
+    if (b === 6) return 'M' + x + ' ' + y + ' C' + (x + 60) + ' ' + (y + 70) + ' ' + (u + 50) + ' ' + (v - 100) + ' ' + u + ' ' + v;
+    if (b === 10) return 'M' + x + ' ' + y + ' C' + (x - 85) + ' ' + (y + 50) + ' ' + (u - 25) + ' ' + (v - 130) + ' ' + u + ' ' + v;
+    return 'M' + x + ' ' + y + ' C' + m + ' ' + y + ' ' + m + ' ' + v + ' ' + u + ' ' + v;
+  };
+  for (let k = 0; k < ROAD24.length - 1; k++) for (const a of ROAD24[k]) for (const b of ROAD24[k + 1])
+    put(arc(a, b), shut24(a) || shut24(b) ? 'shut' : ok(a) && ok(b) ? 'done' : ok(a) && open24(b) ? 'next' : 'far');
+  let lab = '';
+  for (const f of ROAD24) if (f.length > 1 && !f.some(ok) && open24(f[0]))
+    lab += '<text x="' + P(f[0])[0] + '" y="' + ((P(f[0])[1] + P(f[1])[1]) / 2 + 13) + '" text-anchor="middle" font-size="12" font-weight="800" letter-spacing="1.4" fill="#FFC93C" paint-order="stroke" stroke="#0E1230" stroke-width="4">' + (fr ? 'CHOISISSEZ' : 'CHOOSE ONE') + '</text>';
   let o =
-    '<svg class="c24map" viewBox="0 0 ' +
-    W +
-    ' ' +
-    H +
-    '" role="group" aria-label="Campaign map">' +
-    marrow24(W, BANNER24H, fr) +
-    '<text x="26" y="' +
-    (ROAD24Y + 6) +
-    '" font-size="14" font-weight="800" fill="#FFC93C" letter-spacing="2">' +
-    (fr ? 'LA ROUTE' : 'THE ROAD') +
-    '</text><path d="' +
-    base +
-    '" fill="none" stroke="#6B75B8" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round" opacity=".75"/>';
-  if (last >= 1)
-    o +=
-      '<path d="' +
-      seg(0, last - 1) +
-      '" fill="none" stroke="#3FBF6F" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/>';
-  if (last < M24.length)
-    o +=
-      '<path d="' +
-      seg(Math.max(0, last - 1), last) +
-      '" fill="none" stroke="#FFC93C" stroke-width="6" stroke-linecap="round" stroke-dasharray="3 12" class="c24next"/>';
-  M24.forEach((m, i) => {
-    const [x, y] = pts[i],
+    '<svg class="c24map" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Campaign map">' +
+    marrow24(bw, bh, fr) +
+    '<text x="26" y="' + ry + '" font-size="14" font-weight="800" fill="#FFC93C" letter-spacing="2">' + (fr ? 'LA ROUTE' : 'THE ROAD') + '</text>' +
+    L.sort((a, b) => ord[a[0]] - ord[b[0]]).map(x => x[1]).join('');
+  ROAD24.flat().forEach(id => {
+    const m = M24[id - 1],
+      [x, y] = P(id),
       dn = SAVE24.done[m.id],
       op = open24(m.id),
       cur = op && !dn,
@@ -8217,8 +8342,8 @@ function mapSVG24(sel) {
       x +
       ' ' +
       y +
-      ')" tabindex="0" role="button" aria-label="Mission ' +
-      m.id +
+      ')"' + (shut24(m.id) ? ' opacity=".45"' : '') + ' tabindex="0" role="button" aria-label="Mission ' +
+      num24(m.id) +
       ': ' +
       esc(m.enemy) +
       ', ' +
@@ -8238,8 +8363,8 @@ function mapSVG24(sel) {
       '">' +
       ICON18[m.id] +
       '</g>' +
-      '<circle cx="-28" cy="-28" r="12" fill="#14193A"/><text x="-28" y="-23.5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">' +
-      (dn ? '✓' : m.id) +
+      '<circle cx="-28" cy="-28" r="12" fill="#14193A"/><text x="-28" y="-24" text-anchor="middle" font-size="' + (!dn && num24(m.id).length > 2 ? 10 : 13) + '" font-weight="800" fill="#FFF">' +
+      (dn ? '✓' : num24(m.id)) +
       '</text>' +
       (op
         ? ''
@@ -8255,7 +8380,7 @@ function mapSVG24(sel) {
       nm2Lines24(m.enemy) +
       '</text></g>';
   });
-  return o + '</svg>';
+  return o + lab + '</svg>';
 }
 // round 5: a long name goes on two lines instead of being cut ("Saccharomyces cerev…")
 function nm2Lines24(n) {
@@ -8270,14 +8395,15 @@ function nm2Lines24(n) {
   return '<tspan x="0">' + esc(w.slice(0, best).join(' ')) + '</tspan><tspan x="0" dy="14">' + esc(w.slice(best).join(' ')) + '</tspan>';
 }
 function vCamp24() {
-  const sel = HS.n24 || (M24.find(m => open24(m.id) && !SAVE24.done[m.id]) || M24[M24.length - 1]).id,
+  const sel = (step24(HS.n24) >= 0 && HS.n24) || cur24(),
     m = M24[sel - 1],
     d = SAVE24.done[sel],
     o = open24(sel),
     hard = !!HS.hard,
     shop = CS.shop(SAVE24),
     bal = CS.balance(SAVE24);
-  const acts = mapSVG24(sel) + specGrid24();
+  const sci = HS.ctab === 'sci' || !!HS.s24,
+    acts = sci ? specGrid24() : mapSVG24(sel);
   const decks = validDecks24(m),
     loan = /^loan:/.test(m.player_deck),
     rw = CS.missionRewards(m.id, SAVE24.arch);
@@ -8376,7 +8502,7 @@ function vCamp24() {
     '</span></div>';
   const mp =
     '<div class="c24mis">' +
-    chip24('mission', m.id, 'Mission ' + m.id + ' · ' + esc(m.setting || '')) +
+    chip24('mission', num24(m.id), 'Mission ' + num24(m.id) + ' · ' + esc(m.setting || '')) +
     '<h2>' +
     esc(m.enemy) +
     '</h2>' +
@@ -8413,11 +8539,11 @@ function vCamp24() {
           : '<span class="c24dim">' +
             (m.id === 1
               ? fr
-                ? 'Deck de départ fixe : 14 cellules et 6 E. coli'
-                : 'Fixed starter deck: 14 cells and 6 E. coli'
+                ? 'Deck de départ fixe : 14 cellules et 6 E. coli' + (LEND24[ARCH24()] ? '. 6 cellules sont prêtées pour ce combat.' : '')
+                : 'Fixed starter deck: 14 cells and 6 E. coli' + (LEND24[ARCH24()] ? '. 6 cells are lent for this battle.' : '')
               : fr
-                ? 'Deck fixe : départ Th1/CD8 plus les cartes de Tier 1 gagnées. Le deck builder s\'ouvre à la mission 3.'
-                : 'Fixed deck: Th1/CD8 starter plus the Tier 1 cards you earned. Deck building opens at mission 3.') +
+                ? 'Deck fixe : départ Th1/CD8 plus les cartes de Tier 1 gagnées. Le deck builder s\'ouvre à la mission 2.'
+                : 'Fixed deck: Th1/CD8 starter plus the Tier 1 cards you earned. Deck building opens at mission 2.') +
             '</span>') +
         '</div>') +
     '<div class="c24stars">' +
@@ -8429,15 +8555,20 @@ function vCamp24() {
         : 'Hard mode: win with AI +1 AP and +100 Host'
     ) +
     '</div>' +
+    rwBox24(m.id) +
     '<button class="go" data-c24go="' +
     m.id +
     '"' +
     (o ? '' : ' disabled style="opacity:.4"') +
     '>' +
     (!o
-      ? fr
-        ? 'Verrouillée'
-        : 'Locked'
+      ? shut24(m.id)
+        ? fr
+          ? 'Route fermée'
+          : 'Road closed'
+        : fr
+          ? 'Verrouillée'
+          : 'Locked'
       : d
         ? fr
           ? 'Rejouer la mission'
@@ -8471,19 +8602,13 @@ function vCamp24() {
     '<span>' +
     (fr ? 'Boutique' : 'Shop') +
     '</span>' +
-    (shop.length ? '<i class="c24n">' + shop.length + '</i>' : '') +
+    (shopFresh24().length ? '<i class="c24n">' + shopFresh24().length + (fr ? ' nouv.' : ' new') + '</i>' : '') +
     '</button>';
   return (
-    '<h1>' + (FRL() ? 'Campagne' : 'Campaign') + '</h1><p class="lead">' + (FRL() ? 'De la peau à la maladie systémique. ' : 'From the skin to systemic disease. ') +
+    '<h1>' + (FRL() ? 'Campagne' : 'Campaign') + '</h1><p class="lead">' +
     (FRL()
-      ? C24N() +
-        ' mission' +
-        (C24N() > 1 ? 's' : '') +
-        ' sur ' + M24.length + ' terminée' +
-        (C24N() > 1 ? 's' : '') +
-        '. Gagnez pour débloquer des cartes ; obtenez des ★ avec le défi bonus et le mode difficile, puis dépensez-les dans la boutique.'
-      : C24N() +
-        ' of ' + M24.length + ' missions cleared. Win to unlock cards; earn ★ with the bonus challenge and with hard mode, then spend them in the shop.') +
+      ? C24N() + ' mission' + (C24N() > 1 ? 's' : '') + ' sur ' + ROAD24.length + ' terminée' + (C24N() > 1 ? 's' : '') + '. Gagnez des cartes sur la route et des ★ pour la boutique.'
+      : C24N() + ' of ' + ROAD24.length + ' missions cleared. Win cards on the road and ★ for the shop.') +
     '</p>' +
     '<div class="c24bar"><span class="c24star">★ ' +
     bal +
@@ -8505,13 +8630,101 @@ function vCamp24() {
     (FRL() ? 'Mode difficile : ' + (hard ? 'oui' : 'non') : 'Hard mode: ' + (hard ? 'on' : 'off')) +
     '</button></div>' +
     '<div class="c24wrap"><div class="c24left">' +
-    '<button class="c24jump" data-c24jump>' + (FRL() ? 'Missions des scientifiques ↓' : 'Scientist missions ↓') + '</button>' +
+    '<div class="c24tabs" role="tablist"><button role="tab" aria-selected="' + !sci + '" class="' + (sci ? '' : 'on') + '" data-c24tab="road">' + (fr ? 'La route' : 'The road') + '</button><button role="tab" aria-selected="' + sci + '" class="' + (sci ? 'on' : '') + '" data-c24tab="sci">' + (fr ? 'Missions des scientifiques' : 'Scientist missions') + '</button>' +
+    (!sci && !trained24() ? '<button class="skip" data-c24skip>' + (fr ? 'Je connais les règles : passer l’entraînement' : 'I know the rules: skip training') + '</button>' : '') + '</div>' +
     acts +
     '</div><div class="c24right">' +
     (HS.s24 ? specPanel24() : mp) +
     sh +
     '</div></div>'
   );
+}
+// ---- v64: rewards on the mission panel, skip training, star and shop messages
+const shopFresh24 = () => CS.shopStars(SAVE24).map(x => x.name).filter(n => !(SAVE24.shopSeen || []).includes(n));
+const cardPic24 = (n, k) => '<span class="rwc"><img alt="' + esc(n) + '" title="' + esc(n) + '" data-rwz src="' + cardURL(C[n].id) + '">' + (k > 1 ? '<i>×' + k + '</i>' : '') + '</span>';
+function rwCards24(id) {
+  const r = CS.missionRewards(id, SAVE24.arch), fr = FRL(), won = !!SAVE24.done[id];
+  // before the win: the copies this mission adds; after it: the copies it brings you up to
+  const add = r.items.map(([n, k]) => [n, won ? k : k - (SAVE24.owned.has(n) ? (SAVE24.copies[n] || 1) : 0)]).filter(x => x[1] > 0),
+    big = [];
+  if (r.limit) big.push('<b>' + r.limit + '</b>' + (fr ? 'cartes dans votre deck' : 'cards in your deck'));
+  if (id === 15) big.push('<b>3</b>' + (fr ? 'nouveaux decks' : 'new decks'));
+  const L = id === 9 && LEADERKEY[ARCH24()];
+  return '<div class="rw24">' + (L ? '<span class="rwc ldr"><img alt="' + esc(L) + '" title="' + esc(L) + '" data-rwz src="' + leaderURL(L) + '"><em>Leader</em></span>' : '') +
+    add.map(([n, k]) => cardPic24(n, k)).join('') + big.map(x => '<span class="rwt">' + x + '</span>').join('') + '</div>';
+}
+function rwBox24(id) {
+  if (TRAIN24.includes(id)) return '';
+  const fr = FRL(), f = fork24(id), o = f && f.find(x => x !== id), live = f && !f.some(x => SAVE24.done[x]);
+  return '<div class="rwb"><h3>' + (SAVE24.done[id] ? (fr ? 'Récompense gagnée' : 'Reward earned') : fr ? 'Récompense' : 'Reward') + '</h3>' + rwCards24(id) +
+    (live
+      ? '<div class="rwo"><h3>' + (fr ? 'Ou par l’autre route : ' : 'Or on the other road: ') + esc(M24[o - 1].enemy) + '</h3>' + rwCards24(o) +
+        '<p>' + (fr ? 'Gagner l’une ferme l’autre. Ses cartes arrivent plus tard en boutique.' : 'Winning one closes the other. Its cards reach the shop later.') + '</p></div>'
+      : shut24(id)
+        ? '<p class="rwn">' + (SAVE24.done[f[1] + 1] ? (fr ? 'Vous avez pris l’autre route. Ces cartes sont en boutique.' : 'You took the other road. These cards are in the shop.') : fr ? 'Vous avez pris l’autre route. Ces cartes arrivent en boutique après la prochaine mission.' : 'You took the other road. These cards reach the shop after the next mission.') + '</p>'
+        : '') + '</div>';
+}
+function dlg24(kind, icon, tag, title, body, btns) {
+  const o = document.createElement('div');
+  o.className = 'c24brief v64';
+  o.setAttribute('role', 'dialog');
+  o.setAttribute('aria-modal', 'true');
+  o.innerHTML = box24(kind, chip24(kind, icon, tag), title, body, btns);
+  const kd = e => { if (e.key === 'Escape') o.done(); };
+  o.done = () => { o.remove(); document.removeEventListener('keydown', kd); };
+  document.addEventListener('keydown', kd);
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-x]')) o.done(); });
+  document.body.appendChild(o);
+  const g = o.querySelector('.go');
+  if (g) setTimeout(() => g.focus({preventScroll: true}), 30);
+  return o;
+}
+function skipTraining24() {
+  // same cards, deck limit and power as playing the three missions; no stars, and they can still be played for their stars
+  for (const id of TRAIN24) if (!SAVE24.done[id]) CS.complete(SAVE24, id, true, false, false);
+  SAVE24.pw = {gz: 2};
+  for (const k of ['m1t1', 'kills', 'guard', 'tier2', 'molecule']) SAVE24.tuto[k] = 1;
+  if (!SAVE24.arch) SAVE24.arch = ARCH24();
+  HS.n24 = 6;
+  save24();
+  buildHome();
+  showPowers24();
+}
+function askSkip24() {
+  const fr = FRL(),
+    o = dlg24('mission', '»', fr ? 'Entraînement' : 'Training', fr ? 'Passer l’entraînement ?' : 'Skip the training?',
+      '<p>' + (fr ? 'Vous recevez toutes les cartes des trois missions, un deck de 30 cartes et votre pouvoir, puis vous commencez à Streptococcus pneumoniae.' : 'You get every card of the three missions, a 30-card deck and your power, and you start at Streptococcus pneumoniae.') + '</p><p>' +
+        (fr ? 'Les missions restent jouables si vous voulez leurs étoiles.' : 'The missions stay playable if you want their stars.') + '</p>',
+      '<button class="ghost" data-x>' + (fr ? 'Annuler' : 'Cancel') + '</button><button class="go" data-ok>' + (fr ? 'Passer' : 'Skip training') + '</button>');
+  o.querySelector('[data-ok]').onclick = () => { o.done(); skipTraining24(); };
+}
+// on the result screen: one line for the stars, one for the shop
+function winNews24(r) {
+  const fr = FRL(), n = r.shop || [];
+  return (r.star ? '<p class="c24res wn"><b>★ +' + r.star + '</b> ' + (fr ? 'pour la boutique. Vous en avez ' : 'for the shop. You have ') + CS.balance(SAVE24) + '.</p>' : '') +
+    (n.length ? '<p class="c24res wn"><b>' + (fr ? 'Nouveau en boutique' : 'New in the shop') + '</b> ' + n.map(esc).join(', ') + '.</p>' : '');
+}
+// back on the campaign page: what you earned and what is new on the shelf, once
+function news24() {
+  const w = SAVE24.news, menu = $('menu');
+  if (!w || !(w.star || w.shop.length) || HS.view !== 'camp' || CFG.m24 != null || !menu || !menu.offsetParent && getComputedStyle(menu).display === 'none' || document.querySelector('.c24brief')) return;
+  SAVE24.news = null;
+  save24();
+  const fr = FRL(), bal = CS.balance(SAVE24), st = CS.shopStars(SAVE24), L = st.filter(x => w.shop.includes(x.name)), can = L.filter(x => x.price <= bal).length;
+  const title = w.star
+      ? fr ? 'Vous gagnez ' + w.star + ' étoile' + (w.star > 1 ? 's' : '') : 'You earned ' + w.star + ' star' + (w.star > 1 ? 's' : '')
+      : fr ? 'De nouvelles cartes en boutique' : 'New cards in the shop',
+    body =
+      (w.star ? '<p class="st64">' + '★'.repeat(w.star) + '</p><p>' + (fr ? 'Les étoiles achètent des cartes dans la boutique. Vous en avez ' : 'Stars buy cards in the shop. You have ') + '<b>' + bal + '</b>.</p>' : '') +
+      (L.length
+        ? (w.star ? '<h3>' + (fr ? 'Nouveau en boutique' : 'New in the shop') + '</h3>' : '') +
+          '<div class="rw24">' + L.map(x => '<span class="rwc"><img alt="' + esc(x.name) + '" src="' + cardURL(C[x.name].id) + '"><i>★ ' + x.price + '</i></span>').join('') + '</div>' +
+          (L.some(x => x.road) ? '<p>' + (fr ? 'Les cartes de la route que vous n’avez pas prise sont arrivées.' : 'The cards of the road you did not take have arrived.') + '</p>' : '') +
+          (can ? '' : '<p>' + (fr ? 'Gagnez d’autres étoiles avec les défis bonus et le mode difficile.' : 'Earn more stars with bonus challenges and hard mode.') + '</p>')
+        : '');
+  const o = dlg24('reward', w.star ? '★' : '+', fr ? 'Boutique' : 'Shop', title, body,
+    '<button class="ghost" data-x>' + (fr ? 'Continuer' : 'Continue') + '</button><button class="go" data-ok>' + (fr ? 'Ouvrir la boutique' : 'Open the shop') + '</button>');
+  o.querySelector('[data-ok]').onclick = () => { o.done(); openShop24(); };
 }
 function specGrid24() {
   const fr = FRL(),
@@ -8525,8 +8738,8 @@ function specGrid24() {
       ? ''
       : '<p class="c24dim">' +
         (fr
-          ? 'Débloquées après la mission ' + SPECGATE24 + '.'
-          : 'Unlocks after mission ' + SPECGATE24 + '.') +
+          ? 'Débloquées après la mission ' + num24(SPECGATE24) + '.'
+          : 'Unlocks after mission ' + num24(SPECGATE24) + '.') +
         '</p>') +
     specMap24(open) +
     '</div>'
@@ -8671,8 +8884,8 @@ function specPanel24() {
     '>' +
     (!open
       ? fr
-        ? 'Verrouillée (mission ' + SPECGATE24 + ')'
-        : 'Locked (clear mission ' + SPECGATE24 + ')'
+        ? 'Verrouillée (mission ' + num24(SPECGATE24) + ')'
+        : 'Locked (clear mission ' + num24(SPECGATE24) + ')'
       : d
         ? fr
           ? 'Rejouer'
@@ -8712,7 +8925,10 @@ function openShop24() {
         esc(x.name) +
         (x.kind === 'copy'
           ? ' <i>' + x.have + '/' + x.max + '</i>'
-          : ' <i>' + (fr ? 'nouvelle' : 'new') + '</i>') +
+          : x.road
+            ? ' <i>' + (fr ? 'route non prise' : 'road not taken') + '</i>'
+            : '') +
+        (x.kind === 'star' && fresh.has(x.name) ? ' <i class="c24new">' + (fr ? 'NOUVEAU' : 'NEW') + '</i>' : '') +
         '</div><button class="pill" data-buy="' +
         esc(x.name) +
         '"' +
@@ -8747,14 +8963,14 @@ function openShop24() {
       '<div class="c24sl">' +
       (stars.length
         ? '<h3>' +
-          (fr ? 'Nouvelles cartes (première copie)' : 'New cards (first copy)') +
+          (fr ? 'Nouvelles cartes, les plus récentes d’abord' : 'New cards, latest first') +
           '</h3><div class="c24sg">' +
           stars.map(card).join('') +
           '</div>'
         : '') +
       (copies.length
         ? '<h3>' +
-          (fr ? 'Exemplaires supplémentaires' : 'Extra copies') +
+          (fr ? 'Exemplaires supplémentaires, ceux qui manquent à votre deck d’abord' : 'Extra copies, the ones your deck misses first') +
           '</h3><div class="c24sg">' +
           copies.map(card).join('') +
           '</div>'
@@ -8771,7 +8987,10 @@ function openShop24() {
     const l = o.querySelector('.c24sl');
     if (l && sc) l.scrollTop = sc;
   }
+  const fresh = new Set(shopFresh24());
   draw();
+  SAVE24.shopSeen = [...new Set([...(SAVE24.shopSeen || []), ...fresh])];
+  save24();
   document.body.appendChild(o);
   const close = () => {
       o.remove();
@@ -8881,12 +9100,9 @@ function lockNote24(n) {
   if (CS.eventOnly(n)) return '';
   const fr = FRL(),
     A = (UNL24.arch || {})[ARCH24()] || {};
-  for (let m = 1; m <= 15; m++) {
-    const L = [...(((UNL24.after || {})[m] || {}).cards || []), ...((A.after || {})[m] || [])].map(x => x.split('*')[0]);
-    if (L.includes(n)) return (fr ? 'Gagnez la mission ' : 'Win mission ') + m;
-  }
-  for (const [m, arr] of Object.entries(UNL24.shop || {})) if (arr.includes(n)) return (fr ? 'Boutique d’étoiles · mission ' : 'Star shop · mission ') + m;
-  if ((A.extras || []).includes(n)) return fr ? 'Étoile bonus' : 'Bonus star';
+  const RD = CS.road(ARCH24()), has = L => (L || []).some(t => t.split('*')[0] === n);
+  for (const s of ROAD24) for (const m of s) if (has(RD.win[m])) return shut24(m) ? (fr ? 'Route fermée : bientôt en boutique' : 'Road not taken: comes to the shop') : (fr ? 'Gagnez la mission ' : 'Win mission ') + num24(m);
+  for (const s of ROAD24) for (const m of s) if (has(RD.shop[m])) return (fr ? 'Boutique d’étoiles · mission ' : 'Star shop · mission ') + num24(m);
   return '';
 }
 // v48z26: the campaign deck builder uses the shared deck builder screen (deckui.js): collection + deck panel, deck mat, guided
@@ -8917,7 +9133,7 @@ function openBuilder24(mid) {
   const ad = {
     mode: 'camp',
     fr,
-    eyebrow: T('Deck builder · mission ', 'Constructeur de deck · mission ') + mid + ' · ' + (fr && typeof tr === 'function' ? tr(m.setting || '') : m.setting || ''),
+    eyebrow: T('Deck builder · mission ', 'Constructeur de deck · mission ') + num24(mid) + ' · ' + (fr && typeof tr === 'function' ? tr(m.setting || '') : m.setting || ''),
     title: T('Your campaign deck', 'Votre deck de campagne'),
     layouts: ['A', 'B', 'C'],
     layout: duiLayout('camp', 'A'),
@@ -8928,7 +9144,7 @@ function openBuilder24(mid) {
     max: c => mx(c),
     why: (c, k) => {
       if (!ownedSet.has(c.name)) return T('Locked', 'Verrouillée');
-      if (ban24(c, mid)) return T('Tier 1 only in missions 1–2', 'Tier 1 seulement aux missions 1–2');
+      if (ban24(c, mid)) return T('Tier 1 only in mission 1', 'Tier 1 seulement à la mission 1');
       const have = k[c.name] || 0,
         m2 = mx(c);
       if (have >= m2) return m2 < CS.maxCopies(SAVE24, c, mid) ? T('You own ', 'Vous en avez ') + m2 : T('Maximum ', 'Maximum ') + m2;
@@ -8948,7 +9164,7 @@ function openBuilder24(mid) {
         [npd(k) >= need, T('Pathogen / Disease: 20% of the deck or more', 'Pathogène / Maladie : 20 % du deck ou plus'), npd(k) + '/' + need + '+'],
         [b4 <= 1, T('One BSL-4 card at most', 'Une carte BSL-4 au plus'), String(b4)]
       ];
-      if (mid <= 2) r.push([!Object.keys(k).some(n => ban24(C[n], mid)), T('Tier 1 only in missions 1–2 (no Guard, no Rapid response)', 'Tier 1 seulement aux missions 1–2 (ni Garde ni Réponse rapide)'), '']);
+      if (mid <= 2) r.push([!Object.keys(k).some(n => ban24(C[n], mid)), T('Tier 1 only in mission 1 (no Guard, no Rapid response)', 'Tier 1 seulement à la mission 1 (ni Garde ni Réponse rapide)'), '']);
       if (other.length) r.push([false, other[0], '']);
       return r;
     },
@@ -8960,7 +9176,7 @@ function openBuilder24(mid) {
     leader: () =>
       LK
         ? {name: LK, fixed: true, note: T('Evolves from ', 'Évolue de ') + (leadCard(LK).from || []).join(T(' or ', ' ou '))}
-        : {name: '', fixed: true, note: T('Your Leader joins at mission 10.', 'Votre Leader arrive à la mission 10.')},
+        : {name: '', fixed: true, note: T('Your Leader joins at mission 7.', 'Votre Leader arrive à la mission 7.')},
     setLeader: () => {},
     leaderPick: () => (LK ? [LK] : []),
     buttons: (k, ok) =>
@@ -9002,6 +9218,20 @@ window.featureClick = e => {
   }
   if ((b = t.closest('[data-c24go]'))) {
     startMission24(+b.dataset.c24go);
+    return;
+  }
+  if ((b = t.closest('[data-c24tab]'))) {
+    HS.ctab = b.dataset.c24tab;
+    HS.s24 = HS.ctab === 'sci' ? HS.s24 || SPEC24[0].id : null;
+    buildHome();
+    return;
+  }
+  if (t.closest('[data-c24skip]')) {
+    askSkip24();
+    return;
+  }
+  if ((b = t.closest('[data-rwz]'))) {
+    cardZoom(b.src);
     return;
   }
   if ((b = t.closest('[data-c24hard]'))) {
@@ -9049,7 +9279,7 @@ window.onGameOver = (win, g) => {
       h = ov && ov.querySelector('h2');
     if (ov) ov.classList.add('r24');
     if (ov) ov.style.setProperty('--k', win ? K24.reward : K24.event);
-    if (h) h.insertAdjacentHTML('beforebegin', chip24(win ? 'reward' : 'event', win ? '★' : '!', 'Mission ' + id + (win ? (FRL() ? ' réussie' : ' cleared') : '') + ' · ' + esc(m.enemy)));
+    if (h) h.insertAdjacentHTML('beforebegin', chip24(win ? 'reward' : 'event', win ? '★' : '!', 'Mission ' + num24(id) + (win ? (FRL() ? ' réussie' : ' cleared') : '') + ' · ' + esc(m.enemy)));
   }
   const w0 = g.p[0].pw; // powers: Granzyme recharges by one per finished battle, but not in the battle where it was fired
   if (w0) {
@@ -9084,15 +9314,17 @@ window.onGameOver = (win, g) => {
     bonus = (g.p[0].turn || 99) <= CH24[id - 1],
     r = CS.complete(SAVE24, id, true, bonus, CFG.hard24);
   if (first5) SAVE24.pw = {gz: 2};
+  if (r.star || (r.shop && r.shop.length)) {
+    const w = SAVE24.news || {star: 0, shop: []};
+    SAVE24.news = {star: w.star + r.star, shop: [...new Set([...w.shop, ...(r.shop || [])])]};
+  }
   save24();
-  HS.n24 = Math.min(LAST24(), id + 1);
+  HS.n24 = next24(id);
   const fr = FRL(),
     msg =
       (r.unlocked.length
         ? (fr ? 'Débloquées : ' : 'Unlocked: ') + r.unlocked.map(esc).join(', ') + '. '
         : '') +
-      (r.shop && r.shop.length ? (fr ? 'Nouveau en boutique : ' : 'New in the star shop: ') + r.shop.map(esc).join(', ') + '. ' : '') +
-      (r.star ? '★ +' + r.star + '. ' : '') +
       (bonus
         ? fr
           ? 'Défi bonus réussi. '
@@ -9104,7 +9336,7 @@ window.onGameOver = (win, g) => {
           : 'Deck limit is now ' + SAVE24.limit + '. '
         : '');
   const s = $('over').querySelector('.stats');
-  if (s) s.insertAdjacentHTML('afterend', '<p class="c24res">' + msg + '</p>');
+  if (s) s.insertAdjacentHTML('afterend', '<p class="c24res">' + msg + '</p>' + winNews24(r));
   if (first5) setTimeout(() => showPowers24(), 900);
   // the last mission: the victory parade plays by itself the first time, and stays available as a button
   if (id === LAST24()) {
@@ -9159,7 +9391,7 @@ window.onGameStart = () => {
     const m = M24[CFG.m24 - 1];
     L(
       G,
-      'Mission ' + m.id + ' (' + m.enemy + ', BSL ' + m.bsl + ')' + (CFG.hard24 ? ' on hard mode' : '') + '.'
+      'Mission ' + num24(m.id) + ' (' + m.enemy + ', BSL ' + m.bsl + ')' + (CFG.hard24 ? ' on hard mode' : '') + '.'
     );
   }
 };
@@ -9260,7 +9492,7 @@ stripHTML = function (me) {
   const m = M24[CFG.m24 - 1];
   if (!m) return h;
   const pl = String(m.setting || '').split(/ and | et |,/)[0];
-  return h.replace('<div class="msg" id="msg">', '<div class="loc24" title="' + esc(m.setting || '') + '"><i></i>' + esc(pl) + ' · Mission ' + m.id + '</div><div class="msg" id="msg">');
+  return h.replace('<div class="msg" id="msg">', '<div class="loc24" title="' + esc(m.setting || '') + '"><i></i>' + esc(pl) + ' · Mission ' + num24(m.id) + '</div><div class="msg" id="msg">');
 };
 
 /* v46: campaign start page (Continue / Begin a new campaign) and the archetype wheel (T cells, B cells, Macrophages).
@@ -9271,7 +9503,7 @@ const CW24 = [
   {k: 'M', deck: 'Myeloid tank', n: 'Macrophages', fr: 'Macrophages', c: '#D6336C', sig: ['Macrophage', 'M1 macrophage', 'Kupffer cell']}
 ];
 const cwFr = () => typeof FRL === 'function' && FRL();
-const cwCur = () => (M24.find(m => open24(m.id) && !SAVE24.done[m.id]) || M24[M24.length - 1]).id;
+const cwCur = () => cur24();
 // v48z: the fan shows the deck's first and last signature card around its Leader (LEADERKEY), so it follows the v47 decks
 const cwLeader = a => (typeof LEADERKEY !== 'undefined' && LEADERKEY[a.deck]) || null;
 const cwFan = a => (cwLeader(a) && CNAME[cwLeader(a)] ? [a.sig[0], cwLeader(a), a.sig[2]] : a.sig);
@@ -9320,8 +9552,8 @@ function cwStartPage() {
     '<h1>' + (fr ? 'Campagne' : 'Campaign') + '</h1>' +
     '<p class="lead">' + (fr ? 'Reprenez où vous vous êtes arrêté, ou commencez une nouvelle campagne avec un autre archétype.' : 'Pick up where you stopped, or start a new run with a different archetype.') + '</p>' +
     '<div class="cw-two"><div class="cw-panel"><div class="cw-crop">' + svg +
-    '<div class="cw-badge"><small>' + (fr ? 'MISSION EN COURS' : 'CURRENT MISSION') + '</small><b>' + (fr ? 'Mission ' : 'Mission ') + cur + ' · ' + esc(m.setting) + '</b><small>' + esc(dlab(dm)) + ' · <span class="cw-stars">★ ' + stars + '</span></small></div></div>' +
-    '<div class="cw-pb"><p>' + (fr ? C24N() + ' missions sur ' + M24.length + ' terminées, ' + SAVE24.owned.size + ' cartes débloquées.' : C24N() + ' of ' + M24.length + ' missions cleared, ' + SAVE24.owned.size + ' cards unlocked.') + '</p>' +
+    '<div class="cw-badge"><small>' + (fr ? 'MISSION EN COURS' : 'CURRENT MISSION') + '</small><b>' + (fr ? 'Mission ' : 'Mission ') + num24(cur) + ' · ' + esc(m.setting) + '</b><small>' + esc(dlab(dm)) + ' · <span class="cw-stars">★ ' + stars + '</span></small></div></div>' +
+    '<div class="cw-pb"><p>' + (fr ? C24N() + ' missions sur ' + ROAD24.length + ' terminées, ' + SAVE24.owned.size + ' cartes débloquées.' : C24N() + ' of ' + ROAD24.length + ' missions cleared, ' + SAVE24.owned.size + ' cards unlocked.') + '</p>' +
     '<button class="cw-btn cw-yel" data-cw="cont">' + (fr ? 'Continuer la campagne' : 'Continue campaign') + '</button></div></div>' +
     '<div class="cw-panel cw-newp"><div class="cw-plus">+</div><h2>' + (fr ? 'Commencer une nouvelle campagne' : 'Begin a new campaign') + '</h2><p>' +
     (fr ? 'Choisissez les lymphocytes T, B ou les macrophages, puis battez-vous de la peau jusqu’au cerveau. Votre campagne actuelle est remplacée quand vous lancez la nouvelle.' : 'Choose T cells, B cells or macrophages as your archetype, then fight your way from the skin to the brain. Your current campaign is replaced when you start the new one.') +
@@ -9349,6 +9581,7 @@ function cwWheelPage() {
   );
 }
 function vCampW() {
+  setTimeout(news24, 350);
   const pg = cwPage();
   if (pg === 'map') return vCamp24();
   setTimeout(cwLay, 0);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=89eb354250" as="script"><link rel="preload" href="g2.js?v=679316ed59" as="script"><link rel="preload" href="g3.js?v=ea9c05bc3b" as="script"><link rel="preload" href="g4.js?v=86d29b8993" as="script"><link rel="preload" href="g5.js?v=279525bee4" as="script"><link rel="preload" href="g6.js?v=3b899f050f" as="script"><link rel="preload" href="g7.js?v=70b63d2bd0" as="script">
+<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=89eb354250" as="script"><link rel="preload" href="g2.js?v=679316ed59" as="script"><link rel="preload" href="g3.js?v=ea9c05bc3b" as="script"><link rel="preload" href="g4.js?v=86d29b8993" as="script"><link rel="preload" href="g5.js?v=279525bee4" as="script"><link rel="preload" href="g6.js?v=3b899f050f" as="script"><link rel="preload" href="g7.js?v=35d752c7cd" as="script">
 <title>Immunology TCG</title>
 <style>#pload{position:fixed;inset:0;z-index:2147483000;background:#0E1128;display:flex;align-items:center;justify-content:center;font-family:Figtree,system-ui,sans-serif;color:#E8EBFF}.pl-in{width:min(420px,80vw);text-align:center}.pl-t{font:800 34px 'Bricolage Grotesque',system-ui,sans-serif;margin-bottom:18px}.pl-t span{color:#FFD35A}.pl-bar{height:8px;border-radius:4px;background:#262C66;overflow:hidden}.pl-bar i{display:block;height:100%;width:0;background:#FFD35A;transition:width .2s}#pltxt{margin-top:12px;font-size:14px;color:#AEB5E8}/* Immunology TCG redesign, round 2: design tokens (extends round 1; names kept) */
 :root{
@@ -2101,6 +2101,19 @@ body:has(#mull[style*="flex"]) .hand-zone{visibility:hidden}
 #menu .cw-nm small{color:#C9D2FF}
 #menu .c24jump{align-self:flex-end;margin:0 0 6px auto;display:block;background:none;border:2px solid var(--line);border-radius:16px;height:32px;padding:0 14px;color:var(--ink-2);font:700 13.5px var(--font-ui);cursor:pointer}
 #menu .c24jump:hover{border-color:#fff;color:#fff}
+/* v64 campaign: one-page map, tabs, rewards, star and shop messages */
+#menu .c24tabs{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}#menu .c24tabs button{height:32px;padding:0 14px;border-radius:16px;border:2px solid var(--line);background:none;color:var(--ink-2);font:700 13.5px var(--font-ui);cursor:pointer}
+#menu .c24tabs button:hover{border-color:#fff;color:#fff}#menu .c24tabs .on{background:#FFF3CF;border-color:#FFF3CF;color:#14193A}#menu .c24tabs .on:hover{color:#14193A}#menu .c24tabs .skip{margin-left:auto;border-color:#FFC93C;color:#FFC93C}
+#menu .view.v-camp .lead{margin-bottom:0}#menu .v-camp .c24bar{margin:8px 0 12px}#menu .c24spec{margin-top:0}
+#menu .rwb{margin-bottom:14px}#menu .rwb h3{margin:12px 0 7px;font:800 14px var(--font-ui)}.rw24{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch}.rwc{position:relative;display:block;width:92px}.rwo .rwc{width:74px}.rwc img{width:100%;display:block;border-radius:6px;cursor:zoom-in}
+.rwc i,.rwc em{position:absolute;right:-4px;bottom:-4px;background:#FFC93C;color:#14193A;font:800 12.5px var(--font-ui);border-radius:9px;padding:2px 7px}.rwc em{right:auto;left:50%;transform:translateX(-50%);background:#D4AF37}
+.rwt{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;width:92px;min-height:92px;border-radius:8px;border:2px solid #FFC93C;color:#FFC93C;font:700 12.5px/1.25 var(--font-ui);padding:6px;box-sizing:border-box}.rwt b{font:800 30px/1.1 var(--font-display)}
+#menu .rwo{border-top:1px solid var(--line);margin:13px 0 0}#menu .rwo p,#menu .rwn{margin:9px 0 0;font-size:13.5px;color:#FFC93C}
+.c24brief.v64 .rw24{margin:8px 0}.c24brief.v64 .rwc{width:96px}.c24brief.v64 h3{margin:14px 0 4px;font:800 15px var(--font-ui)}.c24brief.v64 .c24bx .st64{color:#FFC93C;font-size:44px;line-height:1;letter-spacing:6px;margin:4px 0}
+.c24sn .c24new{background:#FFC93C;color:#14193A!important;border-radius:6px;padding:1px 6px;font-weight:800}.over .wn b{color:#FFC93C}
+html.phone #menu .v-camp h1,html.phone #menu .v-camp .lead{display:none}html.phone #menu .v-camp .c24bar{margin:0 0 8px}html.phone #menu .c24left{padding-right:0}
+html.phone #menu .c24wrap .c24map:not(.c24specmap){max-height:500px}html.phone .c24brief.v64 .rwc{width:84px}html.phone .c24brief.v64 .c24bx .st64{font-size:30px}html.phone .c24brief.v64 .c24bx.m24{max-height:none}
+html.phone #menu .c24mis>.rwb{order:2;margin:0 0 10px}html.phone #menu .c24mis>.rwb>h3{margin-top:0}html.phone #menu .rwc{width:78px}html.phone #menu .rwo .rwc{width:62px}html.phone #menu .c24mis>.c24pick{order:2}
 
 /* ---- Options ---- */
 #setm .setnote{margin:6px 0 0;color:var(--ink-3);font-size:13.5px;line-height:1.45}
@@ -2430,7 +2443,7 @@ html.phone #aip .aipu{font-size:16px}
 <script>
 window.PHONE_BUILD=true;
 (function(){
-var FILES=["g1.js?v=89eb354250", "g2.js?v=679316ed59", "g3.js?v=ea9c05bc3b", "g4.js?v=86d29b8993", "g5.js?v=279525bee4", "g6.js?v=3b899f050f", "g7.js?v=70b63d2bd0", "g8.js?v=fd4d157dda"], FACES="faces.json?v=20ba4b50b9", SIZE=6375691, AUDIO="films_audio.js?v=63df2809fb";
+var FILES=["g1.js?v=89eb354250", "g2.js?v=679316ed59", "g3.js?v=ea9c05bc3b", "g4.js?v=86d29b8993", "g5.js?v=279525bee4", "g6.js?v=3b899f050f", "g7.js?v=35d752c7cd", "g8.js?v=fd4d157dda"], FACES="faces.json?v=20ba4b50b9", SIZE=6375691, AUDIO="films_audio.js?v=63df2809fb";
 function txt(m){document.getElementById('pltxt').textContent=m}
 function fill(f){document.getElementById('plfill').style.width=Math.min(100,Math.round(f*100))+'%'}
 function fail(){txt('Could not load the game. Check your connection and reload the page.')}

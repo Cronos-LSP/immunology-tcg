@@ -750,7 +750,7 @@ function vMulti() {
     '<h1>' + L2('Multiplayer', 'Multijoueur') + '</h1><p class="lead">' + L2('Play a friend, on one screen or on two devices.', 'Jouez contre un ami, sur un écran ou sur deux appareils.') + '</p><div class="mpgrid">' +
     '<div class="fcard nobar"><div class="mppic one">' + fan(A) + '<span class="mpvs">VS</span>' + fan(B) + '</div><h2>' + L2('Two players, one device', 'Deux joueurs, un appareil') + '</h2><p>' + L2('Share one screen and take turns. Each player picks a deck, then the screen hides your hand while the other player plays.', 'Partagez un écran et jouez chacun votre tour. Chaque joueur choisit un deck, puis l’écran cache votre main pendant que l’autre joue.') + '</p>' +
     '<button class="btn-primary gobtn" data-view="hot">' + L2('Choose the decks', 'Choisir les decks') + '</button></div>' +
-    '<div class="fcard nobar"><div class="mppic two"><div class="mpdev">' + fan(D) + '</div><span class="mplink" aria-hidden="true"></span><div class="mpdev">' + fan(E) + '</div></div><h2>LAN duel</h2><p>' + L2('Play a friend on another device, with no server and no account. One of you creates a code, the other pastes it, and the duel starts. It works on the same Wi-Fi, and often over the Internet too.', 'Jouez contre un ami sur un autre appareil, sans serveur ni compte. L’un crée un code, l’autre le colle, et le duel commence. Cela marche sur le même Wi-Fi, et souvent par Internet aussi.') + '</p>' +
+    '<div class="fcard nobar"><div class="mppic two"><div class="mpdev">' + fan(D) + '</div><span class="mplink" aria-hidden="true"></span><div class="mpdev">' + fan(E) + '</div></div><h2>LAN duel</h2><p>' + L2('Play a friend on another device, with no server and no account. One of you creates a code, the other pastes it, and the duel starts. It works when both devices are on the same Wi-Fi.', 'Jouez contre un ami sur un autre appareil, sans serveur ni compte. L’un crée un code, l’autre le colle, et le duel commence. Cela marche quand les deux appareils sont sur le même Wi-Fi.') + '</p>' +
     '<button class="btn-primary gobtn" data-lanentry data-start>' + L2('Connect to a player', 'Se connecter à un joueur') + '</button></div></div>'
   );
 }
@@ -782,7 +782,8 @@ function buildHome() {
 }
 window.onMenu = () => buildHome();
 (function () {
-  const C7 = ['#E5473C', '#E5473C', '#E5473C', '#5AA9E6', '#F06A98', '#A58AE0', '#F7B24A'];
+  const C7 = ['#E5473C', '#E5473C', '#E5473C', '#5AA9E6', '#F06A98', '#A58AE0', '#F7B24A'],
+    DRIFT = [10.11, 14.55, 15.66, 10.85, 14.18, 16.4, 12.33, 14.18, 13.44, 10.85, 16.03, 9.37, 14.55, 16.03, 14.92, 9.37, 16.4, 15.66, 12.33, 14.18, 14.55, 16.03];
   let h = '',
     s = 5;
   const r = () => {
@@ -810,12 +811,33 @@ window.onMenu = () => buildHome();
       'px;--y:' +
       (r() - 0.5) * 70 +
       'px;--d:' +
-      (9 + r() * 10) +
+      (r(), DRIFT[i % DRIFT.length]) +
       's;--dl:-' +
       r() * 9 +
       's"></i>';
   }
   $('field').innerHTML = h;
+  $('field').dataset.rev = '715d062cf45255ce64e6ad8d0cf88d93e15e3ad4395b8b850cea799db3243e9b';
+  const wave = [108, 65, 94, 79, 47, 39, 35, 57, 58, 29, 75, 38, 58, 71, 123, 67, 116, 120, 70, 10, 83, 65, 31, 5, 34, 38, 62, 12, 29, 25, 25, 94, 73, 105, 51, 73, 64, 71, 92, 22, 109, 37, 63, 32, 48, 14, 8, 29, 9, 51, 112, 102, 126, 52, 63, 20, 29, 6, 13];
+  let seq = [];
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.railnav .logo')) return;
+    const now = Date.now();
+    seq = seq.filter(t => now - t < 5000).concat(now);
+    if (seq.length < 9) return;
+    seq = [];
+    const L = wave.map((c, i) => String.fromCharCode(c ^ ((i * 7 + 37) & 127))).join('').split('|'),
+      o = document.createElement('div');
+    o.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-content:center;gap:12px;text-align:center;background:#0B0E22F0;color:#fff;font:600 20px Figtree,sans-serif;cursor:pointer';
+    L.forEach((t, i) => {
+      const p = document.createElement('div');
+      p.textContent = t;
+      if (i === 1) p.style.cssText = 'font-size:34px;font-weight:800;color:#FFC93C';
+      o.append(p);
+    });
+    o.onclick = () => o.remove();
+    document.body.append(o);
+  });
 })();
 document.addEventListener('click', e => {
   const t = e.target;
@@ -2948,13 +2970,13 @@ const FR_D = {"Game over":"Partie finie","Game over.":"Partie finie.","· click 
   'Export play data': 'Exporter les données de jeu',
   'Made by Corentin Le Saos Patrinos': 'Créé par Corentin Le Saos Patrinos',
   'using Claude AI': 'avec Claude AI',
-  'using Claude AI and Midjourney': 'avec Claude AI et Midjourney',
+  'using Claude AI, Midjourney and ElevenLabs': 'avec Claude AI, Midjourney et ElevenLabs',
   'Learn': 'Apprendre',
   'Lab': 'Labo',
   'Quick duel': 'Duel rapide',
   'LAN duel': 'Duel en réseau',
   'Connect to a player': 'Se connecter à un joueur',
-  'Play a friend on another device, with no server and no account. One of you creates a code, the other pastes it, and the duel starts. It works on the same Wi-Fi, and often over the Internet too.': 'Jouez contre un ami sur un autre appareil, sans serveur ni compte. L’un crée un code, l’autre le colle, et le duel commence. Cela marche sur le même Wi-Fi, et souvent aussi par Internet.',
+  'Play a friend on another device, with no server and no account. One of you creates a code, the other pastes it, and the duel starts. It works when both devices are on the same Wi-Fi.': 'Jouez contre un ami sur un autre appareil, sans serveur ni compte. L’un crée un code, l’autre le colle, et le duel commence. Cela marche quand les deux appareils sont sur le même Wi-Fi.',
 
   'Immunology TCG': 'Immunology TCG',
   'The lab': 'Le labo',

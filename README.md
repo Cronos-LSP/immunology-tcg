@@ -127,7 +127,7 @@ These ideas come from a review of how to make the game more fun. Some are built 
 
 ### Credits and data
 
-Made with Claude AI and Midjourney, for teaching purposes. The game can send anonymous play statistics to help balance the cards, only if you agree on the first launch. You can say no and play the same.
+Made with Claude AI, Midjourney and ElevenLabs, for teaching purposes. The game can send anonymous play statistics to help balance the cards, only if you agree on the first launch. You can say no and play the same.
 
 
 ---
@@ -237,4 +237,4 @@ Ces idées viennent d'une réflexion sur la façon de rendre le jeu plus amusant
 
 ### Crédits et données
 
-Réalisé avec Claude AI et Midjourney, à des fins pédagogiques. Le jeu peut envoyer des statistiques de jeu anonymes pour aider à équilibrer les cartes, uniquement si vous l'acceptez au premier lancement. Vous pouvez refuser et jouer normalement.
+Réalisé avec Claude AI, Midjourney et ElevenLabs, à des fins pédagogiques. Le jeu peut envoyer des statistiques de jeu anonymes pour aider à équilibrer les cartes, uniquement si vous l'acceptez au premier lancement. Vous pouvez refuser et jouer normalement.

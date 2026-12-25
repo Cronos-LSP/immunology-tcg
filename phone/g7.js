@@ -5165,6 +5165,8 @@ FR_RX.push(
   ['^(.+): choose an attack\\.?$', '$1 : choisissez une attaque'],
   ['^(.+): choose its attack\\.$', '$1 : choisissez son attaque.'],
   ['^(.+): choose a mode$', '$1 : choisissez un mode'],
+  ['^ · need (\\d+) more AP$', ' · il manque $1 PA'],
+  ['^· need (\\d+) more AP$', '· il manque $1 PA'],
   ['^(\\d+) modes, use one$', '$1 modes, utilisez-en un'],
   ['^You have (\\d+) AP$', 'Vous avez $1 PA'],
   ['^(\\d+) AP$', '$1 PA'],
@@ -6316,8 +6318,8 @@ function trLog(l) {
     ],
     "3": [
      "Plasma cell",
-     "IgG1",
-     "Opsonization*2"
+     "IgG1*2",
+     "IgM*3"
     ],
     "4": [
      "Autoimmune haemolytic anaemia (AIHA)*2",
@@ -7008,8 +7010,8 @@ const CAMP24 = {
     ],
     "3": [
      "Plasma cell",
-     "IgG1",
-     "Opsonization*2"
+     "IgG1*2",
+     "IgM*3"
     ],
     "4": [
      "Autoimmune haemolytic anaemia (AIHA)*2",
@@ -7103,7 +7105,7 @@ UNL24.road = {
   'B/Th2/Tfh': {
     win: {
       1: ['Plasmablast', 'IgM*2', 'C3b', 'Subcapsular sinus macrophage', 'Allergic rhinitis (hay fever)*2'],
-      3: ['Candida albicans', 'Plasma cell', 'IgG1', 'Opsonization*2', 'C1q', 'Staphylococcus aureus', 'Autoimmune haemolytic anaemia (AIHA)*2'],
+      3: ['Candida albicans', 'Plasma cell', 'IgG1*2', 'IgM*3', 'C1q', 'Staphylococcus aureus', 'Autoimmune haemolytic anaemia (AIHA)*2'],
       5: ['Influenza A (seasonal)', 'Follicular dendritic cell', 'Plasma cell*3', 'Plasmablast*3', 'IgM*3', 'IgG1*3', 'C3b*2', 'Membrane attack complex', 'Long-lived plasma cell'],
       6: ['Streptococcus pneumoniae', 'Membrane attack complex*2', 'IgG3'],
       7: ['SARS-CoV-2', 'IgA*2'],
@@ -17779,7 +17781,8 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
       const n = Math.max(0, (c.bsl || 1) - 1);
       return 'BSL ' + c.bsl + ' · ' + (n ? T('discard ' + n + (n > 1 ? ' cards' : ' card'), 'défausser ' + n) : T('free', 'gratuit'));
     }
-    return c.ap ? c.ap + ' AP' : T('free', 'gratuit');
+    const v = G && ME != null && G.p[ME] && G.p[ME].hand.includes(c) ? costOf(G, ME, c) : c.ap;
+    return v ? v + ' AP' : T('free', 'gratuit');
   }
   const gk = t => String(t).replace(/IFN-a\/b/g, 'IFN-α/β').replace(/IFN-g\b/g, 'IFN-γ').replace(/IL-1b\b/g, 'IL-1β').replace(/TGF-b\b/g, 'TGF-β');
   function cardHTML(id, src) {

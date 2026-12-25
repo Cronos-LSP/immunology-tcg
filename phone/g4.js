@@ -1272,7 +1272,7 @@ function handModes0(g, pi, card) {
   // antibodies / complement
   const attach = (ok, bonus) =>
     mode(
-      'Attach',
+      'Attach to an enemy',
       'eany',
       t => t.att.length < 3 && (!ok || ok(t)),
       t => {
@@ -1507,8 +1507,7 @@ function execMode(g, pi, card, m, target) {
   const p = g.p[pi];
   p.ap -= m.cost;
   tmPlay(g, pi, card, m.cost);
-  if (BFREE && card.sub === 'Antibody' && !p.tb.abfree && p.im.some(x => x.c.tags.has('B cell')))
-    p.tb.abfree = 1;
+  if (card.sub === 'Antibody') p.tb.abfree = 1;
   const k = p.hand.indexOf(card);
   let wasLead = false;
   if (k >= 0) p.hand.splice(k, 1);

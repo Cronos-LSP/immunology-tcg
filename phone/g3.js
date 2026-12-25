@@ -535,7 +535,7 @@ function costOf(g, pi, c) {
   if (c.cat === 'Antibody / complement') {
     if ((p.perm.abred || 0) > 0) a = Math.max(0, a - 1);
   }
-  if (BFREE && c.sub === 'Antibody' && !p.tb.abfree && p.im.some(x => x.c.tags.has('B cell'))) a = 0;
+  if (c.sub === 'Antibody' && !p.tb.abfree && p.im.some(x => PLASMAN.has(x.c.name))) a = 0; // v69 Secretion
   const xv = g.cfg && g.cfg.xv;
   if (xv && xv.t2ap && c.cat === 'Cell' && c.tier === 2) a += xv.t2ap;
   if (xv && xv.t3ap && c.cat === 'Cell' && c.tier === 3) a += xv.t3ap;
@@ -807,20 +807,6 @@ function startTurn(g, pi) {
         hostDown(g, pi, o);
       }
     }
-  if (p.im.some(x => PLASMAN.has(x.c.name))) {
-    const k = p.hand.findIndex(
-      cd =>
-        cd.cat === 'Antibody / complement' &&
-        !['Maternal IgG', 'IVIG', 'Antitoxin', 'Factor H', 'Membrane attack complex', 'C1q'].includes(cd.name)
-    );
-    if (k >= 0) {
-      const t = pickAttachTarget(g, pi, p.hand[k]);
-      if (t) {
-        t.att.push([p.hand.splice(k, 1)[0], pi]);
-        L(g, 'The Plasma cell attaches an antibody for free.');
-      }
-    }
-  }
   if (p.im.some(x => x.c.name === 'Long-lived plasma cell') && !p.used['llpc' + g.t]) {
     p.used['llpc' + g.t] = 1;
     const AB = cd =>

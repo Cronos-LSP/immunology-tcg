@@ -673,8 +673,8 @@ function vTut() {
   if (HS.tab === 'board')
     return (
       h +
-      '<div class="pract"><div class="fcard nobar"><h2>A guided first game</h2><p>A real game against the easiest AI, with a coach card that points at each part of the screen. Nothing you do here counts.</p><ol><li>Your Host and how you win</li><li>Your hand and AP</li><li>Play and evolve a cell</li><li>Attack, then watch the enemy turn</li></ol><span class="grow"></span><div class="row"><button class="btn-primary gobtn" data-hgo="tutorial">Start the practice board</button></div></div>' +
-      '<div class="box tutpic">' + tutBoard() + '<p>' + L2('8 short steps on this board: Host, kills, hand, AP, evolving, attacking, the instruction strip and the enemy turn. About 3 minutes, then you keep playing the game.', '8 étapes courtes sur ce plateau : hôte, éliminations, main, PA, évolution, attaque, la bande d’instructions et le tour adverse. Environ 3 minutes, puis la partie continue.') + '</p></div></div>'
+      '<div class="pract"><div class="fcard nobar"><h2>' + L2('Two guided duels', 'Deux duels guidés') + '</h2><p>' + L2('Théo explains the cards while you play, one move at a time. The first duel shows how to play. The second one adds dangerous Pathogens, Guard and the small cards.', 'Théo explique les cartes pendant que vous jouez, un coup à la fois. Le premier duel montre comment jouer. Le deuxième ajoute les pathogènes dangereux, la Garde et les petites cartes.') + '</p><ol><li>Your Host and how you win</li><li>Your hand and AP</li><li>Play and evolve a cell</li><li>Attack, then watch the enemy turn</li></ol><span class="grow"></span><div class="row"><button class="btn-primary gobtn" data-les="mon">' + L2('First duel', 'Premier duel') + '</button><button class="btn-primary gobtn" style="background:none;color:#fff;border:2px solid #FFD35A;box-shadow:none" data-les="wed">' + L2('Second duel', 'Deuxième duel') + '</button></div></div>' +
+      '<div class="box tutpic">' + tutBoard() + '<p>' + L2('The numbers show where each step happens. About 3 minutes per duel. You can stop the explanations at any time.', 'Les numéros montrent où se passe chaque étape. Environ 3 minutes par duel. Vous pouvez arrêter les explications à tout moment.') + '</p></div></div>'
     );
   const L = PLAYDECKS(),
     k = L.includes(HS.deck) ? HS.deck : L[0],
@@ -18020,7 +18020,7 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
       '<div class="obcard" data-s="2"><div class="obtag"><span class="obchip">Beta</span></div>' +
       '<h2>' + T2('How do you want to start?', 'Comment voulez-vous commencer ?') + '</h2>' +
       '<div class="obchoices">' +
-      '<button class="obch pri" data-obstart="tut"><span class="obrec">' + T2('Recommended', 'Recommandé') + '</span><b>' + T2('Start the tutorial', 'Commencer le tutoriel') + '</b><small>' + T2('A real first game, guided step by step · about 3 min', 'Une vraie première partie, guidée pas à pas · environ 3 min') + '</small></button>' +
+      '<button class="obch pri" data-obstart="tut"><span class="obrec">' + T2('Recommended', 'Recommandé') + '</span><b>' + T2('Start the tutorial', 'Commencer le tutoriel') + '</b><small>' + T2('Two short duels, one move at a time · about 3 min each', 'Deux duels courts, un coup à la fois · environ 3 min chacun') + '</small></button>' +
       '<button class="obch" data-obstart="skip"><b>' + T2('Skip to the game', 'Aller directement au jeu') + '</b><small>' + T2('I know card games, let me explore', 'Je connais les jeux de cartes, je préfère explorer') + '</small></button></div>' +
       '<p class="obnote">' + T2('This is a beta: rules and cards can still change. Your progress is saved in this browser.', 'Ceci est une bêta : les règles et les cartes peuvent encore changer. Votre progression est enregistrée dans ce navigateur.') + '</p></div>';
     const s3 =
@@ -18778,7 +18778,7 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
     const p = G.p[A()], mine = S.turn === 0, f = mine ? forecast() : null;
     const lv = (typeof LEVELS !== 'undefined' && LEVELS[CFG.level]) || null;
     const apShow = p.ap;
-    let h = '<div class="aiph"><b>' + t('AI', 'IA') + '</b>' + (lv && CFG.mode !== 'hot' ? '<span>' + esc2(lv.n) + '</span>' : '') + '</div>';
+    let h = '<div class="aiph"><b>' + (window.STORYAI || t('AI', 'IA')) + '</b>' + (lv && CFG.mode !== 'hot' && !window.STORYAI ? '<span>' + esc2(lv.n) + '</span>' : '') + '</div>';
     // AP and hand, side by side
     const gain = f ? Math.max(0, Math.min(8, f.apNext) - Math.min(8, apShow)) : 0;
     h += '<div class="aipg"><div class="aipc1"><div class="aipl">' + t('Action points', 'Points d’action') + '</div><div class="aipap"><span class="aipn">' + apShow + '</span><span class="aipof">' + t('of', 'sur') + ' 8</span></div>' + pips(Math.min(8, apShow), gain) +

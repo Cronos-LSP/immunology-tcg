@@ -197,7 +197,7 @@ window.FX2=FX2;
   /* short label over a card or a Host when one of the new effects lands */
   window.lab58 = (k, txt) => {
     const fx = document.getElementById('fx'), stg = document.getElementById('stage'), hst = k === 'me' || k === 'opp', el = hst ? document.querySelector('#z-' + k + ' > :first-child') : typeof sEl === 'function' ? sEl(k) : null; if (!fx || !stg) return;
-    const r = el ? stageRect(stg, el) : {x: 720, y: k === 'me' ? 560 : 300, h: 0}, d = document.createElement('div'); d.className = 'lab58'; d.textContent = (hst ? (k === 'me' && !HOT ? T('You', 'Vous') : HOT || NET ? G.names[k === 'me' ? ME : 1 - ME] : T('AI', 'IA')) + T(': ', '\u00a0: ') : '') + (/AP$/.test(txt) ? txt.replace(/AP$/, T('AP', 'PA')) : name(txt)); d.style.left = r.x + 'px'; d.style.top = r.y + 'px'; fx.append(d); if (hst) d.style.left = Math.max(r.x, d.offsetWidth / 2 + 14) + 'px'; setTimeout(() => d.remove(), 1500);
+    const r = el ? stageRect(stg, el) : {x: 720, y: k === 'me' ? 560 : 300, h: 0}, d = document.createElement('div'); d.className = 'lab58'; d.textContent = (hst ? (k === 'me' && !HOT ? T('You', 'Vous') : HOT || NET ? G.names[k === 'me' ? ME : 1 - ME] : window.STORYAI || T('AI', 'IA')) + T(': ', '\u00a0: ') : '') + (/AP$/.test(txt) ? txt.replace(/AP$/, T('AP', 'PA')) : name(txt)); d.style.left = r.x + 'px'; d.style.top = r.y + 'px'; fx.append(d); if (hst) d.style.left = Math.max(r.x, d.offsetWidth / 2 + 14) + 'px'; setTimeout(() => d.remove(), 1500);
   };
   const st = document.createElement('style'); st.textContent = `.lab58{position:absolute;translate:-50% -50%;padding:8px 20px;border-radius:24px;background:#14193A;border:2px solid #FFD35A;color:#fff;font:800 24px var(--font-display,system-ui);white-space:nowrap;z-index:60;pointer-events:none;animation:lab58 1.5s both}@keyframes lab58{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.12}25%{scale:1}80%{opacity:1}100%{opacity:0;translate:-50% -90%}}
 .chip.c58{background:#3a3f63;color:#fff}.chip.c58.go{background:var(--action,#FFD35A);color:#241a00}.slot.exh58 .t-art img{filter:grayscale(.85) brightness(.75)}
@@ -1059,3 +1059,237 @@ document.addEventListener('click', e => {
     m();
   };
 }
+
+/* v70: the tutorial is two short guided duels (from the Lab mode). One move at a time; cards are read on a big picture. */
+(function () {
+  const F = () => (typeof LANG !== 'undefined' && LANG === 'fr' ? 1 : 0), q = s => document.querySelector(s);
+  const KIT = {
+    burn: {p1: 'Saccharomyces cerevisiae', c1: 'Monocyte', c2: 'Inflammatory monocyte', t2: 'Macrophage', g: 'Kupffer cell', m: 'IL-1b',
+      mon: {'Saccharomyces cerevisiae': 2, 'Escherichia coli K-12 (lab strain)': 2, 'Monocyte': 3, 'Inflammatory monocyte': 3, 'Neutrophil': 3, 'NK cell': 1, 'Macrophage': 3, 'M1 macrophage': 3},
+      wed: {'Influenza A (seasonal)': 2, 'Saccharomyces cerevisiae': 2, 'Monocyte': 3, 'Inflammatory monocyte': 2, 'Neutrophil': 2, 'Kupffer cell': 2, 'Macrophage': 3, 'M1 macrophage': 2, 'IL-1b': 2}}
+  };
+  const HANDS = {
+    mon: K => [[K.p1, K.c1, K.c2, K.t2, K.c1, K.c2], ['Escherichia coli K-12 (lab strain)', 'Naive B cell', 'Naive CD4 T cell', 'Naive B cell', 'Saccharomyces cerevisiae', 'Naive CD4 T cell']],
+    wed: K => [['Influenza A (seasonal)', K.g, K.c1, K.m, K.t2, K.c2], ['Escherichia coli K-12 (lab strain)', 'Naive B cell', 'Naive CD4 T cell', 'Tfh cell', 'IgM', 'Naive B cell']]
+  };
+  const nm = n => (C[n] ? TXT59[F() ? 'fr' : 'en'][C[n].id][0] : n);
+  // zones of a card face, in the face's own 420 x 650 units: [x, y, w, h]
+  const Z = {
+    name: () => [2, 168, 78, 480], cost: () => [2, 6, 78, 96], fam: () => [2, 108, 78, 52], tier: () => [2, 158, 78, 50], hp: () => [334, 6, 80, 288], from: () => [86, 10, 200, 64],
+    text: n => { const h = SPN.sizeOf(C[n], F() ? 'fr' : 'en')[1]; return [86, 650 - h - 4, 330, h]; }
+  };
+  const T1 = (n, l) => ({z: n, t: l});
+  const me = () => G.p[0], inHand = n => me().hand.some(c => c.name === n), hs = n => '#hand [data-id="' + C[n].id + '"]';
+  const ready = () => [...document.querySelectorAll('#stage #z-me .slot[data-inst]')].filter(e => e.querySelector('.tag.ready'));
+  const on = n => me().im.some(x => x.c.name === n);
+  const cntH = n => me().hand.filter(c => c.name === n).length;
+  const atkN = () => (G.tm ? G.tm[0].atk : 0);
+  const pdStep = (n, t) => ({turn: 1, move: t, done: () => me().pd.length >= 1, can: () => inHand(n) || S.pending || S.discard, pulse: () => [hs(n), '#hand .hand-slot.k-pd']});
+  const cellStep = (a, b, t) => ({turn: 1, move: t, done: () => me().im.length >= 2 || (me().tb.newc || 0) >= 2, can: () => me().im.length < 4 && me().hand.some(c => c.tier === 1), pulse: () => [me().im.some(x => x.c.name === a) ? hs(b) : hs(a), hs(b), hs(a)]});
+  const endStep = (turn, t) => ({turn, move: t, done: () => S.turn === 1, can: () => { try { ENDWARN = {g: G, t: G.t, ap: -1}; } catch (e) {} return true; }, pulse: () => ['#endturn']});
+  const STEPS = {
+    mon: K => [
+      {turn: 1, say: ['Hi, I’m Théo. I work in an immunology lab, and I make cards. You play, I explain. One move at a time.', 'Salut, moi c’est Théo. Je travaille dans un labo d’immunologie, et je fabrique des cartes. Tu joues, j’explique. Un coup à la fois.']},
+      {turn: 1, sel: '[data-host="me"]', say: ['This is your Host. It is the body you protect. If it falls to zero, you lose.', 'Voici ton hôte. C’est le corps que tu protèges. S’il tombe à zéro, tu perds.']},
+      {turn: 1, sel: '[data-host="opp"]', say: ['This one is mine. Same rule. But there is a faster way: destroy 2 of my Pathogens, and you win.', 'Celui-là est à moi. Même règle. Mais il y a plus rapide : détruis 2 de mes pathogènes, et tu gagnes.']},
+      {turn: 1, card: K.p1, beats: [
+        T1('name', ['Now, how to read a card. Red side: this is a Pathogen. It attacks my Host for you.', 'Maintenant, comment lire une carte. Côté rouge : c’est un pathogène. Il attaque mon hôte pour toi.']),
+        T1('cost', ['BSL is how dangerous it is. BSL 1: you can play it for free.', 'Le BSL, c’est son danger. BSL 1 : tu peux le jouer gratuitement.']),
+        T1('hp', ['Its health. At zero, it is destroyed.', 'Ses points de vie. À zéro, il est détruit.']),
+        T1('text', ['Its attacks: the name, the price, and the damage in big. The red word is a special power. Read it, it is always useful.', 'Ses attaques : le nom, le prix, et les dégâts en gros. Le mot en rouge est un pouvoir spécial. Lis-le, c’est toujours utile.'])]},
+      pdStep(K.p1, ['Click <b>' + nm(K.p1) + '</b> in your hand.', 'Clique sur <b>' + nm(K.p1) + '</b> dans ta main.']),
+      {turn: 1, card: K.c1, beats: [
+        T1('cost', ['An immune cell. Your defence. At the top: its price in AP, the action points. Zero: it is free.', 'Une cellule immunitaire. Ta défense. En haut : son prix en PA, les points d’action. Zéro : c’est gratuit.']),
+        T1('hp', ['Its health, like before.', 'Ses points de vie, comme tout à l’heure.']),
+        T1('text', ['Its attack: 1 AP to use it, and the big number is the damage.', 'Son attaque : 1 PA pour l’utiliser, et le grand chiffre, ce sont les dégâts.']),
+        T1('fam', ['The badges under the price can wait. One thing at a time.', 'Les badges sous le prix, on verra plus tard. Une chose à la fois.'])]},
+      cellStep(K.c1, K.c2, ['Place 2 cells: <b>' + nm(K.c1) + '</b>, then <b>' + nm(K.c2) + '</b>. It is 2 new cells per turn, never more.', 'Pose 2 cellules : <b>' + nm(K.c1) + '</b>, puis <b>' + nm(K.c2) + '</b>. C’est 2 nouvelles cellules par tour, jamais plus.']),
+      endStep(1, ['Your cells need one turn before they attack. Press <b>End turn</b>.', 'Tes cellules ont besoin d’un tour avant d’attaquer. Appuie sur <b>Fin du tour</b>.']),
+      {turn: 2, sel: '[data-pips="me"]', say: ['Your action points. You get some every turn. What you don’t spend, you keep.', 'Tes points d’action. Tu en gagnes à chaque tour. Ceux que tu ne dépenses pas, tu les gardes.']},
+      {turn: 2, card: K.t2, need: K.t2, beats: [
+        T1('fam', ['Now the badges. This one is the lineage: the family of the cell.', 'Maintenant, les badges. Celui-ci, c’est la lignée : la famille de la cellule.']),
+        T1('tier', ['Two black dots: Tier 2. A cell that has grown up. You can’t put it on an empty place.', 'Deux points noirs : palier 2. Une cellule qui a grandi. Tu ne peux pas la poser sur une place vide.']),
+        T1('from', ['And this badge says which cell it grows from. Here, a cell of this family with one dot. You have one on the board.', 'Et ce badge dit de quelle cellule elle vient. Ici, une cellule de cette famille avec un seul point. Tu en as une sur le plateau.']),
+        T1('text', ['More damage. That’s why we let cells grow up.', 'Plus de dégâts. C’est pour ça qu’on laisse grandir les cellules.'])]},
+      {turn: 2, move: ['Evolve it. Click <b>' + nm(K.t2) + '</b>, then the cell that lights up.', 'Fais-la évoluer. Clique sur <b>' + nm(K.t2) + '</b>, puis sur la cellule qui s’allume.'], done: () => on(K.t2), can: () => inHand(K.t2) && me().ap >= 2 && me().im.some(x => x.c.tier === 1), pulse: () => [hs(K.t2)]},
+      {turn: 2, move: ['Attack. Click a cell marked <b>Ready</b>, choose its attack, then my Pathogen.', 'Attaque. Clique sur une cellule marquée <b>Prête</b>, choisis son attaque, puis mon pathogène.'], atk: 1, can: () => me().ap >= 1 && ready().length > 0, pulse: () => { const a = ready(), t = a.filter(e => e.innerHTML.indexOf(C[K.t2].id) >= 0), m = a.filter(e => !e.classList.contains('k-P')); return t.length ? t : m.length ? m : a; }},
+      endStep(2, ['Good. If you have points left, attack again. Then press <b>End turn</b>.', 'Bien. S’il te reste des points, attaque encore. Puis appuie sur <b>Fin du tour</b>.']),
+      {turn: 3, say: ['You know enough to beat me. So now I stop helping.', 'Tu en sais assez pour me battre. Alors maintenant, j’arrête de t’aider.'], last: 1}
+    ],
+    wed: K => [
+      {turn: 1, say: ['Three new things now: dangerous Pathogens, Guard, and the small cards.', 'Trois nouveautés maintenant : les pathogènes dangereux, la Garde, et les petites cartes.']},
+      {turn: 1, card: 'Influenza A (seasonal)', beats: [
+        T1('cost', ['BSL 2. More dangerous than your yeast.', 'BSL 2. Plus dangereux que ta levure.']),
+        T1('from', ['So it has a price: you discard 1 card from your hand to play it.', 'Donc il a un prix : tu défausses 1 carte de ta main pour le jouer.']),
+        T1('text', ['But look at the free attack. 15 to my Host, every turn. It’s worth it.', 'Mais regarde l’attaque gratuite. 15 à mon hôte, à chaque tour. Ça vaut le coup.'])]},
+      pdStep('Influenza A (seasonal)', ['Click <b>Influenza A</b>. Then choose the card you discard: <b>' + nm(K.c2) + '</b> is fine.', 'Clique sur <b>' + nm('Influenza A (seasonal)') + '</b>. Puis choisis la carte à défausser : <b>' + nm(K.c2) + '</b>, par exemple.']),
+      cellStep(K.g, K.c1, ['Place 2 cells: <b>' + nm(K.g) + '</b>, then <b>' + nm(K.c1) + '</b>.', 'Pose 2 cellules : <b>' + nm(K.g) + '</b>, puis <b>' + nm(K.c1) + '</b>.']),
+      endStep(1, ['Same as before. Press <b>End turn</b>.', 'Comme tout à l’heure. Appuie sur <b>Fin du tour</b>.']),
+      {turn: 2, card: K.g, beats: [
+        T1('text', ['Guard. It costs 1 AP. Your Host heals 10, and my attacks must hit this cell first.', 'La Garde. Elle coûte 1 PA. Ton hôte récupère 10, et mes attaques doivent d’abord toucher cette cellule.']),
+        T1('hp', ['Good health: that’s why this one makes a good shield.', 'Beaucoup de points de vie : c’est pour ça qu’elle fait un bon bouclier.'])]},
+      {turn: 2, move: ['Click your <b>' + nm(K.g) + '</b>, then choose <b>Guard</b>.', 'Clique sur <b>' + nm(K.g) + '</b> sur le plateau, puis choisis <b>Garde</b>.'], guard: 1, done: () => me().im.some(x => x.c.name === K.g && x.fl && (x.fl.guard || x.fl.att === G.t)), can: () => on(K.g) && me().ap >= 1, pulse: () => { const r = ready(), g = r.filter(e => e.innerHTML.indexOf(C[K.g].id) >= 0); return g.length ? g : r; }},
+      {turn: 2, card: K.m, need: K.m, beats: [
+        T1('fam', [K.m === 'IgM' ? 'A small card: an antibody. No health, no dots.' : 'A small card: a cytokine, a signal between cells. No health, no dots.', K.m === 'IgM' ? 'Une petite carte : un anticorps. Pas de points de vie, pas de palier.' : 'Une petite carte : une cytokine, un signal entre cellules. Pas de points de vie, pas de palier.']),
+        T1('text', [K.m === 'IgM' ? 'You attach it to a card, mine or yours. The text says what it does in each case.' : 'You play it once, it does what the text says, and it is gone.', K.m === 'IgM' ? 'Tu l’attaches à une carte, à moi ou à toi. Le texte dit ce qu’elle fait dans chaque cas.' : 'Tu la joues une fois, elle fait ce que dit le texte, et elle disparaît.'])]},
+      {turn: 2, move: ['Click <b>' + nm(K.m) + '</b>, then follow the message in the middle.', 'Clique sur <b>' + nm(K.m) + '</b>, puis suis le message au milieu.'], mol: 1, done: () => cntH(K.m) < L.cur.m0 && !S.pending, can: () => inHand(K.m) && me().ap >= C[K.m].ap, pulse: () => [hs(K.m)]},
+      endStep(2, ['Attack if you can. Then press <b>End turn</b>.', 'Attaque si tu peux. Puis appuie sur <b>Fin du tour</b>.']),
+      {turn: 3, say: ['That’s all I know. Almost. The rest is written on the cards.', 'C’est tout ce que je sais. Presque. Le reste est écrit sur les cartes.'], last: 1}
+    ]
+  };
+  const PIC = (document.documentElement.classList.contains('phone') || /\/phone\//.test(location.pathname) ? '../' : '') + 'art/theo.webp';
+  const PHONE = /^\.\./.test(PIC), tap = t => (PHONE ? t.replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap').replace(/\bClique\b/g, 'Touche').replace(/\bclique\b/g, 'touche').replace(/\b(Touche|touche) sur /g, '$1 ').replace('puis sur la cellule', 'puis la cellule') : t);
+  const L = window.LESSON = {cur: null};
+  // ------------------------------------------------------------------ look
+  const st = document.createElement('style');
+  st.textContent = '#strip:has(.ropt){z-index:90}body.leson #obtip{display:none!important}#les{position:fixed;inset:0;z-index:8500;display:none;font-family:Figtree,sans-serif;pointer-events:none}#les.talk{display:block;pointer-events:auto;cursor:pointer}#les.mv{display:block}' +
+    '#les .ring{position:absolute;display:none;border:3px solid #FFD35A;border-radius:14px;box-shadow:0 0 0 200vmax rgba(8,10,18,.62)}#les.full{background:rgba(8,10,18,.74)}' +
+    '#les .th{position:absolute;right:3vw;bottom:0;height:82vh;max-width:46vw;object-fit:contain;object-position:bottom;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}#les.talk:not(.full) .th{height:58vh}#les.mv .th,#les.mv .bb{display:none}' +
+    '#les .cd{position:absolute;left:18vw;top:3vh;height:68vh;aspect-ratio:420/650;border-radius:2.2vh;overflow:hidden;display:none;box-shadow:0 20px 50px rgba(0,0,0,.6)}#les.full .cd{display:block}#les .cd svg{width:100%;height:100%;display:block}' +
+    '#les .cd i{position:absolute;border:3px solid #FFD35A;border-radius:1.2vh;box-shadow:0 0 0 100vmax rgba(6,8,14,.66);transition:all .35s ease}' +
+    '#les .bb{position:absolute;left:4vw;right:4vw;bottom:3vh;background:rgba(28,35,48,.975);border:2px solid rgba(255,255,255,.22);border-radius:0 18px 18px 18px;padding:2.4vh 3vw 2.2vh;min-height:11vh;color:#fff;font-size:max(16px,2.6vh);line-height:1.32}' +
+    '#les .bb b.n,#les .mvb b.n{position:absolute;left:-2px;bottom:100%;background:#F2A24E;color:#2a1d05;padding:1vh 2.6vh .8vh;border-radius:12px 12px 0 0;font:700 max(14px,2.4vh)/1 Bricolage Grotesque,Figtree,sans-serif}' +
+    '#les .bb .nx{position:absolute;right:2vw;bottom:1.1vh;color:#FFD35A;font-size:max(12px,1.8vh);font-weight:700}#les .bb .tx{display:block;padding-right:9vw}' +
+    '#les .mvb{display:none;position:absolute;left:max(.8vw,6px);bottom:2.5vh;width:max(21.5vw,185px);background:rgba(28,35,48,.97);border:2px solid #F2A24E;border-radius:0 16px 16px 16px;color:#fff;padding:1.8vh 1.4vw;font-size:max(13px,2.25vh);line-height:1.35;pointer-events:auto}#les.mv .mvb{display:block}#les .mvb .tx b{color:#FFD35A}' +
+    '#les .mvb .av{position:absolute;right:0;bottom:100%;width:11vh;height:11vh;border-radius:50% 50% 0 0;object-fit:cover;object-position:50% 0;overflow:hidden}' +
+    '#les .st{display:inline-block;margin-top:1.2vh;background:none;border:0;padding:4px 0;color:#aeb6c8;font:600 max(12px,1.7vh) Figtree;text-decoration:underline;cursor:pointer;pointer-events:auto}' +
+    '.lespulse{outline:4px solid #FFD35A!important;outline-offset:3px;border-radius:12px;animation:lesp 1.1s ease-in-out infinite}@keyframes lesp{50%{outline-color:rgba(255,211,90,.25)}}' +
+    '#les.phone .mvb{left:auto;right:6px;width:calc(26vw - 12px);bottom:6px;padding:8px 10px;font-size:12.5px;line-height:1.25;border-radius:12px}#les.phone .mvb .av,#les.phone .mvb b.n{display:none}#les.phone .st{margin-top:3px;font-size:11px;padding:2px 0}#les.phone.play .mvb .st,#les.phone.play .mvb br{display:none}' +
+    '@media (orientation:portrait){#les .cd{left:5vw;top:5vh;height:auto;width:52vw}#les .th{height:52vh;right:-6vw;max-width:62vw}#les .bb{font-size:17px}#les .mvb{left:8px;right:8px;width:auto;top:auto;bottom:10px;font-size:15px;padding:10px 12px}}';
+  document.head.appendChild(st);
+  const box = document.createElement('div'); box.id = 'les';
+  box.innerHTML = '<div class="ring"></div><img class="th" alt=""><div class="cd"></div><div class="bb"><b class="n">Théo</b><span class="tx"></span><span class="nx"></span></div><div class="mvb"><b class="n">Théo</b><img class="av" alt=""><span class="tx"></span><br><button class="st" data-lesstop></button></div>';
+  document.body.appendChild(box);
+  const unpulse = () => document.querySelectorAll('.lespulse').forEach(e => e.classList.remove('lespulse'));
+  const hide = () => { box.className = ''; unpulse(); if (L.cur) L.cur.shown = ''; };
+  L.end = () => { document.body.classList.remove('leson'); hide(); L.cur = null; };
+  L.begin = s => {
+    L.end();
+    if (!s.lesson) return;
+    const K = KIT.burn;
+    CFG.youList = []; for (const [n, k] of Object.entries(K[s.lesson])) for (let i = 0; i < k; i++) if (C[n]) CFG.youList.push(C[n]);
+    document.body.classList.add('leson');
+    L.cur = {id: s.lesson, K, i: 0, b: 0, shown: '', steps: STEPS[s.lesson](K), said: s, a0: 0, wait: 0};
+    box.querySelectorAll('img').forEach(im => { im.src = PIC; });
+    q('#les .st').textContent = F() ? 'Je connais, arrête la leçon' : 'I know this, stop the lesson';
+    q('#les .nx').textContent = F() ? 'Continuer ▸' : 'Continue ▸';
+  };
+  const _ng = newGame;
+  newGame = function (d0, d1, first, cfg) {
+    const g = _ng.call(this, d0, d1, L.cur ? 0 : first, cfg);
+    if (L.cur) HANDS[L.cur.id](L.cur.K).forEach((names, i) => {
+      const p = g.p[i], n0 = p.hand.length; p.deck.push(...p.hand); p.hand = [];
+      for (const n of names) { let k = -1; p.deck.forEach((c, j) => { if (c.name === n) k = j; }); if (k >= 0) p.hand.push(p.deck.splice(k, 1)[0]); }
+      shuffle(p.deck);
+      while (p.hand.length < Math.min(n0, 6)) p.hand.push(p.deck.pop());
+      if (g.tm && g.tm[i]) g.tm[i].open = p.hand.map(c => c.name);
+    });
+    return g;
+  };
+  const _sm = showMull; showMull = function (pi, done) { return L.cur ? done() : _sm.apply(this, arguments); };
+  const _am = aiMulligan; aiMulligan = function () { return L.cur ? undefined : _am.apply(this, arguments); };
+  const step = () => L.cur && L.cur.steps[L.cur.i];
+  const next = () => { const c = L.cur; c.i++; c.b = 0; c.shown = ''; const s = step(); if (s && s.atk) c.a0 = atkN(); if (s && s.mol) c.m0 = cntH(c.K.m); if (!s) L.end(); };
+  function draw() {
+    const c = L.cur, s = step(), f = F(), ring = q('#les .ring');
+    unpulse(); ring.style.display = 'none';
+    if (s.move) { box.className = 'mv'; q('#les .mvb .tx').innerHTML = tap(s.move[f]); box.classList.toggle('phone', PHONE); return; }
+    const b = s.beats && s.beats[c.b];
+    box.className = 'talk' + (s.card || !s.sel ? ' full' : '');
+    q('#les .bb .tx').textContent = (b ? b.t : s.say)[f];
+    const cd = q('#les .cd');
+    if (b) {
+      if (cd.dataset.n !== s.card + f) { cd.dataset.n = s.card + f; cd.innerHTML = SVGS[C[s.card].id] + '<i></i>'; }
+      const z = Z[b.z](s.card), i = cd.querySelector('i');
+      i.style.cssText = 'left:' + z[0] / 4.2 + '%;top:' + z[1] / 6.5 + '%;width:' + z[2] / 4.2 + '%;height:' + z[3] / 6.5 + '%';
+      cd.style.visibility = '';
+    } else cd.style.visibility = 'hidden';
+    if (s.sel) { const e = q('#stage ' + s.sel); if (e) { const r = e.getBoundingClientRect(); ring.style.cssText = 'display:block;left:' + (r.left - 8) + 'px;top:' + (r.top - 8) + 'px;width:' + (r.width + 10) + 'px;height:' + (r.height + 10) + 'px'; } }
+  }
+  function pulse(list) {
+    unpulse();
+    let els = [...document.querySelectorAll('#stage #z-opp .valid.k-P')];
+    if (!els.length) els = [...document.querySelectorAll('#stage .valid')];
+    if (step().mol) { const w = els.filter(e => e.innerHTML.indexOf(C[L.cur.K.c1].id) >= 0); if (w.length) els = w; }
+    { const b = document.querySelector('.prplay'); if (b && b.offsetParent && !S.discard) return b.classList.add('lespulse'); }
+    if (S.discard) { const d = S.discard, w = L.cur.K.c2; els = d.chosen.length < d.need ? [...document.querySelectorAll(hs(w))].slice(0, 1) : []; }
+    if (!els.length) { const o = [...document.querySelectorAll('#stage .ropt:not(.ghost)')], gd = e => /Guard|Garde/.test(e.textContent), bc = e => /B cell|cellule B/i.test(e.textContent), f = o.filter(step().guard ? gd : step().mol && L.cur.K.m === 'IgM' ? bc : e => !gd(e)); els = f.length ? f : o; }
+    if (!els.length) for (const s of list) { els = typeof s === 'string' ? [...document.querySelectorAll(s)].slice(0, 1) : [s]; if (typeof s !== 'string') els = list.filter(x => typeof x !== 'string'); if (els.length) break; }
+    els.forEach(e => e.classList.add('lespulse'));
+  }
+  function tick() {
+    const c = L.cur; if (!c || !G || !G.p) return;
+    if (G.over) return L.end();
+    const turn = G.p[0].turn || 0;
+    while (step() && step().turn < Math.min(turn, 3)) next();
+    const s = step(); if (!s) return;
+    const busy = S.turn === 1 || S.busy || (typeof FXN !== 'undefined' && FXN) || (typeof MULL !== 'undefined' && MULL) || turn < s.turn;
+    if (busy) { c.wait = 0; return hide(); }
+    if (++c.wait < 3) return; // let the last animation finish
+    if (s.move) {
+      if (s.atk ? atkN() > c.a0 : s.done()) { next(); c.wait = 0; return hide(); }
+      if (!s.can() && !S.sel && !S.pending && !S.discard) return next();
+    } else if (s.need && !inHand(s.need)) return next();
+    const key = c.i + '.' + c.b;
+    if (c.shown !== key) { draw(); c.shown = key; }
+    if (s.move) {
+      if (PHONE) { // first tap reads the card, the button plays it
+        const b = q('.prplay'), p = !!(b && b.offsetParent && !S.discard);
+        if (p !== box.classList.contains('play')) { box.classList.toggle('play', p); q('#les .mvb .tx').innerHTML = p ? ['Now tap <b>Play this card</b>.', 'Maintenant, touche <b>Jouer cette carte</b>.'][F()] : tap(s.move[F()]); }
+      }
+      pulse(s.pulse());
+    }
+  }
+  setInterval(tick, 200);
+  const go = () => { const c = L.cur, s = step(); if (!c || !s || s.move || !box.classList.contains('talk')) return false; if (s.beats && c.b < s.beats.length - 1) { c.b++; c.shown = ''; tick(); return true; } if (s.last) { const sp = c.said; L.end(); return true; } next(); hide(); if (L.cur) L.cur.wait = 2; tick(); return true; };
+  box.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-lesstop]')) return L.end(); go(); });
+  document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && box.classList.contains('talk')) { e.preventDefault(); e.stopPropagation(); go(); } }, true);
+  addEventListener('resize', () => { if (L.cur) L.cur.shown = ''; });
+  // ------------------------------------------------------------------ the two duels
+  const T = (e, f) => (F() ? f : e), ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const FOE = {
+    mon: {ai: {'Naive CD4 T cell': 3, 'Naive B cell': 3, 'Escherichia coli K-12 (lab strain)': 2, 'Saccharomyces cerevisiae': 2}, cfg: {host: [400, 250], win: [2, 4]}},
+    wed: {ai: {'Naive CD4 T cell': 3, 'Naive B cell': 3, 'Tfh cell': 2, 'IgM': 2, 'Escherichia coli K-12 (lab strain)': 2, 'Saccharomyces cerevisiae': 2, 'Influenza A (seasonal)': 1}, cfg: {host: [400, 300], win: [3, 4]}}
+  };
+  const at = () => (ls.get('tcg_lesson') === '1' ? 'wed' : 'mon'); // the lesson that comes next
+  const _menu = window.onMenu;
+  L.start = function (id) {
+    const w = q('#obwel'); if (w) w.remove();
+    if (window.OB) { OB.welcomeOpen = false; if (OB.tut && OB.endTutorial) OB.endTutorial(false); }
+    ls.set('tcg_welcome_v1', '1');
+    if (CFG._lvl == null) CFG._lvl = CFG.level;
+    if (CFG._you == null) CFG._you = CFG.you;
+    const f = FOE[id];
+    CFG.m24 = null; CFG.s24 = null; CFG.run = null; CFG.mission = null;
+    CFG.you = 'Myeloid tank'; CFG.mode = 'ai'; CFG.level = 'student'; CFG.tutorial = true; window.OB_TUT = true;
+    CFG.aiList = []; for (const [n, k] of Object.entries(f.ai)) for (let i = 0; i < k; i++) CFG.aiList.push(C[n]);
+    CFG.cfg = Object.assign({}, f.cfg);
+    L.id = id; window.STORYAI = 'Théo';
+    L.begin({lesson: id});
+    newGameFromCfg();
+    CFG.cfg = null; CFG.youList = null; CFG.aiList = null;
+    const b = $('tbadge'); if (b) b.style.display = 'none';
+  };
+  startTutorial = function () { L.start('mon'); };
+  const _nc = newGameFromCfg;
+  newGameFromCfg = function () { if (!CFG.tutorial) { window.STORYAI = null; L.id = null; if (L.cur) L.end(); } return _nc.apply(this, arguments); };
+  window.onMenu = function () { L.end(); window.STORYAI = null; window.OB_TUT = false; CFG.tutorial = false; return _menu.apply(this, arguments); };
+  if (typeof BENCH === 'object' && BENCH.intro) { const _in = BENCH.intro; BENCH.intro = function (done) { return L.cur ? done && done() : _in.apply(this, arguments); }; }
+  const _oh = overHTML;
+  overHTML = function () {
+    let h = _oh();
+    if (!CFG.tutorial || !L.id || NET || HOT) return h;
+    const one = L.id === 'mon'; ls.set('tcg_lesson', one && ls.get('tcg_lesson') !== '2' ? '1' : '2');
+    const lost = !(G.over && G.over[0] === 0);
+    h = h.replace(/<p class="obnext">[\s\S]*?<\/p>/, '<p class="obnext">' + (one ? T('First duel done. The second one shows Guard and the small cards.', 'Premier duel terminé. Le deuxième montre la Garde et les petites cartes.') : T('You know the rules. The Campaign teaches the rest, one mission at a time.', 'Vous connaissez les règles. La Campagne vous apprend la suite, une mission à la fois.')) + '</p>');
+    h = h.replace(/<button class="btn-primary" data-obcamp>[\s\S]*?<\/button>/, (lost ? '<button class="btn-outline" data-les="' + L.id + '">' + T('Try again', 'Réessayer') + '</button>' : '') +
+      (one ? '<button class="btn-primary" data-les="wed">' + T('Next: second duel ▶', 'Ensuite : deuxième duel ▶') + '</button>' : '<button class="btn-primary" data-obcamp>' + T('Next: the Campaign ▶', 'Ensuite : la Campagne ▶') + '</button>'));
+    return h.replace(/The AI wins/g, 'Théo wins').replace(/L['’]IA gagne/g, 'Théo gagne');
+  };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-les]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const o = $('over'); if (o) { o.style.display = 'none'; o.classList.remove('show', 'on'); } L.start(b.dataset.les); }, true);
+  // home button after the first duel, and the Tutorial page
+  const _bl = buildLanding;
+  const second = () => { if (at() !== 'wed') return; const b = q('#col .landing .obcta'); if (b) b.outerHTML = '<button class="obcta" data-les="wed"><span>' + T('Tutorial', 'Tutoriel') + '</span><b>' + T('Play the second duel', 'Jouer le deuxième duel') + '</b><small>3 min</small></button>'; };
+  buildLanding = function () { _bl.apply(this, arguments); second(); };
+  second(); setTimeout(second, 600);
+})();

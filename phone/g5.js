@@ -3,55 +3,55 @@
   Placeholders {"Myeloid tank":{"Kupffer cell":3,"Alveolar macrophage":2,"Inflammatory monocyte":3,"Neutrophil":2,"Monocyte":2,"Macrophage":3,"M2 macrophage":2,"M1 macrophage":3,"Trained macrophage":1,"IL-1b":2,"IL-6":2,"Granuloma formation":2,"DAMP release":1,"NETosis":1,"TNF":1,"Cytokine storm":1,"GM-CSF":1,"Atherosclerosis":2,"Rheumatoid arthritis":2,"Mycobacterium tuberculosis":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1},"T Th1/CD8":{"Naive CD8 T cell":3,"Naive CD4 T cell":3,"Intraepithelial lymphocyte (IEL)":2,"Immature dendritic cell":3,"ILC1":1,"Mature dendritic cell":3,"Th1 cell":3,"Cross-presentation":2,"IL-12":1,"IL-2":1,"Cytotoxic T lymphocyte (CTL)":3,"Memory CD8 T cell":1,"Memory CD4 T cell":1,"CAR T cell":1,"IFN-g":2,"Anti-CD28":2,"Chronic viral hepatitis":2,"Type 1 diabetes":2,"Influenza A (seasonal)":1,"Staphylococcus aureus":1,"SARS-CoV-2":1,"Escherichia coli K-12 (lab strain)":1},"T Th17/inflammation":{"CCL2 (MCP-1)":1,"Candida albicans":1,"Gamma-delta T cell":3,"IL-17":2,"IL-1b":3,"IL-6":1,"IgG3":1,"Inflammatory monocyte":2,"M1 macrophage":3,"Monocyte":3,"Multiple sclerosis":1,"NETosis":1,"Naive CD4 T cell":2,"Neutrophil":3,"Psoriasis":2,"Rheumatoid arthritis":2,"Streptococcus pneumoniae":2,"TNF":1,"Th17 cell":3,"Trained macrophage":1,"S1P":1,"DAMP release":1},"B/Th2/Tfh":{"Naive B cell":3,"Marginal zone B cell":3,"B-1 cell":2,"Subcapsular sinus macrophage":3,"Follicular dendritic cell":1,"Plasma cell":3,"Plasmablast":3,"Memory B cell":1,"Long-lived plasma cell":1,"IgM":2,"IgG1":2,"IgG3":1,"C1q":1,"C3b":2,"Membrane attack complex":2,"Opsonization":2,"Allergic rhinitis (hay fever)":2,"Autoimmune haemolytic anaemia (AIHA)":2,"Plasmodium falciparum":1,"Staphylococcus aureus":1,"HIV":1,"Saccharomyces cerevisiae":1},"NK / innate lymphoid":{"Activated NK cell":3,"CD56bright NK cell":1,"Candida albicans":2,"Gamma-delta T cell":3,"IL-12":1,"IL-18":3,"ILC1":3,"ILC3":3,"ILC2":2,"Measles virus":2,"Melanoma":2,"Memory-like NK cell":1,"NK cell":3,"NKT cell":3,"Plasmodium falciparum":2,"S1P":1,"Anti-CD28":1,"Ki67":2,"Intraepithelial lymphocyte (IEL)":1,"CXCL12":1},"T resident memory":{"Intraepithelial lymphocyte (IEL)":3,"Naive CD8 T cell":3,"Naive CD4 T cell":2,"Gamma-delta T cell":2,"Naive Treg":1,"Kupffer cell":1,"Tissue-resident CD8 T cell":1,"Epithelial niche":2,"CD69 retention":2,"IL-2":1,"Ki67":1,"Memory CD8 T cell":3,"Cytotoxic T lymphocyte (CTL)":2,"Th1 cell":2,"Memory CD4 T cell":1,"Treg cell":1,"Macrophage":1,"IFN-a/b":2,"Perforin":1,"Celiac disease":2,"Type 1 diabetes":2,"Influenza A (seasonal)":2,"Measles virus":1,"Listeria monocytogenes":1},"Emergency myelopoiesis":{"Neutrophil":3,"Inflammatory monocyte":3,"Monocyte":3,"Alveolar macrophage":2,"Kupffer cell":1,"Plasmacytoid DC":2,"Macrophage":3,"M1 macrophage":2,"Bone marrow transplant":1,"CCL2 (MCP-1)":3,"IL-17":2,"G-CSF":2,"GM-CSF":2,"TNF":1,"Atherosclerosis":2,"Rheumatoid arthritis":2,"Staphylococcus aureus":1,"Candida albicans":1,"Streptococcus pneumoniae":1,"Escherichia coli K-12 (lab strain)":1,"IL-1b":2},"Germinal centre":{"Naive B cell":3,"B-1 cell":2,"Marginal zone B cell":3,"Follicular dendritic cell":2,"Naive CD4 T cell":3,"Germinal center B cell":3,"Tfh cell":3,"Memory B cell":1,"Plasma cell":1,"Long-lived plasma cell":1,"Somatic hypermutation boost":2,"CD40L":3,"BAFF":1,"IgG1":2,"IgM":1,"Allergic rhinitis (hay fever)":2,"Myasthenia gravis":2,"Lupus":1,"Plasmodium falciparum":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1,"IgG3":1},"Gut patrol":{"Naive CD4 T cell":3,"Naive CD8 T cell":2,"Intraepithelial lymphocyte (IEL)":3,"Gamma-delta T cell":2,"Immature dendritic cell":2,"Mature dendritic cell":2,"Th1 cell":3,"Tfh cell":3,"Cytotoxic T lymphocyte (CTL)":2,"Memory CD8 T cell":1,"Memory CD4 T cell":1,"Tissue-resident CD8 T cell":1,"Ki67":2,"IFN-g":2,"IL-2":1,"IL-12":1,"TGF-b":1,"Listeria monocytogenes":2,"Celiac disease":2,"Mycobacterium tuberculosis":1,"Influenza A (seasonal)":1,"Escherichia coli K-12 (lab strain)":1,"Measles virus":1},"Relapse":{"Naive CD4 T cell":3,"Naive CD8 T cell":3,"Immature dendritic cell":2,"Th17 cell":3,"Th1 cell":3,"Cytotoxic T lymphocyte (CTL)":3,"Mature dendritic cell":2,"Macrophage":2,"Monocyte":2,"IL-6":1,"IFN-g":2,"Perforin":2,"Ki67":2,"TGF-b":1,"IL-1b":1,"Multiple sclerosis":2,"Psoriasis":2,"Rheumatoid arthritis":2,"Candida albicans":1,"Staphylococcus aureus":1},"Vaccine lab":{"Naive CD8 T cell":3,"Naive CD4 T cell":3,"Immature dendritic cell":3,"Mature dendritic cell":3,"Plasmacytoid DC":1,"Th1 cell":3,"Cytotoxic T lymphocyte (CTL)":3,"Memory CD8 T cell":1,"CAR T cell":1,"Cross-presentation":2,"IL-12":1,"IL-2":1,"IFN-g":2,"Checkpoint inhibitor":2,"Ki67":2,"Melanoma":2,"Influenza A (seasonal)":2,"Measles virus":1,"Listeria monocytogenes":1,"Escherichia coli K-12 (lab strain)":1,"SARS-CoV-2":1,"IL-18":1},"Type 2 lungs":{"Naive CD4 T cell":3,"Th2 cell":3,"ILC3":3,"ILC2":3,"Eosinophil":3,"Mast cell":2,"Alveolar macrophage":2,"Tfh cell":2,"Naive B cell":1,"Plasma cell":2,"IL-4":3,"IL-5":3,"Allergic asthma":2,"Allergic rhinitis (hay fever)":2,"Schistosoma mansoni":2,"Influenza A (seasonal)":2,"IL-1b":1,"Ki67":1},"NET kidney":{"Neutrophil":3,"Monocyte":1,"Inflammatory monocyte":3,"Plasmacytoid DC":2,"Naive B cell":2,"Plasmablast":2,"Plasma cell":2,"Macrophage":1,"NETosis":3,"IFN-a/b":3,"IL-6":2,"TNF":1,"BAFF":2,"Ki67":3,"Lupus":2,"Autoimmune haemolytic anaemia (AIHA)":2,"Rheumatoid arthritis":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1,"IL-1b":2},"Skin guard":{"Gamma-delta T cell":3,"NKT cell":3,"Intraepithelial lymphocyte (IEL)":3,"Th17 cell":3,"Naive CD4 T cell":3,"Neutrophil":2,"Macrophage":2,"Immature dendritic cell":2,"IL-17":3,"IL-23":2,"IL-1b":2,"TNF":1,"Perforin":2,"Ki67":1,"Staphylococcus aureus":2,"Candida albicans":2,"Psoriasis":2,"Streptococcus pneumoniae":1,"Escherichia coli K-12 (lab strain)":1},"Sepsis":{"Monocyte":3,"Neutrophil":3,"Macrophage":3,"M1 macrophage":3,"Inflammatory monocyte":3,"Kupffer cell":3,"Alveolar macrophage":2,"IL-1b":3,"IL-6":3,"TNF":2,"NETosis":2,"GM-CSF":1,"Cytokine storm":1,"Staphylococcus aureus":2,"Yersinia pestis":2,"Streptococcus pneumoniae":2,"Mycobacterium tuberculosis":1,"Escherichia coli K-12 (lab strain)":1},"Metastasis":{"M2 macrophage":3,"Macrophage":3,"Kupffer cell":3,"Monocyte":3,"Inflammatory monocyte":3,"Neutrophil":2,"Trained macrophage":1,"TGF-b":3,"IL-6":2,"GM-CSF":2,"G-CSF":2,"CCL2 (MCP-1)":3,"Fibrosis":1,"Checkpoint inhibitor":1,"Melanoma":2,"B-cell lymphoma":1,"SARS-CoV-2":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Candida albicans":1,"Saccharomyces cerevisiae":1}} and {
  "Myeloid tank": {
   "title": "The wall that flares",
-  "text": "Outlast, then flare. Put two cheap myeloid cells per turn on the board and keep one Guard up (Kupffer, Alveolar, Macrophage). Granuloma formation heals your Guard cells by 20 and makes them take 20 less damage for a turn; DAMP release marks an enemy card with Inflammation, or hits it for 20 if it is already inflamed; TNF and M1 spread Inflammation. With 3 macrophage-type cells on your board your Diseases (Atherosclerosis, Rheumatoid arthritis) flare: their paid attack hits 20 harder. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve an M1 macrophage into the Multinucleated giant cell; your Guard cells heal 10 each turn and their attacks apply Inflammation."
+  "text": "Outlast, then flare. Put two cheap myeloid cells per turn on the board and keep one Guard up (Kupffer, Alveolar, Macrophage). Granuloma formation heals your Guard cells by 20 and makes them take 20 less damage for a turn; DAMP release marks an enemy card with Inflammation, or hits it for 20 if it is already inflamed; TNF and M1 spread Inflammation. Atherosclerosis hits harder every turn, and Rheumatoid arthritis spreads Inflammation while you have a myeloid cell. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve an M1 macrophage into the Multinucleated giant cell; your Guard cells heal 10 each turn and their attacks apply Inflammation."
  },
  "T Th1/CD8": {
   "title": "Prime, license, exhaust",
-  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage and +20 HP, and you draw a card). A Th1 on the board gives Serial killing: a CD8 cell that destroys a card can attack again. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, and Anti-CD28 lets a T cell that already attacked hit a second time. Your Diseases (Chronic viral hepatitis, Type 1 diabetes) turn on Exhaustion when 2 CD8 cells are on your board: their paid attack stuns the card it hits. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
+  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage and +20 HP, and you draw a card). A Th1 on the board gives Serial killing: a CD8 cell that destroys a card can attack again. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, and Anti-CD28 lets a T cell that already attacked hit a second time. Type 1 diabetes hits harder with each CD8 cell, and Chronic viral hepatitis weakens the strongest enemy cell every turn. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
  },
  "T Th17/inflammation": {
   "title": "Mark, then swarm",
-  "text": "Put Inflammation on enemy cards (Th17, M1, IL-1β, DAMP release), then cheap Neutrophils hit inflamed targets for +20, and NETosis cashes in the stacks. Monocytes fetch your Inflammation molecules. RA, MS and Psoriasis carry Flare: with 3 Neutrophils or macrophage-type cells on your board, their paid attack hits 20 harder. No Tregs allowed."
+  "text": "Put Inflammation on enemy cells (Th17 cell, IL-1β, Rheumatoid arthritis, Psoriasis), then Neutrophils hit inflamed targets for +20. IL-17 and G-CSF bring the Neutrophils. Multiple sclerosis heals 20 HP every turn, so it stays on the board. Leader: Neutrophil swarm. Evolve a Neutrophil or an Inflammatory monocyte into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "B/Th2/Tfh": {
   "title": "The antibody factory",
-  "text": "Slow control. Keep a B cell: attach an antibody to it for +20 damage and +20 HP (it glows yellow), or attach it to an enemy to tick 10 damage per turn while you control a B cell. Six antibodies: two at most on each B cell, the others on enemies. The Subcapsular sinus macrophage Guards and fetches antibodies; plasma cells make your first antibody free each turn; MAC executes a stacked target. AIHA carries Shield: with 3 B cells on your board, your Host takes 10 less damage from each attack. Weak early, strongest late. Leader: evolve a Plasma cell or a Plasmablast into the IgM plasmablast; Complement cards cost 1 less AP and one Complement card is attached for free each turn."
+  "text": "Slow control. Keep a B cell: attach an antibody to it for +20 damage and +20 HP (it glows yellow), or attach it to an enemy to tick 10 damage per turn while you control a B cell. Six antibodies: two at most on each B cell, the others on enemies. The Subcapsular sinus macrophage Guards and fetches antibodies; plasma cells make your first antibody free each turn; MAC executes a stacked target. AIHA takes 1 AP from the opponent every turn while you have a B cell. Weak early, strongest late. Leader: evolve a Plasma cell or a Plasmablast into the IgM plasmablast; Complement cards cost 1 less AP and one Complement card is attached for free each turn."
  },
  "NK / innate lymphoid": {
   "title": "First strike",
-  "text": "The glass cannon. Flood the board with cheap innate cells turn 1–2 (Gamma-delta T and NKT cells have Rapid response: they don't count toward the 2-cells-per-turn limit) and kill their Pathogens before they develop; IL-18 and IL-12 push the damage. Melanoma carries Exhaustion: with 2 CD8 or Gamma-delta cells on your board, its paid attack stuns the card it hits. Race; never trade slowly."
+  "text": "Flood the board with innate cells on turns 1 and 2 (Gamma-delta T and NKT cells do not count toward the 2 new cells per turn). IL-12 brings an NK cell for free, ILC1 adds +10 for a turn, and Perforin finishes a damaged target. Keep a Kupffer cell on Guard. Leader: Tissue γδ T cell. Evolve a Gamma-delta T cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "T resident memory": {
   "title": "Stay, guard, strike",
-  "text": "Hold the border. Play your free IEL and naive T cells, then let Epithelial niche fetch a TRM or an IEL for free. CD69 retention heals a Tier 2 T cell by 30 and makes it immune to damage until your next turn, so your Memory CD8 cells can recall again and again. IL-2 evolves a Tier 1 cell for free. With 2 CD8 cells on your board your Diseases (Celiac disease, Type 1 diabetes) turn on Exhaustion: their paid attack stuns the card it hits. Leader: evolve a TRM or a Memory CD8 into the CD103⁺ sentinel TRM. It sounds the first alarm (20 damage to an enemy Pathogen or Disease), shields your Memory CD8 and IEL cells from Pathogen and Disease abilities and hits Viruses 20 harder."
+  "text": "Hold the border. Play your free IEL and naive T cells, then let Epithelial niche fetch a TRM or an IEL for free. CD69 retention heals a Tier 2 T cell by 30 and makes it immune to damage until your next turn, so your Memory CD8 cells can recall again and again. IL-2 evolves a Tier 1 cell for free. Type 1 diabetes hits harder with each CD8 cell, and Celiac disease makes the opponent discard a card. Leader: evolve a TRM or a Memory CD8 into the CD103⁺ sentinel TRM. It sounds the first alarm (20 damage to an enemy Pathogen or Disease), shields your Memory CD8 and IEL cells from Pathogen and Disease abilities and hits Viruses 20 harder."
  },
  "Emergency myelopoiesis": {
   "title": "Flood the field",
-  "text": "Out-number them. Neutrophils and Inflammatory monocytes are cheap and fast: G-CSF fetches one of each for free, CCL2 and GM-CSF keep the marrow pumping, and Bone marrow transplant heals your line. With 3 macrophage-type cells on your board your Diseases (Atherosclerosis, Rheumatoid arthritis) flare: their paid attack hits 20 harder. Leader: evolve a Neutrophil or an Inflammatory monocyte into the Neutrophil swarm. Under it every Tier 1 myeloid cell can attack the turn it is played and hits 10 harder."
+  "text": "Out-number them. Neutrophils and Inflammatory monocytes are cheap and fast: G-CSF fetches one of each for free, CCL2 and GM-CSF keep the marrow pumping, and Bone marrow transplant heals your line. Atherosclerosis hits harder every turn, and Rheumatoid arthritis spreads Inflammation while you have a myeloid cell. Leader: evolve a Neutrophil or an Inflammatory monocyte into the Neutrophil swarm. Under it every Tier 1 myeloid cell can attack the turn it is played and hits 10 harder."
  },
  "Germinal centre": {
   "title": "Mutate, select, neutralize",
-  "text": "Make your B cells better every turn. Play naive B and B-1 cells, bring Tfh cells and Follicular dendritic cells for the germinal centre, and use Somatic hypermutation boost to give a B cell +20 damage for good (max +60, draw a card). Antibodies on B cells add +20 damage and +20 HP. Myasthenia gravis and Lupus carry Shield: with 3 B cells on your board, your Host takes 10 less damage from each attack. Leader: evolve a Germinal center B cell or a Memory B cell into the Broadly neutralizing B cell. Each turn one of your B cells gains +10 damage (max +50) and it hits for 60."
+  "text": "Make your B cells better every turn. Play naive B and B-1 cells, bring Tfh cells and Follicular dendritic cells for the germinal centre, and use Somatic hypermutation boost to give a B cell +20 damage for good (max +60, draw a card). Antibodies on B cells add +20 damage and +20 HP. Myasthenia gravis makes every enemy cell deal 10 less, and Lupus heals each time an antibody is attached to it. Leader: evolve a Germinal center B cell or a Memory B cell into the Broadly neutralizing B cell. Each turn one of your B cells gains +10 damage (max +50) and it hits for 60."
  },
  "Gut patrol": {
   "title": "Patrol the gut",
-  "text": "Guard the border, then strike. Play your free IEL and naive T cells, add gamma-delta cells, and keep Tfh and Th1 cells coming for help and licensing; the TRM stays in the tissue. With 2 CD8 or resident cells on your board your Diseases turn on Exhaustion: their paid attack stuns the card it hits. Leader: αβ T cell, waiting outside your 40 cards. Evolve a Th1 cell or a Tfh cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Guard the border, then strike. Play your free IEL and naive T cells, let IgA protect the border, and keep Tfh and Th1 cells coming for help and licensing; the TRM stays in the tissue. Celiac disease makes the opponent discard a card, and Schistosoma ignores the first attack of each turn. Leader: αβ T cell, waiting outside your 40 cards. Evolve a Th1 cell or a Tfh cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Relapse": {
   "title": "Come back again and again",
-  "text": "Autoreactive T cells that never stay down. Evolve Th17 and Th1 cells from your naive cells, let dendritic cells prime the killers, and use IFN-γ and Perforin to press. Your Diseases (Multiple sclerosis, Psoriasis, Rheumatoid arthritis) carry Flare: with 3 macrophage-type cells (Macrophage, Monocyte) on your board, their paid attack hits 20 harder. This is the hardest of the scientist decks: play for the long game. Leader: Relapsing-remitting MS stays in the Leader zone and can be played once, for free, when your Host is at half HP or less. Keep your Host alive until then. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Autoreactive T cells that never stay down. Evolve Th17 and Th1 cells from your naive cells, let dendritic cells prime the killers, and use IFN-γ and Perforin to press. Multiple sclerosis heals 20 HP every turn, while Psoriasis and Rheumatoid arthritis spread Inflammation. This is the hardest of the scientist decks: play for the long game. Leader: Relapsing-remitting MS stays in the Leader zone and can be played once, for free, when your Host is at half HP or less. Keep your Host alive until then. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Vaccine lab": {
   "title": "Prime, then boost",
-  "text": "Build the response with dendritic cells. Evolve Mature DCs, add Th1 cells and CTLs, and use Cross-presentation, IL-12 and IFN-γ to license your killers; Checkpoint inhibitor and the CAR T cell finish. Melanoma carries Exhaustion: with 2 CD8 cells on your board, its paid attack stuns the card it hits. Leader: DC vaccine stays in the Leader zone. Once you have a Mature DC and a Tier 2 T cell on your board, you can play it once, for its own 3 AP. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Build the response with dendritic cells. Evolve Mature DCs, add Th1 cells and CTLs, and use Cross-presentation, IL-12 and IFN-γ to license your killers; Checkpoint inhibitor and the CAR T cell finish. Melanoma takes 10 less damage from immune cards. B-cell lymphoma is a BSL 4 card: very strong, but its loss counts as 2 knockouts. Leader: DC vaccine stays in the Leader zone. Once you have a Mature DC and a Tier 2 T cell on your board, you can play it once, for its own 3 AP. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Type 2 lungs": {
   "title": "Defend the airway",
-  "text": "A type 2 response. Evolve ILC2 and Th2 cells, use IL-4 and IL-5, bring Mast cells, and keep eosinophils and macrophages in front. Leader: Tissue ILC2. Evolve an ILC2 into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Put IgE on the target: the Subcapsular sinus macrophage finds one each time it Guards. Then Eosinophils and Mast cells hit much harder. A Th2 cell makes IgE and Eosinophils cheaper, and feeds Allergic asthma. Leader: Tissue ILC2. Evolve an ILC2 into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "NET kidney": {
   "title": "Trap and tear",
-  "text": "Neutrophils and monocytes in numbers, NETosis and IFN-α/β to push, and a few B cells for the autoimmune Diseases (Lupus, AIHA). Lupus and AIHA carry Shield (3 B cells: your Host takes 10 less damage per attack); Rheumatoid arthritis carries Flare (3 macrophage-type cells: +20). Leader: Lupus neutrophil. Evolve a Neutrophil into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Neutrophils and monocytes in numbers, NETosis and IFN-α/β to push, and a few B cells for the autoimmune Diseases (Lupus, AIHA). AIHA takes 1 AP from the opponent every turn while you have a B cell, and Myasthenia gravis makes every enemy cell deal 10 less. Leader: Lupus neutrophil. Evolve a Neutrophil into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Skin guard": {
   "title": "Strike first at the barrier",
@@ -63,7 +63,7 @@
  },
  "Metastasis": {
   "title": "Kill, then strike the niche",
-  "text": "Myeloid cells that make room, TGF-β and CCL2 to feed the niche, and checkpoint release at the right time. Melanoma carries Exhaustion (2 CD8 cells) and B-cell lymphoma carries Shield (3 B cells). Leader: Seed and soil stays in the Leader zone. Once an enemy Pathogen or Disease has been destroyed, play it once, for its own 3 AP, to hit the enemy Host. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Myeloid cells that make room, TGF-β and CCL2 to feed the niche, and checkpoint release at the right time. Tuberculosis heals more with your myeloid cells. B-cell lymphoma is a BSL 4 card: very strong, but its loss counts as 2 knockouts. Leader: Seed and soil stays in the Leader zone. Once an enemy Pathogen or Disease has been destroyed, play it once, for its own 3 AP, to hit the enemy Host. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  }
 } are replaced by build.py with data/decks.json and data/tutorials.json. */
 'use strict';
@@ -96,9 +96,48 @@ const toList = counts => {
   for (const [n, k] of Object.entries(counts)) if (C[n]) for (let i = 0; i < k; i++) a.push(C[n]);
   return a;
 };
-const FIXEDDECKS = {"Myeloid tank":{"Kupffer cell":3,"Alveolar macrophage":2,"Inflammatory monocyte":3,"Neutrophil":2,"Monocyte":2,"Macrophage":3,"M2 macrophage":2,"M1 macrophage":3,"Trained macrophage":1,"IL-1b":2,"IL-6":1,"Granuloma formation":2,"DAMP release":1,"TNF":1,"Cytokine storm":1,"Vascular leak":1,"Decoy receptor":1,"Emergency haematopoiesis":1,"Atherosclerosis":2,"Rheumatoid arthritis":2,"Mycobacterium tuberculosis":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1},"T Th1/CD8":{"Naive CD8 T cell":3,"Naive CD4 T cell":3,"Intraepithelial lymphocyte (IEL)":3,"Immature dendritic cell":3,"Mature dendritic cell":3,"Th1 cell":3,"Cross-presentation":2,"IL-2":1,"Cytotoxic T lymphocyte (CTL)":3,"Memory CD8 T cell":1,"Memory CD4 T cell":1,"CAR T cell":1,"IFN-g":1,"Anti-CD28":1,"Immunopathology":1,"CTLA-4":1,"Immune exhaustion":1,"Chronic viral hepatitis":2,"Type 1 diabetes":2,"Influenza A (seasonal)":1,"Staphylococcus aureus":1,"SARS-CoV-2":1,"Escherichia coli K-12 (lab strain)":1},"T Th17/inflammation":{"CCL2 (MCP-1)":1,"Candida albicans":1,"Gamma-delta T cell":3,"IL-17":2,"IL-1b":3,"IL-6":1,"IgG3":1,"Inflammatory monocyte":2,"M1 macrophage":3,"Monocyte":3,"Multiple sclerosis":1,"NETosis":1,"Naive CD4 T cell":2,"Neutrophil":3,"Psoriasis":2,"Rheumatoid arthritis":2,"Streptococcus pneumoniae":2,"TNF":1,"Th17 cell":3,"Trained macrophage":1,"S1P":1,"DAMP release":1},"B/Th2/Tfh":{"Naive B cell":3,"Marginal zone B cell":2,"B-1 cell":2,"Subcapsular sinus macrophage":3,"Follicular dendritic cell":2,"Plasma cell":3,"Plasmablast":3,"Memory B cell":1,"Long-lived plasma cell":1,"IgM":3,"IgG1":3,"C3b":2,"Membrane attack complex":2,"Anergy":1,"Memory recall":1,"Allergic rhinitis (hay fever)":2,"Autoimmune haemolytic anaemia (AIHA)":2,"Plasmodium falciparum":1,"Staphylococcus aureus":1,"HIV":1,"Saccharomyces cerevisiae":1},"NK / innate lymphoid":{"Activated NK cell":3,"CD56bright NK cell":1,"Candida albicans":2,"Gamma-delta T cell":3,"IL-12":1,"IL-18":3,"ILC1":3,"ILC3":3,"ILC2":2,"Measles virus":2,"Melanoma":2,"Memory-like NK cell":1,"NK cell":3,"NKT cell":3,"Plasmodium falciparum":2,"S1P":1,"Anti-CD28":1,"Ki67":2,"Intraepithelial lymphocyte (IEL)":1,"CXCL12":1},"T resident memory":{"Intraepithelial lymphocyte (IEL)":3,"Naive CD8 T cell":3,"Naive CD4 T cell":2,"Gamma-delta T cell":2,"Naive Treg":1,"Kupffer cell":1,"Tissue-resident CD8 T cell":1,"Epithelial niche":2,"CD69 retention":2,"IL-2":1,"Ki67":1,"Memory CD8 T cell":3,"Cytotoxic T lymphocyte (CTL)":2,"Th1 cell":2,"Memory CD4 T cell":1,"Treg cell":1,"Macrophage":1,"IFN-a/b":2,"Perforin":1,"Celiac disease":2,"Type 1 diabetes":2,"Influenza A (seasonal)":2,"Measles virus":1,"Listeria monocytogenes":1},"Emergency myelopoiesis":{"Neutrophil":3,"Inflammatory monocyte":3,"Monocyte":3,"Alveolar macrophage":2,"Kupffer cell":1,"Plasmacytoid DC":2,"Macrophage":3,"M1 macrophage":2,"Bone marrow transplant":1,"CCL2 (MCP-1)":3,"IL-17":2,"G-CSF":2,"GM-CSF":2,"TNF":1,"Atherosclerosis":2,"Rheumatoid arthritis":2,"Staphylococcus aureus":1,"Candida albicans":1,"Streptococcus pneumoniae":1,"Escherichia coli K-12 (lab strain)":1,"IL-1b":2},"Germinal centre":{"Naive B cell":3,"B-1 cell":2,"Marginal zone B cell":3,"Follicular dendritic cell":2,"Naive CD4 T cell":3,"Germinal center B cell":3,"Tfh cell":3,"Memory B cell":1,"Plasma cell":1,"Long-lived plasma cell":1,"Somatic hypermutation boost":2,"CD40L":3,"BAFF":1,"IgG1":2,"IgM":1,"Allergic rhinitis (hay fever)":2,"Myasthenia gravis":2,"Lupus":1,"Plasmodium falciparum":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1,"IgG3":1},"Gut patrol":{"Naive CD4 T cell":3,"Naive CD8 T cell":2,"Intraepithelial lymphocyte (IEL)":3,"Gamma-delta T cell":2,"Immature dendritic cell":2,"Mature dendritic cell":2,"Th1 cell":3,"Tfh cell":3,"Cytotoxic T lymphocyte (CTL)":2,"Memory CD8 T cell":1,"Memory CD4 T cell":1,"Tissue-resident CD8 T cell":1,"Ki67":2,"IFN-g":2,"IL-2":1,"IL-12":1,"TGF-b":1,"Listeria monocytogenes":2,"Celiac disease":2,"Mycobacterium tuberculosis":1,"Influenza A (seasonal)":1,"Escherichia coli K-12 (lab strain)":1,"Measles virus":1},"Relapse":{"Naive CD4 T cell":3,"Naive CD8 T cell":3,"Immature dendritic cell":2,"Th17 cell":3,"Th1 cell":3,"Cytotoxic T lymphocyte (CTL)":3,"Mature dendritic cell":2,"Macrophage":2,"Monocyte":2,"IL-6":1,"IFN-g":2,"Perforin":2,"Ki67":2,"TGF-b":1,"IL-1b":1,"Multiple sclerosis":2,"Psoriasis":2,"Rheumatoid arthritis":2,"Candida albicans":1,"Staphylococcus aureus":1},"Vaccine lab":{"Naive CD8 T cell":3,"Naive CD4 T cell":3,"Immature dendritic cell":3,"Mature dendritic cell":3,"Plasmacytoid DC":1,"Th1 cell":3,"Cytotoxic T lymphocyte (CTL)":3,"Memory CD8 T cell":1,"CAR T cell":1,"Cross-presentation":2,"IL-12":1,"IL-2":1,"IFN-g":2,"Checkpoint inhibitor":2,"Ki67":2,"Melanoma":2,"Influenza A (seasonal)":2,"Measles virus":1,"Listeria monocytogenes":1,"Escherichia coli K-12 (lab strain)":1,"SARS-CoV-2":1,"IL-18":1},"Type 2 lungs":{"Naive CD4 T cell":3,"Th2 cell":3,"ILC3":3,"ILC2":3,"Eosinophil":3,"Mast cell":2,"Alveolar macrophage":2,"Tfh cell":2,"Naive B cell":1,"Plasma cell":2,"IL-4":3,"IL-5":3,"Allergic asthma":2,"Allergic rhinitis (hay fever)":2,"Schistosoma mansoni":2,"Influenza A (seasonal)":2,"IL-1b":1,"Ki67":1},"NET kidney":{"Neutrophil":3,"Monocyte":1,"Inflammatory monocyte":3,"Plasmacytoid DC":2,"Naive B cell":2,"Plasmablast":2,"Plasma cell":2,"Macrophage":1,"NETosis":3,"IFN-a/b":3,"IL-6":2,"TNF":1,"BAFF":2,"Ki67":3,"Lupus":2,"Autoimmune haemolytic anaemia (AIHA)":2,"Rheumatoid arthritis":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1,"IL-1b":2},"Skin guard":{"Gamma-delta T cell":3,"NKT cell":3,"Intraepithelial lymphocyte (IEL)":3,"Th17 cell":3,"Naive CD4 T cell":3,"Neutrophil":2,"Macrophage":2,"Immature dendritic cell":2,"IL-17":3,"IL-23":2,"IL-1b":2,"TNF":1,"Perforin":2,"Ki67":1,"Staphylococcus aureus":2,"Candida albicans":2,"Psoriasis":2,"Streptococcus pneumoniae":1,"Escherichia coli K-12 (lab strain)":1},"Sepsis":{"Monocyte":3,"Neutrophil":3,"Macrophage":3,"M1 macrophage":3,"Inflammatory monocyte":3,"Kupffer cell":3,"Alveolar macrophage":2,"IL-1b":3,"IL-6":3,"TNF":2,"NETosis":2,"GM-CSF":1,"Cytokine storm":1,"Staphylococcus aureus":2,"Yersinia pestis":2,"Streptococcus pneumoniae":2,"Mycobacterium tuberculosis":1,"Escherichia coli K-12 (lab strain)":1},"Metastasis":{"M2 macrophage":3,"Macrophage":3,"Kupffer cell":3,"Monocyte":3,"Inflammatory monocyte":3,"Neutrophil":2,"Trained macrophage":1,"TGF-b":3,"IL-6":2,"GM-CSF":2,"G-CSF":2,"CCL2 (MCP-1)":3,"Fibrosis":1,"Checkpoint inhibitor":1,"Melanoma":2,"B-cell lymphoma":1,"SARS-CoV-2":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Candida albicans":1,"Saccharomyces cerevisiae":1}};
+const FIXEDDECKS = {"Myeloid tank":{"Kupffer cell":3,"Alveolar macrophage":2,"Inflammatory monocyte":3,"Neutrophil":2,"Monocyte":2,"Macrophage":3,"M2 macrophage":2,"M1 macrophage":3,"Trained macrophage":1,"IL-1b":2,"Granuloma formation":2,"DAMP release":1,"TNF":1,"Cytokine storm":1,"Vascular leak":1,"Decoy receptor":1,"Emergency haematopoiesis":1,"Atherosclerosis":2,"Rheumatoid arthritis":2,"Mycobacterium tuberculosis":1,"Staphylococcus aureus":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1,"CCL2 (MCP-1)":1},"T Th1/CD8":{"Naive CD8 T cell":3,"Naive CD4 T cell":3,"Intraepithelial lymphocyte (IEL)":3,"Immature dendritic cell":3,"Mature dendritic cell":3,"Th1 cell":3,"Cross-presentation":2,"IL-2":1,"Cytotoxic T lymphocyte (CTL)":3,"Memory CD8 T cell":1,"Memory CD4 T cell":1,"CAR T cell":1,"IFN-g":1,"Anti-CD28":1,"Immunopathology":1,"CTLA-4":1,"Immune exhaustion":1,"Chronic viral hepatitis":2,"Type 1 diabetes":2,"Influenza A (seasonal)":1,"Staphylococcus aureus":1,"SARS-CoV-2":1,"Escherichia coli K-12 (lab strain)":1},"T Th17/inflammation":{"GM-CSF":3,"IL-2":3,"Inflammatory monocyte":3,"Kupffer cell":3,"Naive CD4 T cell":3,"Neutrophil":3,"Th17 cell":3,"G-CSF":2,"IL-17":2,"IL-23":2,"Immature dendritic cell":2,"Multiple sclerosis":2,"Psoriasis":2,"Streptococcus pneumoniae":2,"Candida albicans":1,"IL-1b":1,"IL-6":1,"Rheumatoid arthritis":1,"Trained macrophage":1},"B/Th2/Tfh":{"Naive B cell":3,"Marginal zone B cell":2,"B-1 cell":2,"Subcapsular sinus macrophage":3,"Follicular dendritic cell":2,"Plasma cell":3,"Plasmablast":3,"Memory B cell":1,"Long-lived plasma cell":1,"IgM":3,"IgG1":3,"C3b":2,"Membrane attack complex":2,"Anergy":1,"Memory recall":1,"Allergic rhinitis (hay fever)":2,"Autoimmune haemolytic anaemia (AIHA)":2,"Plasmodium falciparum":1,"Staphylococcus aureus":1,"HIV":1,"Saccharomyces cerevisiae":1},"NK / innate lymphoid":{"Activated NK cell":3,"Gamma-delta T cell":3,"IL-12":2,"Kupffer cell":3,"Monocyte":3,"NK cell":3,"Chronic viral hepatitis":2,"HIV":2,"ILC1":2,"Melanoma":2,"Perforin":2,"Staphylococcus aureus":2,"Alveolar macrophage":1,"CD56bright NK cell":2,"CXCL12":1,"IL-2":1,"ILC3":1,"Ki67":1,"Memory-like NK cell":1,"NKT cell":1,"S1P":1,"Trained macrophage":1},"T resident memory":{"Intraepithelial lymphocyte (IEL)":3,"Naive CD8 T cell":3,"Naive CD4 T cell":2,"Gamma-delta T cell":2,"Naive Treg":1,"Kupffer cell":1,"Tissue-resident CD8 T cell":1,"Epithelial niche":2,"CD69 retention":2,"IL-2":1,"Ki67":1,"Memory CD8 T cell":3,"Cytotoxic T lymphocyte (CTL)":2,"Th1 cell":2,"Memory CD4 T cell":1,"Treg cell":1,"Macrophage":1,"IFN-a/b":2,"Perforin":1,"Celiac disease":2,"Type 1 diabetes":2,"Influenza A (seasonal)":2,"Measles virus":1,"Listeria monocytogenes":1},"Emergency myelopoiesis":{"Neutrophil":3,"Inflammatory monocyte":3,"Monocyte":3,"Alveolar macrophage":2,"Kupffer cell":1,"Plasmacytoid DC":2,"Macrophage":3,"M1 macrophage":2,"Bone marrow transplant":1,"CCL2 (MCP-1)":3,"IL-17":2,"G-CSF":2,"GM-CSF":2,"TNF":1,"Atherosclerosis":2,"Rheumatoid arthritis":2,"Staphylococcus aureus":1,"Candida albicans":1,"Streptococcus pneumoniae":1,"Escherichia coli K-12 (lab strain)":1,"IL-1b":2},"Germinal centre":{"Naive B cell":3,"B-1 cell":2,"Marginal zone B cell":3,"Follicular dendritic cell":2,"Naive CD4 T cell":3,"Germinal center B cell":3,"Tfh cell":3,"Memory B cell":1,"Plasma cell":1,"Long-lived plasma cell":1,"Somatic hypermutation boost":2,"CD40L":3,"BAFF":1,"IgG1":2,"IgM":1,"Allergic rhinitis (hay fever)":2,"Myasthenia gravis":2,"Lupus":1,"Plasmodium falciparum":1,"Streptococcus pneumoniae":1,"Saccharomyces cerevisiae":1,"IgG3":1},"Gut patrol":{"Cytotoxic T lymphocyte (CTL)":3,"IgA":3,"Intraepithelial lymphocyte (IEL)":3,"Marginal zone B cell":3,"Naive CD4 T cell":3,"Naive CD8 T cell":3,"Celiac disease":2,"Epithelial niche":2,"ILC3":2,"Schistosoma mansoni":2,"Tfh cell":2,"Th1 cell":2,"CAR T cell":1,"Cross-presentation":1,"Escherichia coli K-12 (lab strain)":1,"Influenza A (seasonal)":1,"Listeria monocytogenes":1,"Memory B cell":1,"Memory CD8 T cell":1,"Plasma cell":1,"Tissue-resident CD8 T cell":1,"Type 1 diabetes":1},"Relapse":{"Cytotoxic T lymphocyte (CTL)":3,"IL-2":3,"Intraepithelial lymphocyte (IEL)":3,"Naive CD4 T cell":3,"Naive CD8 T cell":3,"Th1 cell":3,"Th17 cell":3,"Candida albicans":2,"Ki67":2,"Kupffer cell":2,"Monocyte":2,"Multiple sclerosis":2,"Psoriasis":2,"CAR T cell":1,"IFN-g":1,"IL-23":1,"Immature dendritic cell":1,"Rheumatoid arthritis":1,"Staphylococcus aureus":1,"Trained macrophage":1},"Vaccine lab":{"Checkpoint inhibitor":3,"Cytotoxic T lymphocyte (CTL)":3,"Immature dendritic cell":3,"Intraepithelial lymphocyte (IEL)":3,"Mature dendritic cell":3,"Naive CD4 T cell":3,"Naive CD8 T cell":3,"Cross-presentation":2,"Escherichia coli K-12 (lab strain)":2,"Melanoma":2,"SARS-CoV-2":2,"Th1 cell":2,"B-cell lymphoma":1,"CAR T cell":1,"IL-12":1,"Immune exhaustion":1,"Listeria monocytogenes":1,"Memory CD4 T cell":1,"Memory CD8 T cell":1,"Perforin":1,"Plasmacytoid DC":1},"Type 2 lungs":{"B-1 cell":3,"Eosinophil":3,"IL-2":3,"ILC2":3,"IgE":3,"Subcapsular sinus macrophage":2,"Allergic asthma":2,"Allergic rhinitis (hay fever)":2,"ILC3":2,"Kupffer cell":2,"Plasmodium falciparum":2,"Schistosoma mansoni":2,"Th2 cell":2,"Alveolar macrophage":1,"CXCL12":1,"IL-4":1,"IL-5":1,"Mast cell":2,"Naive CD4 T cell":1,"S1P":1,"Trained macrophage":1},"NET kidney":{"IgG1":3,"Inflammatory monocyte":3,"NETosis":3,"Naive B cell":3,"Neutrophil":3,"Autoimmune haemolytic anaemia (AIHA)":2,"IL-2":2,"Lupus":2,"Monocyte":2,"Myasthenia gravis":2,"Plasmablast":2,"Plasmacytoid DC":2,"Subcapsular sinus macrophage":2,"Atherosclerosis":1,"B-1 cell":1,"Emergency haematopoiesis":1,"IFN-a/b":1,"Marginal zone B cell":1,"Memory B cell":1,"Plasma cell":1,"Rheumatoid arthritis":1,"Trained macrophage":1},"Skin guard":{"Cytotoxic T lymphocyte (CTL)":3,"Gamma-delta T cell":3,"Inflammatory monocyte":3,"Intraepithelial lymphocyte (IEL)":3,"Th17 cell":3,"Escherichia coli K-12 (lab strain)":2,"Kupffer cell":2,"Melanoma":2,"NKT cell":2,"Naive CD4 T cell":2,"Psoriasis":2,"Staphylococcus aureus":2,"CAR T cell":1,"Epithelial niche":1,"IL-17":1,"IL-23":1,"Ki67":1,"Naive CD8 T cell":1,"Perforin":1,"S1P":1,"TNF":1,"Tissue-resident CD8 T cell":1,"Trained macrophage":1},"Sepsis":{"Monocyte":3,"Neutrophil":3,"Macrophage":3,"M1 macrophage":3,"Inflammatory monocyte":3,"Kupffer cell":3,"Alveolar macrophage":2,"IL-1b":3,"IL-6":2,"TNF":2,"NETosis":1,"GM-CSF":1,"Cytokine storm":1,"Staphylococcus aureus":2,"Yersinia pestis":2,"Streptococcus pneumoniae":2,"Mycobacterium tuberculosis":1,"Escherichia coli K-12 (lab strain)":1,"IL-2":1,"Trained macrophage":1},"Metastasis":{"Alveolar macrophage":3,"CCL2 (MCP-1)":3,"Inflammatory monocyte":3,"Kupffer cell":3,"M1 macrophage":3,"M2 macrophage":3,"Monocyte":3,"G-CSF":2,"GM-CSF":2,"Macrophage":2,"Melanoma":2,"Mycobacterium tuberculosis":2,"Staphylococcus aureus":2,"TGF-b":2,"B-cell lymphoma":1,"Checkpoint inhibitor":1,"Fibrosis":1,"SARS-CoV-2":1,"Trained macrophage":1}};
 // parked for the beta: not offered to the player (the lists stay in FIXEDDECKS: enemies in the campaign and the run still use their cards)
-const PARKED_DECKS = ['T Th17/inflammation', 'NK / innate lymphoid'];
+const PARKED_DECKS = [];
+// v72: every duel gives points (win 2, loss 1) to the family of the deck played. At 3, 8, 15, 24 points the next deck of the family challenges you: beat it to win it.
+const PATH72 = {'T Th1/CD8': ['T Th17/inflammation', 'T resident memory', 'Vaccine lab', 'Relapse'], 'Myeloid tank': ['Emergency myelopoiesis', 'Sepsis', 'NET kidney', 'Metastasis'], 'B/Th2/Tfh': ['Germinal centre', 'Type 2 lungs', 'Gut patrol'], 'NK / innate lymphoid': ['Skin guard']};
+const STEP72 = [3, 8, 15, 24], ANY72 = 'NK / innate lymphoid', START72 = ['T Th1/CD8', 'Myeloid tank', 'B/Th2/Tfh'];
+let DK72 = null;
+const load72 = () => {
+  if (DK72) return DK72;
+  try {
+    DK72 = JSON.parse(localStorage.getItem('tcg_decks_v1'));
+  } catch (e) {}
+  DK72 = DK72 && DK72.pts && DK72.own ? DK72 : {pts: {}, own: []};
+  return DK72;
+};
+const save72 = () => {
+  try {
+    localStorage.setItem('tcg_decks_v1', JSON.stringify(DK72));
+  } catch (e) {}
+};
+// decks opened before v72 (whole campaign, scientist missions) stay open, and a scientist mission still gives its deck at once
+const deckOn = k => {
+  const o = load72();
+  if (START72.includes(k) || o.own.includes(k)) return true;
+  if ((BFG_DECKS.includes(k) && bfgOn()) || (SCI_DECKS[k] && sciOn(k))) {
+    o.own.push(k);
+    save72();
+    return true;
+  }
+  return false;
+};
+const fam72 = k => (START72.includes(k) || k === ANY72 ? k : Object.keys(PATH72).find(f => PATH72[f].includes(k)) || null);
+const sum72 = () => Object.values(load72().pts).reduce((a, b) => a + b, 0);
+// [points, points needed] for a locked deck
+const need72 = k => {
+  if (k === ANY72) return [sum72(), STEP72[0]];
+  const f = fam72(k);
+  return [load72().pts[f] || 0, STEP72[PATH72[f].indexOf(k)]];
+};
+const ready72 = k => !deckOn(k) && need72(k)[0] >= need72(k)[1];
+// the deck in sight for a family: the first locked one of its row (the NK deck comes first, with any deck)
+const next72 = f => (!deckOn(ANY72) && ready72(ANY72) ? ANY72 : (PATH72[f] || []).find(k => !deckOn(k)) || (!deckOn(ANY72) ? ANY72 : null));
 // v47: three decks unlock when the whole campaign has been won (persistent flag)
 const BFG_DECKS = ['T resident memory', 'Emergency myelopoiesis', 'Germinal centre'];
 const bfgOn = () => {
@@ -121,9 +160,7 @@ const sciOn = k => {
 // v48z: a new campaign or a reset locks the unlocked decks again (the three campaign decks and the scientist decks), and a locked deck
 // can no longer stay selected as the player's deck or the opponent's deck
 function relockDecks() {
-  try {
-    localStorage.removeItem('immtcg_bfg');
-  } catch (e) {}
+  Object.keys(FIXEDDECKS).forEach(deckOn); // v72: a deck you have won stays yours, also in a new campaign
   try {
     if (typeof SAVE24 !== 'undefined' && SAVE24) SAVE24.spec = {};
   } catch (e) {}
@@ -137,7 +174,7 @@ function relockDecks() {
     if (typeof HS !== 'undefined' && HS && HS.deck && !ok(HS.deck)) HS.deck = null;
   } catch (e) {}
 }
-const PLAYDECKS = () => Object.keys(FIXEDDECKS).filter(k => !PARKED_DECKS.includes(k) && (bfgOn() || !BFG_DECKS.includes(k)) && sciOn(k));
+const PLAYDECKS = () => Object.keys(FIXEDDECKS).filter(deckOn);
 // v48: the Leader of a custom deck (deck name -> Leader name), chosen in the deck builder; without a choice the automatic Leader is used
 const DLK = 'immtcg_dleader';
 const dleaders = () => {
@@ -157,9 +194,8 @@ const setDLeader = (n, l) => {
 };
 // every Leader a custom deck may use: the Leader cells of the three first decks and of the unlocked decks, and the unlocked scientist Leaders
 const leaderUnlocked = n => {
-  const k = Object.keys(LEADERKEY).find(x => LEADERKEY[x] === n);
-  if (!k) return true;
-  return (!BFG_DECKS.includes(k) || bfgOn()) && sciOn(k);
+  const k = Object.keys(LEADERKEY).filter(x => LEADERKEY[x] === n);
+  return !k.length || k.some(deckOn);
 };
 const leaderChoices = list => {
   const names = [...Object.values(C).filter(c => c.leader).map(c => c.name), ...Object.keys(SCI_LEADERS)];
@@ -183,55 +219,55 @@ const leaderURL = n => {
 const TUTORIALS = {
  "Myeloid tank": {
   "title": "The wall that flares",
-  "text": "Outlast, then flare. Put two cheap myeloid cells per turn on the board and keep one Guard up (Kupffer, Alveolar, Macrophage). Granuloma formation heals your Guard cells by 20 and makes them take 20 less damage for a turn; DAMP release marks an enemy card with Inflammation, or hits it for 20 if it is already inflamed; TNF and M1 spread Inflammation. With 3 macrophage-type cells on your board your Diseases (Atherosclerosis, Rheumatoid arthritis) flare: their paid attack hits 20 harder. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve an M1 macrophage into the Multinucleated giant cell; your Guard cells heal 10 each turn and their attacks apply Inflammation."
+  "text": "Outlast, then flare. Put two cheap myeloid cells per turn on the board and keep one Guard up (Kupffer, Alveolar, Macrophage). Granuloma formation heals your Guard cells by 20 and makes them take 20 less damage for a turn; DAMP release marks an enemy card with Inflammation, or hits it for 20 if it is already inflamed; TNF and M1 spread Inflammation. Atherosclerosis hits harder every turn, and Rheumatoid arthritis spreads Inflammation while you have a myeloid cell. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve an M1 macrophage into the Multinucleated giant cell; your Guard cells heal 10 each turn and their attacks apply Inflammation."
  },
  "T Th1/CD8": {
   "title": "Prime, license, exhaust",
-  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage and +20 HP, and you draw a card). A Th1 on the board gives Serial killing: a CD8 cell that destroys a card can attack again. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, and Anti-CD28 lets a T cell that already attacked hit a second time. Your Diseases (Chronic viral hepatitis, Type 1 diabetes) turn on Exhaustion when 2 CD8 cells are on your board: their paid attack stuns the card it hits. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
+  "text": "Set up, then burst. Play your free naive T cells and Immature dendritic cells first; evolve a Mature DC and play Cross-presentation to license your CD8 cells (+20 damage and +20 HP, and you draw a card). A Th1 on the board gives Serial killing: a CD8 cell that destroys a card can attack again. IL-2 evolves one of your Tier 1 cells into a Tier 2 cell for free, and Anti-CD28 lets a T cell that already attacked hit a second time. Type 1 diabetes hits harder with each CD8 cell, and Chronic viral hepatitis weakens the strongest enemy cell every turn. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2. Leader: evolve a Mature DC into cDC1; every CD8 cell you play is licensed at once."
  },
  "T Th17/inflammation": {
   "title": "Mark, then swarm",
-  "text": "Put Inflammation on enemy cards (Th17, M1, IL-1β, DAMP release), then cheap Neutrophils hit inflamed targets for +20, and NETosis cashes in the stacks. Monocytes fetch your Inflammation molecules. RA, MS and Psoriasis carry Flare: with 3 Neutrophils or macrophage-type cells on your board, their paid attack hits 20 harder. No Tregs allowed."
+  "text": "Put Inflammation on enemy cells (Th17 cell, IL-1β, Rheumatoid arthritis, Psoriasis), then Neutrophils hit inflamed targets for +20. IL-17 and G-CSF bring the Neutrophils. Multiple sclerosis heals 20 HP every turn, so it stays on the board. Leader: Neutrophil swarm. Evolve a Neutrophil or an Inflammatory monocyte into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "B/Th2/Tfh": {
   "title": "The antibody factory",
-  "text": "Slow control. Keep a B cell: attach an antibody to it for +20 damage and +20 HP (it glows yellow), or attach it to an enemy to tick 10 damage per turn while you control a B cell. Six antibodies: two at most on each B cell, the others on enemies. The Subcapsular sinus macrophage Guards and fetches antibodies; plasma cells make your first antibody free each turn; MAC executes a stacked target. AIHA carries Shield: with 3 B cells on your board, your Host takes 10 less damage from each attack. Weak early, strongest late. Leader: evolve a Plasma cell or a Plasmablast into the IgM plasmablast; Complement cards cost 1 less AP and one Complement card is attached for free each turn."
+  "text": "Slow control. Keep a B cell: attach an antibody to it for +20 damage and +20 HP (it glows yellow), or attach it to an enemy to tick 10 damage per turn while you control a B cell. Six antibodies: two at most on each B cell, the others on enemies. The Subcapsular sinus macrophage Guards and fetches antibodies; plasma cells make your first antibody free each turn; MAC executes a stacked target. AIHA takes 1 AP from the opponent every turn while you have a B cell. Weak early, strongest late. Leader: evolve a Plasma cell or a Plasmablast into the IgM plasmablast; Complement cards cost 1 less AP and one Complement card is attached for free each turn."
  },
  "NK / innate lymphoid": {
   "title": "First strike",
-  "text": "The glass cannon. Flood the board with cheap innate cells turn 1–2 (Gamma-delta T and NKT cells have Rapid response: they don't count toward the 2-cells-per-turn limit) and kill their Pathogens before they develop; IL-18 and IL-12 push the damage. Melanoma carries Exhaustion: with 2 CD8 or Gamma-delta cells on your board, its paid attack stuns the card it hits. Race; never trade slowly."
+  "text": "Flood the board with innate cells on turns 1 and 2 (Gamma-delta T and NKT cells do not count toward the 2 new cells per turn). IL-12 brings an NK cell for free, ILC1 adds +10 for a turn, and Perforin finishes a damaged target. Keep a Kupffer cell on Guard. Leader: Tissue γδ T cell. Evolve a Gamma-delta T cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "T resident memory": {
   "title": "Stay, guard, strike",
-  "text": "Hold the border. Play your free IEL and naive T cells, then let Epithelial niche fetch a TRM or an IEL for free. CD69 retention heals a Tier 2 T cell by 30 and makes it immune to damage until your next turn, so your Memory CD8 cells can recall again and again. IL-2 evolves a Tier 1 cell for free. With 2 CD8 cells on your board your Diseases (Celiac disease, Type 1 diabetes) turn on Exhaustion: their paid attack stuns the card it hits. Leader: evolve a TRM or a Memory CD8 into the CD103⁺ sentinel TRM. It sounds the first alarm (20 damage to an enemy Pathogen or Disease), shields your Memory CD8 and IEL cells from Pathogen and Disease abilities and hits Viruses 20 harder."
+  "text": "Hold the border. Play your free IEL and naive T cells, then let Epithelial niche fetch a TRM or an IEL for free. CD69 retention heals a Tier 2 T cell by 30 and makes it immune to damage until your next turn, so your Memory CD8 cells can recall again and again. IL-2 evolves a Tier 1 cell for free. Type 1 diabetes hits harder with each CD8 cell, and Celiac disease makes the opponent discard a card. Leader: evolve a TRM or a Memory CD8 into the CD103⁺ sentinel TRM. It sounds the first alarm (20 damage to an enemy Pathogen or Disease), shields your Memory CD8 and IEL cells from Pathogen and Disease abilities and hits Viruses 20 harder."
  },
  "Emergency myelopoiesis": {
   "title": "Flood the field",
-  "text": "Out-number them. Neutrophils and Inflammatory monocytes are cheap and fast: G-CSF fetches one of each for free, CCL2 and GM-CSF keep the marrow pumping, and Bone marrow transplant heals your line. With 3 macrophage-type cells on your board your Diseases (Atherosclerosis, Rheumatoid arthritis) flare: their paid attack hits 20 harder. Leader: evolve a Neutrophil or an Inflammatory monocyte into the Neutrophil swarm. Under it every Tier 1 myeloid cell can attack the turn it is played and hits 10 harder."
+  "text": "Out-number them. Neutrophils and Inflammatory monocytes are cheap and fast: G-CSF fetches one of each for free, CCL2 and GM-CSF keep the marrow pumping, and Bone marrow transplant heals your line. Atherosclerosis hits harder every turn, and Rheumatoid arthritis spreads Inflammation while you have a myeloid cell. Leader: evolve a Neutrophil or an Inflammatory monocyte into the Neutrophil swarm. Under it every Tier 1 myeloid cell can attack the turn it is played and hits 10 harder."
  },
  "Germinal centre": {
   "title": "Mutate, select, neutralize",
-  "text": "Make your B cells better every turn. Play naive B and B-1 cells, bring Tfh cells and Follicular dendritic cells for the germinal centre, and use Somatic hypermutation boost to give a B cell +20 damage for good (max +60, draw a card). Antibodies on B cells add +20 damage and +20 HP. Myasthenia gravis and Lupus carry Shield: with 3 B cells on your board, your Host takes 10 less damage from each attack. Leader: evolve a Germinal center B cell or a Memory B cell into the Broadly neutralizing B cell. Each turn one of your B cells gains +10 damage (max +50) and it hits for 60."
+  "text": "Make your B cells better every turn. Play naive B and B-1 cells, bring Tfh cells and Follicular dendritic cells for the germinal centre, and use Somatic hypermutation boost to give a B cell +20 damage for good (max +60, draw a card). Antibodies on B cells add +20 damage and +20 HP. Myasthenia gravis makes every enemy cell deal 10 less, and Lupus heals each time an antibody is attached to it. Leader: evolve a Germinal center B cell or a Memory B cell into the Broadly neutralizing B cell. Each turn one of your B cells gains +10 damage (max +50) and it hits for 60."
  },
  "Gut patrol": {
   "title": "Patrol the gut",
-  "text": "Guard the border, then strike. Play your free IEL and naive T cells, add gamma-delta cells, and keep Tfh and Th1 cells coming for help and licensing; the TRM stays in the tissue. With 2 CD8 or resident cells on your board your Diseases turn on Exhaustion: their paid attack stuns the card it hits. Leader: αβ T cell, waiting outside your 40 cards. Evolve a Th1 cell or a Tfh cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Guard the border, then strike. Play your free IEL and naive T cells, let IgA protect the border, and keep Tfh and Th1 cells coming for help and licensing; the TRM stays in the tissue. Celiac disease makes the opponent discard a card, and Schistosoma ignores the first attack of each turn. Leader: αβ T cell, waiting outside your 40 cards. Evolve a Th1 cell or a Tfh cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Relapse": {
   "title": "Come back again and again",
-  "text": "Autoreactive T cells that never stay down. Evolve Th17 and Th1 cells from your naive cells, let dendritic cells prime the killers, and use IFN-γ and Perforin to press. Your Diseases (Multiple sclerosis, Psoriasis, Rheumatoid arthritis) carry Flare: with 3 macrophage-type cells (Macrophage, Monocyte) on your board, their paid attack hits 20 harder. This is the hardest of the scientist decks: play for the long game. Leader: Relapsing-remitting MS stays in the Leader zone and can be played once, for free, when your Host is at half HP or less. Keep your Host alive until then. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Autoreactive T cells that never stay down. Evolve Th17 and Th1 cells from your naive cells, let dendritic cells prime the killers, and use IFN-γ and Perforin to press. Multiple sclerosis heals 20 HP every turn, while Psoriasis and Rheumatoid arthritis spread Inflammation. This is the hardest of the scientist decks: play for the long game. Leader: Relapsing-remitting MS stays in the Leader zone and can be played once, for free, when your Host is at half HP or less. Keep your Host alive until then. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Vaccine lab": {
   "title": "Prime, then boost",
-  "text": "Build the response with dendritic cells. Evolve Mature DCs, add Th1 cells and CTLs, and use Cross-presentation, IL-12 and IFN-γ to license your killers; Checkpoint inhibitor and the CAR T cell finish. Melanoma carries Exhaustion: with 2 CD8 cells on your board, its paid attack stuns the card it hits. Leader: DC vaccine stays in the Leader zone. Once you have a Mature DC and a Tier 2 T cell on your board, you can play it once, for its own 3 AP. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Build the response with dendritic cells. Evolve Mature DCs, add Th1 cells and CTLs, and use Cross-presentation, IL-12 and IFN-γ to license your killers; Checkpoint inhibitor and the CAR T cell finish. Melanoma takes 10 less damage from immune cards. B-cell lymphoma is a BSL 4 card: very strong, but its loss counts as 2 knockouts. Leader: DC vaccine stays in the Leader zone. Once you have a Mature DC and a Tier 2 T cell on your board, you can play it once, for its own 3 AP. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Type 2 lungs": {
   "title": "Defend the airway",
-  "text": "A type 2 response. Evolve ILC2 and Th2 cells, use IL-4 and IL-5, bring Mast cells, and keep eosinophils and macrophages in front. Leader: Tissue ILC2. Evolve an ILC2 into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Put IgE on the target: the Subcapsular sinus macrophage finds one each time it Guards. Then Eosinophils and Mast cells hit much harder. A Th2 cell makes IgE and Eosinophils cheaper, and feeds Allergic asthma. Leader: Tissue ILC2. Evolve an ILC2 into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "NET kidney": {
   "title": "Trap and tear",
-  "text": "Neutrophils and monocytes in numbers, NETosis and IFN-α/β to push, and a few B cells for the autoimmune Diseases (Lupus, AIHA). Lupus and AIHA carry Shield (3 B cells: your Host takes 10 less damage per attack); Rheumatoid arthritis carries Flare (3 macrophage-type cells: +20). Leader: Lupus neutrophil. Evolve a Neutrophil into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Neutrophils and monocytes in numbers, NETosis and IFN-α/β to push, and a few B cells for the autoimmune Diseases (Lupus, AIHA). AIHA takes 1 AP from the opponent every turn while you have a B cell, and Myasthenia gravis makes every enemy cell deal 10 less. Leader: Lupus neutrophil. Evolve a Neutrophil into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Skin guard": {
   "title": "Strike first at the barrier",
@@ -243,7 +279,7 @@ const TUTORIALS = {
  },
  "Metastasis": {
   "title": "Kill, then strike the niche",
-  "text": "Myeloid cells that make room, TGF-β and CCL2 to feed the niche, and checkpoint release at the right time. Melanoma carries Exhaustion (2 CD8 cells) and B-cell lymphoma carries Shield (3 B cells). Leader: Seed and soil stays in the Leader zone. Once an enemy Pathogen or Disease has been destroyed, play it once, for its own 3 AP, to hit the enemy Host. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Myeloid cells that make room, TGF-β and CCL2 to feed the niche, and checkpoint release at the right time. Tuberculosis heals more with your myeloid cells. B-cell lymphoma is a BSL 4 card: very strong, but its loss counts as 2 knockouts. Leader: Seed and soil stays in the Leader zone. Once an enemy Pathogen or Disease has been destroyed, play it once, for its own 3 AP, to hit the enemy Host. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  }
 };
 function fixedList(n) {
@@ -417,7 +453,7 @@ function chipsHTML(x) {
       '</span>';
   const c58 = (cl, t, s) => (st += '<span class="chip c58 ' + cl + '" title="' + t + '">' + s + '</span>');
   if (x.fl.sk === (G && G.t) && x.fl.att !== G.t) c58('go', 'Serial killing: this cell can attack once more this turn', 'Attack again');
-  if (x.fl.exh) c58('', 'Exhausted: deals 0 damage for the rest of the game', 'Exhausted');
+  if (x.fl.exh) c58('', 'Exhausted: deals 0 damage until it evolves', 'Exhausted');
   if (G && x.fl.noevo >= G.t) c58('', 'Anergic: no attack, Guard or evolution this turn', 'Anergic');
   if (x.fl.guard)
     st +=
@@ -546,8 +582,8 @@ function tileHTML(x, pos, o) {
     esc(plain(c.name)) +
     '</div><div><div class="hpbar ' +
     hpClass(hp, m) +
-    '" style="--n:' + Math.max(10, Math.ceil(m / 10)) + ';--sq:' + Math.min(9, 96 / Math.max(10, Math.ceil(m / 10))).toFixed(2) + '"><b style="width:' +
-    Math.min(100, Math.max(0, (hp / Math.max(100, m)) * 100)) +
+    '" style="--n:13;--sq:7.4;--m:' + Math.min(100, m / 2.6).toFixed(1) + '%"><b style="width:' +
+    Math.min(100, Math.max(0, hp / 2.6)) +
     '%"></b></div><div class="hprow"><span class="hp' + (hp > c.hp ? ' up' : '') + '">' +
     hp +
     '</span>' +
@@ -740,7 +776,7 @@ function hostHTML(p, side, adj) {
     p.kills +
     ' of ' +
     winOf(G, pi) +
-    ' kills" title="Enemy Pathogens and Diseases destroyed. HIV and Type 1 diabetes also count, then return to their owner’s hand once."><span class="kn"><span class="kc"><b>' +
+    ' kills" title="Enemy Pathogens and Diseases destroyed. HIV also counts, then returns to its owner’s hand once."><span class="kn"><span class="kc"><b>' +
     p.kills +
     '</b>/' +
     (winOf(G, pi) >= 99 ? '–' : winOf(G, pi)) +
@@ -821,9 +857,9 @@ function handHTML(me) {
     bench = benchOn(),
     cw = bench ? 140 : n > 8 ? 112 : 122, // v31: up to 8 cards sit side by side (step >= card width - 5 px)
     ch = Math.round(cw * 1.55),
-    W = bench ? 840 - 36 - cw : 1072 - 36 - cw - 82 - 14,
+    W = bench ? 643 - 36 - cw : 1072 - 36 - cw - 82 - 14,
     sw = SWIPE() && n > 1,
-    step = n > 1 ? (sw ? cw * 1.06 : Math.min(W / (n - 1), 128)) : 0,
+    step = n > 1 ? Math.min(W / (n - 1), sw ? cw * 1.04 : 128) : 0,
     tot = step * (n - 1),
     over = sw && tot > W;
   HANDX = over ? Math.max(W - tot, Math.min(0, HANDX)) : 0;
@@ -838,7 +874,7 @@ function handHTML(me) {
       const k = kOf(c),
         off = i - (n - 1) / 2,
         x = x0 + i * step,
-        y = bench ? 10 + off * off * 0.5 : sw ? 66 : (n > 8 ? 58 : 68) + off * off * (n > 8 ? 0.55 : 0.9),
+        y = bench ? 8 : sw ? 66 : (n > 8 ? 58 : 68) + off * off * (n > 8 ? 0.55 : 0.9),
         r = sw ? 0 : off * (n > 8 ? 1.45 : 1.7),
         hid = over && (x < 18 - cw * 0.45 || x > 18 + W + 10);
       const cs = isPD(c) ? 0 : costOf(G, ME, c),
@@ -1443,7 +1479,7 @@ function convert(evs) {
         fn: () => {
           const el = sEl(k),
             t = el && el.querySelector('.tile');
-          ev.ghost = t ? t.cloneNode(true) : null;
+          ev.ghost = t ? document.createElement('i') : null; // v73: the old card is not drawn, only the glow on its place
         }
       });
       mid();
@@ -1742,15 +1778,15 @@ function hidePeek() {
     moved = false;
   const W = () => {
     const n = G ? G.p[ME].hand.length : 0,
-      cw = n > 8 ? 118 : n > 6 ? 128 : 138;
-    return {W: benchOn() ? 840 - 36 - cw : 1072 - 36 - cw - 82 - 14, cw, n};
+      cw = 140;
+    return {W: benchOn() ? 643 - 36 - cw : 1072 - 36 - cw - 82 - 14, cw, n};
   };
   const place = () => {
     if (!G) return;
     const {W: w, cw, n} = W(),
-      step = cw * 1.06,
+      step = n > 1 ? Math.min(cw * 1.04, w / (n - 1)) : 0,
       tot = step * (n - 1);
-    HANDX = Math.max(w - tot, Math.min(0, HANDX));
+    HANDX = Math.max(0, (w - tot) / 2);
     document.querySelectorAll('#hand .hand-slot').forEach((el, i) => {
       const x = 18 + HANDX + i * step;
       el.style.setProperty('--x', x.toFixed(1) + 'px');
@@ -2505,8 +2541,9 @@ $('mullkeep').onclick = () => finishMull(false);
 function effectsOf(p) {
   const a = [];
   for (const m of p.mods) a.push(m.lab || 'Defense');
-  if (p.apx) a.push('−2 AP next turn'); // v58
-  if (G && p.decoy > G.t) a.push('Decoy receptor: the next Molecule has no effect');
+  if (p.apx) a.push('−' + p.apx + ' AP next turn'); // v58
+  if (p.calm) a.push('Early tolerance: the next enemy cell attack deals 10 less');
+  if (G && p.decoy > G.t) a.push('The next Molecule has no effect');
   const tb = p.tb || {},
     pm = p.perm || {};
   const T = {
@@ -2531,7 +2568,7 @@ function effectsOf(p) {
 const GLOSS = [
   ["AP", "Action points. You gain 3 on each of your first 2 turns, 4 on turns 3 and 4, 5 on turns 5 and 6, then 6 per turn; unspent AP is kept, up to 8. The second player gets +1 AP and +1 card on their first turn."],
   ["Host", "Your health bar (400). At 0 you lose."],
-  ["Kills", "Destroy 4 enemy Pathogens or Diseases to win."],
+  ["Kills", "Destroy 3 enemy Pathogens or Diseases to win. A BSL 4 card counts as 2."],
   ["Hand limit", "10 cards. With a full hand you simply do not draw."],
   ["Immune slots", "Each board has 4 immune slots. You can place at most 2 new cells per turn (Rapid response cells do not count)."],
   ["Free and paid attack", "A Pathogen/Disease attacks the Host for free at the start of its owner’s turn, and once more the moment it is played. Its paid attack costs AP, can hit the Host or an immune card, and cannot be used on the turn the card is played."],
@@ -2542,7 +2579,6 @@ const GLOSS = [
   ["Cytotoxic", "Cells that kill infected cells (CD8, CTL, NK)."],
   ["Phagocyte", "Cells that swallow microbes (macrophages, neutrophils, monocytes)."],
   ["Antibodies and B cells", "An antibody can be attached to one of your B cells (+20 damage and +20 HP, up to 2 per cell) or to an enemy card. While you control a B cell, each antibody (not Complement) attached to an enemy deals 10 damage to it at the start of your turn."],
-  ["Trigger", "Some Diseases carry a Trigger, written on the card. It is on while enough matching cells are on your board. Exhaustion (2 CD8, IEL, TRM or Gamma-delta cells): the paid attack of that Disease stuns the cell it hits. Flare (3 macrophage, monocyte or neutrophil cells): its paid attack deals +20. Shield (3 B cells): your Host takes 10 less damage from each attack. Allergic rhinitis, the Diseases that are Leaders and the Pathogens have none."],
   ["Leader", "Each fixed deck has one Leader outside its 40 cards: the gold LEADER CELL button under your Host. Most Leaders evolve from a cell named on their card: click the button, choose Evolve, then pick that cell. The Leaders of the scientist decks are played once, when the condition on their card is met. A Leader has an aura that defines the deck; if it is destroyed it counts as a kill for your opponent and does not come back. S1P and CXCL12 send it back to its zone."],
   ["Rapid response", "γδ T cells, Tissue γδ T cells and NKT cells do not count toward the limit of 2 new cells per turn."],
   ["Licensing", "Th1 cell: when played, your CD8 cells and Macrophage-type cells already on the board get +20 damage and +20 HP for the rest of the game (one licence per card, kept when they evolve)."],
@@ -2553,7 +2589,7 @@ const GLOSS = [
   ["Antibody feedback", "Plasmablast and Memory B cell deal +30 damage per antibody or Complement card attached to their target."],
   ["BSL and containment", "BSL 2 costs 1 discarded card to play, BSL 3 costs 2, BSL 4 costs 3. BSL 1 is free. A deck holds at most one BSL 4 card."],
   ["Lineage badges", "Each cell shows its lineage in the corner badge: T (blue) T cells, B (purple) B cells, M (magenta) myeloid cells, N (orange) NK and innate lymphoid cells. The card frame uses the same colour. Two colours mean two lineages (for example γδ T cells). The evolution tree (Collection, Decks) shows who evolves from whom."],
-  ["Returns to hand", "HIV and Type 1 diabetes go back to their owner’s hand the first time they are destroyed. The kill is still counted."],
+  ["Returns to hand", "HIV goes back to its owner’s hand the first time it is destroyed. The kill is still counted."],
   ["Research", "Draw 2 extra cards each turn (BSL 1 Pathogens and Allergic rhinitis)."],
   ["Mulligan", "Before the first turn, replace up to 3 cards of your hand once."]
 ];
@@ -3416,7 +3452,7 @@ function openDeckUI(ad) {
   const GS = [
     [T('Leader', 'Leader'), T('The card your deck is built around', 'La carte autour de laquelle se construit le deck')],
     [T('Evolution line', 'Ligne d’évolution'), T('Tier 1 cells, then the cells they become', 'Les cellules de tier 1, puis celles qu’elles deviennent')],
-    [T('Pathogens & Diseases', 'Pathogènes et maladies'), T('Pick those whose Trigger your cells switch on', 'Choisissez ceux dont vos cellules allument le Déclencheur')],
+    [T('Pathogens & Diseases', 'Pathogènes et maladies'), T('Pick those that help your plan', 'Choisissez ceux qui servent votre plan')],
     [T('Support cards', 'Cartes de soutien'), T('Antibodies and molecules', 'Anticorps et molécules')],
     [T('Check and save', 'Vérifier et enregistrer'), T('Fix what is red', 'Corrigez ce qui est rouge')]
   ];
@@ -3460,12 +3496,12 @@ function openDeckUI(ad) {
       m =
         '<h3>' + T('Pathogens & Diseases', 'Pathogènes et maladies') + '</h3><p>' +
         (ad.mode === 'qd' ? T('Exactly 8. ', 'Exactement 8. ') : T('At least 20% of the deck. ', 'Au moins 20 % du deck. ')) +
-        T('A Disease carries a Trigger that switches on when your board has the right cells. Green: your cells can switch it on. Only one BSL-4 card.', 'Une Maladie porte un Déclencheur qui s’allume quand votre plateau a les bonnes cellules. Vert : vos cellules peuvent l’allumer. Une seule carte BSL-4.') + '</p>' +
+        T('Each one has one effect: pick those that help your cells. Only one BSL 4 card: it is stronger, but its loss counts as 2 knockouts.', 'Chacun a un seul effet : prenez ceux qui aident vos cellules. Une seule carte BSL 4 : elle est plus forte, mais sa perte compte pour 2 éliminations.') + '</p>' +
         (ad.mode === 'camp' ? '<div class="dui-filt dflat"><button class="dui-chip" data-own aria-pressed="' + st.f.own + '">' + T('Owned only', 'Possédées seulement') + '</button></div>' : '') +
         grp.map(([t, it]) => {
           if (!it.length) return '';
           const on = t ? trigOk(s, t) : null;
-          return '<div class="dui-tg"><h4>' + (t ? TRN[t] + (on ? ' <span class="dui-on">' + T('Your cells can switch it on', 'Vos cellules peuvent l’allumer') + '</span>' : ' <span class="dui-dim">' + T('Needs ', 'Demande ') + TRNEED[t] + '</span>') : T('No Trigger', 'Sans Déclencheur')) + '</h4><p>' + (t ? T('Effect: ', 'Effet : ') + TRFX[t] + '.' : T('Pathogens and Allergic rhinitis.', 'Pathogènes et rhinite allergique.')) + '</p><div class="dui-grid sm">' + it.map(tile).join('') + '</div></div>';
+          return '<div class="dui-tg"><h4>' + (t ? TRN[t] + (on ? ' <span class="dui-on">' + T('Your cells can switch it on', 'Vos cellules peuvent l’allumer') + '</span>' : ' <span class="dui-dim">' + T('Needs ', 'Demande ') + TRNEED[t] + '</span>') : T('All of them', 'Tous')) + '</h4><p>' + (t ? T('Effect: ', 'Effet : ') + TRFX[t] + '.' : T('Read the effect on each card.', 'Lisez l’effet sur chaque carte.')) + '</p><div class="dui-grid sm">' + it.map(tile).join('') + '</div></div>';
         }).join('');
     } else if (i === 3) {
       const main = Object.entries(s.lin).filter(([l]) => l && l !== 'TN').sort((a, b) => b[1] - a[1])[0],

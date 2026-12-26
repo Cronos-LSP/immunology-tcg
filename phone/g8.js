@@ -325,7 +325,7 @@ html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30
         [['Spread Inflammation', 'Propager l’inflammation'], ['M1 macrophage', 'Trained macrophage', 'TNF'], ['Evolve into M1 or Trained macrophages: 50 damage, plus one Inflammation stack. Each stack deals 10 damage a turn, up to 3 stacks. TNF also hits the enemy Host for 20.', 'Évoluez en macrophages M1 ou entraînés : 50 dégâts, plus une charge d’inflammation. Chaque charge inflige 10 dégâts par tour, 3 charges au maximum. Le TNF touche aussi l’hôte adverse pour 20.']],
         [['Cash it in', 'Encaisser'], ['Cytokine storm', 'Vascular leak', 'Multinucleated giant cell'], ['Cytokine storm: 30 damage per stack, 60 on Pathogens and Diseases. Vascular leak: 20 to the enemy Host per stack, 60 at most.', 'Tempête de cytokines : 30 dégâts par charge, 60 sur les pathogènes et maladies. Fuite vasculaire : 20 à l’hôte adverse par charge, 60 au maximum.']]],
       combos: [
-        [['Flare', 'Poussée'], ['Atherosclerosis', 'Macrophage'], ['With 3 macrophages, monocytes or neutrophils on your board, Atherosclerosis and Rheumatoid arthritis hit 20 harder.', 'Avec 3 macrophages, monocytes ou neutrophiles en jeu, Athérosclérose et Polyarthrite rhumatoïde frappent 20 plus fort.']],
+        [['Growing plaque', 'Plaque qui grandit'], ['Atherosclerosis', 'Kupffer cell'], ['Atherosclerosis gains +10 damage each turn, up to +30. Protect it behind your Guard cells.', 'L’athérosclérose gagne +10 dégâts par tour, jusqu’à +30. Protégez-la derrière vos cellules Garde.']],
         [['Unbreakable wall', 'Mur incassable'], ['Granuloma formation', 'Kupffer cell'], ['Your Guard cells heal 20 and take 20 less damage until your next turn.', 'Vos cellules Garde se soignent de 20 et subissent 20 dégâts de moins jusqu’à votre prochain tour.']],
         [['Comeback', 'Retour en force'], ['Emergency haematopoiesis', 'Monocyte'], ['Fewer cells than the enemy? Two Tier 1 cells come from your deck for free.', 'Moins de cellules que l’ennemi ? Deux cellules de palier 1 sortent du deck gratuitement.']]],
       weak: ['Slow damage in the first turns. Don’t spend your Guard cells on small attacks.', 'Peu de dégâts au début. Ne gaspillez pas vos cellules Garde dans de petites attaques.']
@@ -339,7 +339,7 @@ html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30
       combos: [
         [['Serial killing', 'Tueur en série'], ['Th1 cell', CTL], ['With a Th1 on your board, a CD8 cell that destroys a card can attack once more.', 'Avec une Th1 en jeu, une cellule CD8 qui détruit une carte peut attaquer encore une fois.']],
         [['Second strike', 'Deuxième frappe'], ['Anti-CD28', CTL], ['A T cell that has already attacked hits a second time this turn.', 'Une cellule T qui a déjà attaqué frappe une deuxième fois ce tour.']],
-        [['Exhaustion', 'Épuisement'], ['Chronic viral hepatitis', 'Naive CD8 T cell'], ['With 2 CD8 cells on your board, its paid attack stuns the cell it hits.', 'Avec 2 cellules CD8 en jeu, son attaque payante étourdit la cellule touchée.']]],
+        [['Autoreactive CD8', 'CD8 autoréactifs'], ['Type 1 diabetes', 'Naive CD8 T cell'], ['Type 1 diabetes deals +10 for each CD8 cell on your board, up to +20.', 'Le diabète de type 1 inflige +10 par cellule CD8 en jeu, jusqu’à +20.']]],
       weak: ['Naive T cells are fragile (40 HP). Keep an Immature dendritic cell on Guard while you set up.', 'Les T naïves sont fragiles (40 PV). Gardez une cellule dendritique immature en Garde pendant la préparation.']
     },
     'B/Th2/Tfh': {
@@ -350,7 +350,7 @@ html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30
         [['Collect', 'Récolter'], ['C3b', 'Membrane attack complex', 'IgM plasmablast'], ['C3b deals 20 damage and stays on the target. The Membrane attack complex deals 100 to a target that carries IgM, IgG or C3b.', 'C3b inflige 20 dégâts et reste sur la cible. Le complexe d’attaque membranaire inflige 100 à une cible qui porte IgM, IgG ou C3b.']]],
       combos: [
         [['Execution', 'Exécution'], ['IgM', 'Membrane attack complex'], ['IgM on the target gives Complement cards +40: the attack complex then deals 140.', 'L’IgM sur la cible donne +40 aux cartes Complément : le complexe d’attaque inflige alors 140.']],
-        [['Shield', 'Bouclier'], ['Autoimmune haemolytic anaemia (AIHA)', 'Naive B cell'], ['With 3 B cells on your board, your Host takes 10 less damage from each attack.', 'Avec 3 cellules B en jeu, votre hôte subit 10 dégâts de moins à chaque attaque.']],
+        [['Anaemia', 'Anémie'], ['Autoimmune haemolytic anaemia (AIHA)', 'Naive B cell'], ['With a B cell on your board, AIHA takes 1 AP from the opponent every turn.', 'Avec une cellule B en jeu, l’AHAI retire 1 PA à l’adversaire à chaque tour.']],
         [['Comeback', 'Retour en force'], ['Memory recall', 'Plasma cell'], ['A destroyed Tier 2 cell returns with full HP.', 'Une cellule de palier 2 détruite revient avec tous ses PV.']]],
       weak: ['The slowest start of the three decks. Use Guard early, and Anergy to stop one strong enemy cell for a turn.', 'Le départ le plus lent des trois decks. Utilisez la Garde tôt, et l’Anergie pour bloquer une cellule ennemie forte pendant un tour.']
     }
@@ -697,11 +697,11 @@ const R5KEY = 'tcg_run_v5', R5BEST = 'tcg_run_v5_best';
 const R5DECKS = ['T Th1/CD8', 'B/Th2/Tfh', 'Myeloid tank'];
 const R5ORG = [['Skin', 'Throat', 'Lungs', 'Gut'], ['Blood', 'Spleen', 'Liver', 'Lymph node'], ['Heart', 'Kidney', 'Brain', 'Bone marrow']];
 const R5STEP = [ // organ group, missions that lend the enemy, deck depth, Host, AP, kills to win, deck size
-  {o: 0, ms: [3, 4, 5], c: 2, h: 200, ap: 4, k: 3, n: 20},
-  {o: 0, ms: [6, 7, 8], c: 4, h: 270, ap: 4, k: 3, n: 24},
-  {o: 1, ms: [8, 9, 10], c: 6, h: 340, ap: 5, k: 4, n: 28},
-  {o: 1, ms: [10, 11, 12], c: 8, h: 440, ap: 6, k: 4, n: 32},
-  {o: 2, ms: [11, 12, 13, 14], c: 9, h: 520, ap: 6, k: 4, n: 36}
+  {o: 0, ms: [3, 4, 5], c: 2, h: 200, ap: 4, k: 2, n: 20},
+  {o: 0, ms: [6, 7, 8], c: 4, h: 270, ap: 4, k: 2, n: 24},
+  {o: 1, ms: [8, 9, 10], c: 6, h: 340, ap: 5, k: 3, n: 28},
+  {o: 1, ms: [10, 11, 12], c: 8, h: 440, ap: 6, k: 3, n: 32},
+  {o: 2, ms: [11, 12, 13, 14], c: 9, h: 520, ap: 6, k: 3, n: 36}
 ];
 const R5NUM = {host: 400, heal: 0.25, retry: 0.5, hardH: 50, hardC: 1, boss: {c: 9, h: 640, ap: 7}, maxDeck: 34, minDeck: 14};
 const R5REW = {
@@ -767,7 +767,7 @@ function r5setup(x) {
   SAVE24.limit = 99;
   try { ai = aiDeck24(Object.assign({}, M24[x.m - 1], {deck_limit: v.n, player_deck: 'own'})); } finally { SAVE24.limit = lim; }
   ai = runScaleAI(ai, {c: v.c, k: x.boss ? 'B' : 'P'});
-  const cfg = {lead: [LEADERKEY[R5.cls] || null, null], host: [R5.hmax, v.h], hs: [R5.host, null], win: [v.k, 4], apinc: [4, v.ap], nopaid: [0, 0], label: x.e, r5: {rel: R5.rel.slice(), mut: R5.mut.slice()}};
+  const cfg = {lead: [LEADERKEY[R5.cls] || null, null], host: [R5.hmax, v.h], hs: [R5.host, null], win: [v.k, 3], apinc: [4, v.ap], nopaid: [0, 0], label: x.e, r5: {rel: R5.rel.slice(), mut: R5.mut.slice()}};
   if (x.boss) cfg.boss2 = {at: 0.5};
   if (x.cond) cfg.mev = {k: x.cond};
   return {you: deckFromCounts24(R5.deck), ai, cfg};
@@ -1292,4 +1292,83 @@ document.addEventListener('click', e => {
   const second = () => { if (at() !== 'wed') return; const b = q('#col .landing .obcta'); if (b) b.outerHTML = '<button class="obcta" data-les="wed"><span>' + T('Tutorial', 'Tutoriel') + '</span><b>' + T('Play the second duel', 'Jouer le deuxième duel') + '</b><small>3 min</small></button>'; };
   buildLanding = function () { _bl.apply(this, arguments); second(); };
   second(); setTimeout(second, 600);
+})();
+/* v72: decks as rewards. Points after every duel, the next deck in sight on the end screen, then "beat it to win it". Storage: tcg_decks_v1 = {pts: {family: points}, own: [decks]} */
+(() => {
+  const T = (e, f) => (typeof LANG !== 'undefined' && LANG === 'fr' ? f : e), nm = n => (typeof tr === 'function' ? tr(n) : n);
+  const dn = k => nm((DMETA[k] && (DMETA[k].sub || DMETA[k].short)) || k), FN = {'T Th1/CD8': ['T cell decks', 'les decks T'], 'Myeloid tank': ['Myeloid decks', 'les decks myéloïdes'], 'B/Th2/Tfh': ['B cell decks', 'les decks B'], 'NK / innate lymphoid': ['the NK deck', 'le deck NK']};
+  window.note72 = k => {
+    const [p, n] = need72(k);
+    if (p >= n) return T('Ready: beat it to win it', 'Prêt : battez-le pour le gagner');
+    const f = k === ANY72 ? T('any deck', 'n’importe quel deck') : T(...FN[fam72(k)]);
+    return T(`${p} of ${n} points with ${f}`, `${p} / ${n} points avec ${f}`);
+  };
+  // family of the deck just played; a deck of your own counts for the lineage of most of its cells
+  const family = () => {
+    if (CFG.run === 'r5' && typeof R5 !== 'undefined' && R5) return R5.cls;
+    if (CFG.m24 != null || CFG.s24 != null) return ARCH24();
+    const k = LASTDK[0];
+    if (FIXEDDECKS[k]) return fam72(k);
+    const n = {}, L = k ? deckFor(k) : [];
+    for (const c of L) if (c.cat === 'Cell') { const f = /^Myeloid/.test(c.lin) ? 'Myeloid tank' : /^B cell/.test(c.lin) ? 'B/Th2/Tfh' : 'T Th1/CD8'; n[f] = (n[f] || 0) + 1; }
+    return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 'T Th1/CD8';
+  };
+  const counts = () => !NET && !HOT && !CFG.tutorial && !document.body.classList.contains('leson') && !window.STORYAI;
+  const quick = () => counts() && CFG.m24 == null && CFG.s24 == null && !CFG.run && CFG.mission == null && !CFG.cfg;
+  window.challenge72 = (k, you) => {
+    CFG.mode = 'ai'; CFG.cfg = CFG.youList = CFG.aiList = null; CFG.m24 = CFG.s24 = CFG.mission = null; CFG.tutorial = false;
+    const f = fam72(k), mine = you || (LASTDK && LASTDK[0]) || (START72.includes(f) ? f : 'T Th1/CD8');
+    CFG.you = PLAYDECKS().includes(mine) || /^My deck: /.test(mine) ? mine : START72.includes(f) ? f : 'T Th1/CD8';
+    CFG.ai = k; newGameFromCfg();
+  };
+  const pic = k => (LEADERKEY[k] ? `<u style="background-image:url('${leaderURL(LEADERKEY[k])}')"></u>` : '');
+  const box = (k, a, b, extra) => `<div class="d72" style="--c:${(DMETA[k] || {}).c || '#FFD35A'}">${pic(k)}<div><b>${a}</b><span>${b}</span>${extra || ''}</div></div>`;
+  const bar = (p0, p, n) => `<i class="b72" style="--a:${Math.min(100, (100 * p0) / n)}%;--b:${Math.min(100, (100 * p) / n)}%"></i>`;
+  const _over = overHTML;
+  overHTML = function () {
+    let h = _over();
+    if (!G || !G.over || !counts()) return h;
+    const u = G.p[0].used, o = load72(), win = G.over[0] === 0;
+    if (!u.p72) {
+      const f = family(), old = o.pts[f] || 0, s0 = sum72(), foe = quick() && LASTDK[1];
+      const got = win && foe && ready72(foe) ? foe : null, add = win ? 2 : 1;
+      o.pts[f] = old + add; if (got) o.own.push(got); save72();
+      u.p72 = {f, old, s0, add, got};
+    }
+    const v = u.p72, k = next72(v.f); let row = '', bt = '';
+    if (v.got) {
+      row = box(v.got, T(`${dn(v.got)} is yours`, `${dn(v.got)} est à vous`), T(`New deck, led by ${nm(LEADERKEY[v.got])}.`, `Nouveau deck, mené par : ${nm(LEADERKEY[v.got])}.`));
+      bt = `<button class="btn-primary" data-own72="${esc(v.got)}">${T('Play with it', 'Jouer avec')}</button>`;
+    } else if (k && ready72(k)) {
+      row = box(k, T(`${dn(k)} challenges you`, `${dn(k)} vous défie`), T('Beat this deck once and it is yours.', 'Battez ce deck une fois et il est à vous.'));
+      bt = `<button class="btn-primary" data-ch72="${esc(k)}">${T('Take the challenge', 'Relever le défi')}</button>`;
+    } else if (k) {
+      const [p, n] = need72(k), p0 = p - v.add;
+      row = box(k, T(`Next deck: ${dn(k)}`, `Prochain deck : ${dn(k)}`), T(`${p} of ${n} points (+${v.add})`, `${p} / ${n} points (+${v.add})`), bar(p0, p, n));
+    }
+    if (!row) return h;
+    if (h.includes('<div class="bt">')) {
+      h = h.replace('<div class="bt">', () => row + '<div class="bt">' + bt);
+      if (bt) h = h.replace('class="btn-primary" data-e2="next"', 'class="btn-outline" data-e2="next"').replace(/<button class="btn-outline" data-e2="re">.*?<\/button>/, '');
+    } else if (h.includes('<div class="btns')) h = h.replace('<div class="btns', () => row + '<div class="btns');
+    return h;
+  };
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-ch72]'), w = e.target.closest('[data-own72]');
+    if (!c && !w) return;
+    e.stopPropagation(); e.preventDefault();
+    if (c) return challenge72(c.dataset.ch72);
+    CFG.you = w.dataset.own72; const L = PLAYDECKS().filter(k => k !== CFG.you); CFG.ai = L[Math.floor(Math.random() * L.length)]; newGameFromCfg();
+  }, true);
+  // a locked deck never stays selected after a lost challenge
+  const _m = window.onMenu;
+  window.onMenu = function () { for (const s of ['ai', 'you']) if (CFG && FIXEDDECKS[CFG[s]] && !deckOn(CFG[s])) { CFG[s] = s === 'ai' ? 'Random legal deck' : 'Myeloid tank'; if (typeof QS !== 'undefined') QS[s] = false; } return _m && _m.apply(this, arguments); };
+  const st = document.createElement('style');
+  st.textContent = `.d72{display:flex;gap:18px;align-items:center;margin-top:22px;padding:12px 20px 12px 14px;border-radius:20px;background:rgba(255,255,255,.08);max-width:620px;text-align:left;box-sizing:border-box;color:#fff}.over .d72{margin:16px auto}.d72 u{width:76px;height:76px;border-radius:50%;background-size:135% auto!important;background-position:92% 16%!important;border:4px solid var(--c);flex:none;background-color:#0b1030}.d72 b{display:block;font:800 23px/1.15 var(--font-display)}.d72 span{display:block;margin-top:3px;font-size:18px;line-height:1.3;color:#d5dcf2}.d72 div{flex:1}
+.b72{display:block;position:relative;height:12px;margin-top:9px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}.b72::before,.b72::after{content:"";position:absolute;left:0;top:0;bottom:0;border-radius:6px}.b72::after{width:var(--a);background:var(--c)}.b72::before{width:var(--b);background:#FFD35A;animation:b72 .8s .5s both}@keyframes b72{from{width:var(--a)}}
+html.phone .d72{margin-top:16px;max-width:none}html.phone .ov2 .n2 figure{width:250px}html.phone .d72 u{width:104px;height:104px}html.phone .d72 b{font-size:33px}html.phone .d72 span{font-size:28px}html.phone .b72{height:16px}
+.ov2 .bt{flex-wrap:wrap}.dpc[data-rd72]{outline:3px solid #FFD35A;outline-offset:2px}.dpc[data-rd72] .dplk{display:none}.dpc[data-rd72] small{color:#FFD35A;font-weight:700}
+html.phone .d72:not(.ov2 .d72){margin:10px auto;padding:8px 16px}html.phone .d72:not(.ov2 .d72) u{width:80px;height:80px}html.phone .d72:not(.ov2 .d72) b{font-size:27px}html.phone .d72:not(.ov2 .d72) span{font-size:24px}
+@media(prefers-reduced-motion:reduce){.b72::before{animation:none}}`;
+  document.body.append(st);
 })();

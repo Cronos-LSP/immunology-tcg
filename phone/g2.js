@@ -60,7 +60,7 @@ function navTo(name, q) {
 }
 
 /* MOTION ENGINE: FX.run plays the engine's event list as animations on the stage (floating numbers, hits, card flights). */
-/* Immunology TCG redesign round 2: MOTION ENGINE (reference implementation).
+/* Immunity Challenged redesign round 2: MOTION ENGINE (reference implementation).
    Effects live in #fx INSIDE the 1440x900 stage, in stage pixels. Every duration goes through eff() so the
    speed setting (normal 1 / fast .5 / off 0), the per-run budget compression and Skip all work in one place.
    Contract = the engine events of brief/03 (+ a few new ones, see notes/IMPLEMENTATION_MAP.md). */
@@ -1006,7 +1006,7 @@ var FX = (function () {
     var bb = bar.querySelector('b'),
       gh = bar.querySelector('i.gh'),
       w0 = bb.style.width,
-      w1 = Math.max(0, (e.hp / Math.max(100, max)) * 100) + '%';
+      w1 = Math.min(100, Math.max(0, e.hp / 2.6)) + '%';
     if (!gh) {
       gh = document.createElement('i');
       gh.className = 'gh';
@@ -2950,7 +2950,7 @@ var BENCH = (function () {
       '<img class="wideimg" alt="" src="' + IMG.intro + '">' +
       '<img class="zoomimg" alt="" src="' + IMG.board + '">' +
       '<div class="shade"></div>' +
-      '<div class="ttl"><h1>' + T('Immunity') + ' <span>' + T('challenged') + '</span></h1><div class="rule"></div><p>' +
+      '<div class="ttl"><h1>' + 'Immunity' + ' <span>challenged</span></h1><div class="rule"></div><p>' +
       T('Be ready to defend your host') + '</p></div>' +
       '<div class="go">' + T(window.PHONE ? 'Tap to take your seat' : 'Click to take your seat') + '</div>';
     stage.parentNode.insertBefore(el, stage.nextSibling); // inside #stage, above #board, below #fx

@@ -370,6 +370,21 @@ function handModes0(g, pi, card) {
           },
           () => 8
         );
+        {
+          const reg = x => x.name === 'Treg cell' || x.name === 'Engineered Treg' || /tissue-resident|\bTRM\b/i.test(x.name);
+          if (findDeck(p, x => reg(x) && !x.leader) >= 0)
+            mode(
+              'Take a Treg or a TRM from your deck',
+              null,
+              null,
+              () => {
+                const k = findDeck(p, x => reg(x) && !x.leader);
+                if (k >= 0) p.hand.push(p.deck.splice(k, 1)[0]);
+              },
+              () => (p.hand.length < 10 ? 9 : 0),
+              {can: () => p.hand.length < 10, why: 'Your hand is full.'}
+            );
+        }
         break;
       case 'IFN-a/b': {
         const hm = () => p.mods.push(mk('Virus', 10, 2, null, null, 'def'));
@@ -423,12 +438,21 @@ function handModes0(g, pi, card) {
         const f = x => x.name === 'Monocyte' || x.name === 'Inflammatory monocyte';
         if (canFrom(p, f))
           mode(
-            'Play a Monocyte or Inflammatory monocyte from your deck',
+            'Play a monocyte from your deck',
             null,
             null,
             () => playFromDeck(g, pi, f),
             () => 14
           );
+        mode(
+          'Heal a macrophage 40',
+          'own',
+          t => /macrophage|Kupffer/i.test(t.c.name) && t.hp < t.c.hp,
+          t => {
+            t.hp = healTo(t, 40);
+          },
+          t => Math.min(16, (t.c.hp - t.hp) / 2.5)
+        );
         break;
       }
       case 'IL-1b':
@@ -739,12 +763,12 @@ function handModes0(g, pi, card) {
           null,
           null,
           () => {
-            o.apx = 2;
+            o.apx = (o.apx || 0) + 2;
             EV(g, {t: 'lab', pi: 1 - pi, txt: '−2 AP next turn'});
             L(g, `${nm(g, 1 - pi)} will have 2 fewer AP next turn.`);
           },
           () => (o.hand.length >= 2 || o.im.length >= 2 ? 9 : 4),
-          {can: () => !o.apx, why: 'Already active: your opponent loses 2 AP next turn.'}
+          {can: () => (o.apx || 0) < 2, why: 'Already active: your opponent loses 2 AP next turn.'}
         );
         break;
       case 'Decoy receptor':
@@ -1069,7 +1093,7 @@ function handModes0(g, pi, card) {
           fm = x => x.name === 'Inflammatory monocyte';
         const room = () => 4 - (p.lock || 0) - p.im.length;
         mode(
-          'Play a Neutrophil and an Inflammatory monocyte from your deck for free',
+          'Play a Neutrophil and a monocyte from your deck',
           null,
           null,
           () => {
@@ -1078,6 +1102,17 @@ function handModes0(g, pi, card) {
           },
           () => ((p.tb.newc || 0) < 2 && room() >= 1 && (findDeck(p, fn) >= 0 || findDeck(p, fm) >= 0) ? 8 + 5 * Math.min(room(), 2) : 0),
           {can: () => room() >= 1 && (p.tb.newc || 0) < 2 && (findDeck(p, fn) >= 0 || findDeck(p, fm) >= 0), why: 'Needs a free slot and a Neutrophil or Inflammatory monocyte in the deck.'}
+        );
+        const nf = () => p.im.filter(x => /neutrophil/i.test(x.c.name));
+        mode(
+          'Your Neutrophils deal +20 this turn',
+          null,
+          null,
+          () => {
+            p.tb.neut = (p.tb.neut || 0) + 20;
+          },
+          () => 7 * nf().filter(x => ready(g, x)).length,
+          {can: () => nf().length > 0, why: 'Needs a Neutrophil on your board.'}
         );
         break;
       }
@@ -1483,13 +1518,6 @@ function playPD(g, pi, card, discards) {
   p.pd.push(ni);
   EV(g, {t: 'play', pos: posOf(g, ni), card});
   L(g, `${nm(g, pi)} plays ${card.name}.`);
-  if (card.name === 'Measles virus') {
-    const j = o.hand.findIndex(y => y.name.includes('vaccine'));
-    if (j >= 0) {
-      o.disc.push(o.hand.splice(j, 1)[0]);
-      L(g, 'Immune amnesia: a vaccine is discarded.');
-    }
-  }
   if (card.name === 'Septic shock') {
     const wd = wallCut(g, 1 - pi, 20);
     o.host -= wd;
@@ -1500,6 +1528,7 @@ function playPD(g, pi, card, discards) {
   // v33 (lever F): a new Pathogen/Disease also does its free start-of-turn action right away, so it cannot be
   // destroyed before it has done anything. Only one Pathogen/Disease can be on the board, so this is just the new card.
   if (PD_ENTRY_ACT && !g.over) pdPhase(g, pi);
+  if (!g.over) pdPlay72(g, pi, card);
   return true;
 }
 const PD_ENTRY_ACT = true;
@@ -1541,7 +1570,7 @@ function execMode(g, pi, card, m, target) {
 // ---------------------------------------------------------------- AI
 function pdValue(c) {
   const d = c.atks.length ? c.atks[0][2] : 0;
-  return d + c.hp * 0.06 + (c.name === 'HIV' || c.name === 'Type 1 diabetes' ? 3 : 0);
+  return d + c.hp * 0.06 + (c.name === 'HIV' ? 3 : 0);
 }
 function aiPlayPD(g, pi) {
   const p = g.p[pi];
@@ -1551,7 +1580,7 @@ function aiPlayPD(g, pi) {
     if (!isPD(c)) continue;
     const need = pdNeed(c);
     if (p.hand.length - (c === p.leader ? 0 : 1) < need) continue;
-    const v = pdValue(c) - need * 6 + (g.keep && g.keep.includes(c.name) ? 40 : 0) + (c === p.leader ? 40 : 0); // the scientist main card is played first
+    const v = pdValue(c) + pdPlan72(g, pi, c) - (kw(g, c) > 1 && g.p[1 - pi].kills === winOf(g, 1 - pi) - 2 ? 12 : 0) - need * 6 + (g.keep && g.keep.includes(c.name) ? 40 : 0) + (c === p.leader ? 40 : 0); // the scientist main card is played first
     if (!best || v > best[0]) best = [v, c];
   }
   if (best) playPD(g, pi, best[1], null);

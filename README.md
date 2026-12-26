@@ -7,14 +7,14 @@
 </p>
 <p align="center"><sub>Free · no account · nothing to install · on phone, hold it sideways (turn off the orientation lock) · Gratuit · sans compte · sans installation · sur téléphone, tenez-le à l'horizontale (désactivez le verrouillage de l'orientation)</sub></p>
 
-<h1>Immunology TCG</h1>
+<h1>Immunity Challenged</h1>
 
 <p><b>A card game about the immune system. Beat the pathogen before it beats your host.</b><br>
 <b>Un jeu de cartes sur le système immunitaire. Battez le pathogène avant qu'il ne batte votre hôte.</b></p>
 
 
 
-<img src="docs/home.jpg" alt="Immunology TCG home screen" width="720">
+<img src="docs/home.jpg" alt="Immunity Challenged home screen" width="720">
 
 <p>English · <a href="#fran%C3%A7ais">Français</a></p>
 
@@ -48,7 +48,7 @@ All 145 cards have been redrawn, in English and French.
 - **The coloured side tells you what the card is**: its cost, its cell family (CD4, CD8, MΦ, DC, B, NK...), its tier and its name.
 - **Colours**: blue for T cells, pink for myeloid cells, violet for B cells, orange for NK and innate lymphoid cells, coral for Pathogens and Diseases, teal for antibodies and complement, pearl for molecules. Leaders are gold.
 - **The round picture at the top shows what you need to play the card**: the cell it evolves from, or how many cards to discard.
-- **HP is counted in squares** (one square = 10 HP), and the pictures and texts are larger.
+- **HP is counted in squares** on the same scale for every card (one square = 20 HP), so a short bar is a weak card, and the pictures and texts are larger.
 - **The cards on the board follow the same design**, with their current HP and damage.
 - **Clearer duel screen**: Host, action points, kills and the next AI turn are easier to read. The HP you will lose for sure is shown in orange on your Host.
 - **On computer, press X** to choose which side of your cards stays visible in your hand: costs or HP.
@@ -57,7 +57,7 @@ All 145 cards have been redrawn, in English and French.
 
 ### What it is
 
-Immunology TCG teaches how the immune system works by letting you play it. You build a deck from 145 cards: immune cells, cytokines, antibodies, molecules, pathogens and diseases. Cards follow the real biology: a naive T cell has to be primed before it becomes an effector, a B cell becomes a plasma cell, and a leader cell shapes the response. The goal is to protect your host while the pathogen attacks.
+Immunity Challenged teaches how the immune system works by letting you play it. You build a deck from 145 cards: immune cells, cytokines, antibodies, molecules, pathogens and diseases. Cards follow the real biology: a naive T cell has to be primed before it becomes an effector, a B cell becomes a plasma cell, and a leader cell shapes the response. The goal is to protect your host while the pathogen attacks.
 
 It was made for teaching, for students and for anyone curious about immunology, and it needs no account or installation.
 
@@ -158,7 +158,7 @@ Les 145 cartes ont été redessinées, en français et en anglais.
 - **Le côté coloré dit ce qu'est la carte** : son coût, sa famille de cellules (CD4, CD8, MΦ, DC, B, NK...), son palier et son nom.
 - **Couleurs** : bleu pour les cellules T, rose pour les cellules myéloïdes, violet pour les cellules B, orange pour les NK et les lymphoïdes innées, corail pour les pathogènes et les maladies, turquoise pour les anticorps et le complément, perle pour les molécules. Les Leaders sont dorés.
 - **La photo ronde en haut montre ce qu'il faut pour jouer la carte** : la cellule dont elle évolue, ou le nombre de cartes à défausser.
-- **Les PV sont comptés en carrés** (un carré = 10 PV), et les images et les textes sont plus grands.
+- **Les PV sont comptés en carrés**, à la même échelle pour toutes les cartes (un carré = 20 PV) : une barre courte est une carte fragile. Les images et les textes sont plus grands.
 - **Les cartes sur le plateau suivent le même design**, avec leurs PV et leurs dégâts actuels.
 - **Écran de duel plus clair** : l'hôte, les points d'action, les éliminations et le prochain tour de l'IA se lisent mieux. Les PV que vous allez perdre à coup sûr sont en orange sur votre hôte.
 - **Sur ordinateur, la touche X** choisit le côté de vos cartes qui reste visible dans la main : les coûts ou les PV.
@@ -167,7 +167,7 @@ Les 145 cartes ont été redessinées, en français et en anglais.
 
 ### De quoi s'agit-il
 
-Immunology TCG explique le fonctionnement du système immunitaire en le faisant jouer. Vous construisez un deck parmi 145 cartes : cellules immunitaires, cytokines, anticorps, molécules, pathogènes et maladies. Les cartes suivent la vraie biologie : un lymphocyte T naïf doit être activé avant de devenir effecteur, un lymphocyte B devient plasmocyte, et une cellule leader oriente la réponse. Le but est de protéger votre hôte pendant que le pathogène attaque.
+Immunity Challenged explique le fonctionnement du système immunitaire en le faisant jouer. Vous construisez un deck parmi 145 cartes : cellules immunitaires, cytokines, anticorps, molécules, pathogènes et maladies. Les cartes suivent la vraie biologie : un lymphocyte T naïf doit être activé avant de devenir effecteur, un lymphocyte B devient plasmocyte, et une cellule leader oriente la réponse. Le but est de protéger votre hôte pendant que le pathogène attaque.
 
 Le jeu a été conçu pour l'enseignement, pour les étudiants et pour toute personne curieuse d'immunologie. Il ne demande ni compte ni installation.
 

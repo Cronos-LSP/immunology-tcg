@@ -28,7 +28,7 @@ const MATUR = new Set(['B-1 cell', 'Memory B cell']),
   FEED = new Set(['Plasmablast', 'Memory B cell']);
 const HOST = 400,
   MAXAP = 8,
-  WIN = 3, // v72: fewer, stronger Pathogens
+  WIN = 4,
   CAP = 40;
 const INFATK = new Set([
     'αβ T cell',
@@ -592,6 +592,7 @@ function newCell(g, pi, card, old, old2) {
   if (old) {
     const k = p.im.indexOf(old);
     inst = new Inst(card, pi, old.born);
+    inst.fl.came = g.t; // v75c
     if (card.name === 'Memory CD8 T cell') inst.fl.rcl = g.t;
     if (old.fl.lic) giveLic(inst);
     if (old.ab && old.ab.length && card.tags.has('B cell')) {
@@ -1519,7 +1520,8 @@ function doAttack(g, pi, x, ai, t) {
     EV(g, {t: 'guard', pos: posOf(g, x)});
     p.host = Math.min(p.hmax, p.host + 10);
     L(g, `${c.name} guards and heals the Host 10.`);
-    if (n === 'Subcapsular sinus macrophage') {
+    if (n === 'Subcapsular sinus macrophage' && !x.fl.relay) {
+      x.fl.relay = 1; // v75: only the first Guard of this card
       const k = findDeck(p, y => y.sub === 'Antibody');
       if (k >= 0) {
         const y = p.deck.splice(k, 1)[0];

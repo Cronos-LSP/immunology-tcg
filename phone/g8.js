@@ -120,12 +120,21 @@ const FX2 = (() => {
     const m = {z: 5, a: 0, h: 0, p: g => { const w = b.w + 26, h = b.h + 26; g.globalAlpha = m.a; const q = g.createRadialGradient(b.x, b.y, 10, b.x, b.y, h * 0.62); q.addColorStop(0, hexA('#FFB04A', 0.75 * m.h)); q.addColorStop(0.7, hexA(col, 0.40)); q.addColorStop(1, hexA(col, 0.85)); g.fillStyle = q; g.beginPath(); g.roundRect(b.x - w / 2, b.y - h / 2, w, h, B.classList.contains('slot') ? 46 : w / 2); g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke(); }}; draws.push(m); tw(120, k => { m.a = k; });
     aM(tile(B), [{transform: 'none'}, {transform: 'scale(.88,.92)', offset: 0.3}, {transform: 'scale(.97)', offset: 0.55}, {transform: 'scale(.85,.9)', offset: 0.75}, {transform: 'none'}], 420); tw(280, k => { m.h = Math.abs(Math.sin(k * 5.2)); }); for (let i = 0; i < 16; i++) P({x: b.x + rnd(-0.4, 0.4) * b.w, y: b.y + rnd(-0.2, 0.4) * b.h, vy: rnd(-90, -30), life: rnd(300, 620), s0: rnd(8, 20), s1: 4, im: bead('#ffb648', '#a34a10'), add: 0, delay: rnd(0, 200)});
     await wait(250); tw(200, k => { m.a = 1 - k; }).then(() => { m.dead = 1; }); tw(230, k => { d.u = 1 - k; d.a = 1 - k * k; }, EI).then(() => { d.dead = 1; }); wait(90).then(() => back(ac, 280)); }
+  let netC = {};
   async function net(A, B, a, b, ct) {
     /* the neutrophil stays on its card: it swells, then the NET shoots out of it */
     const col = '#bfe9ff'; pre(a, b, '#a8e4ff'); const mid = artC(A, a); aM(tile(A), [{transform: 'none'}, {transform: 'scale(.93)', offset: 0.35}, {transform: 'scale(1.09)', offset: 0.62}, {transform: 'none'}], 380); await wait(150); flash(mid, col, 190, 260); sparks(mid, '#ff9fc4', 8, 300, Math.atan2(dirV.y, dirV.x), 0.7);
     /* a NET is a tangle of DNA fibres, not a spider web: crossing curved strands with granule proteins on them */
     const S1 = [...Array(30)].map(() => { const p = () => { const an = rnd(0, TAU), r = Math.sqrt(rnd(0.10, 1)); return [Math.cos(an) * r, Math.sin(an) * r]; }; return [p(), p(), p(), p(), rnd(1.4, 3.4), rnd(0, 6)]; }), gr0 = [...Array(15)].map(() => { const q = S1[(Math.random() * 30) | 0]; return [(q[0][0] + 3 * q[1][0] + 3 * q[2][0] + q[3][0]) / 8, (q[0][1] + 3 * q[1][1] + 3 * q[2][1] + q[3][1]) / 8, rnd(9, 15)]; });
-    const pk = bead('#ff7fae', '#8a1f4a'), d = {z: 5, k: 0, x: mid.x, y: mid.y, a: 1, rot: 0, tight: 1, t: 0, p: (g, dt) => { d.t += dt / 260; g.translate(d.x, d.y); g.rotate(d.rot); const RX = b.w * 0.68 * d.k * d.tight, RY = b.h * 0.60 * d.k * d.tight, one = q => { const w = 0.05 * Math.sin(d.t + q[5]); g.beginPath(); g.moveTo(q[0][0] * RX, q[0][1] * RY); g.bezierCurveTo((q[1][0] + w) * RX, q[1][1] * RY, q[2][0] * RX, (q[2][1] - w) * RY, q[3][0] * RX, q[3][1] * RY); g.stroke(); }; g.lineCap = 'round'; g.globalAlpha = d.a * 0.5; g.strokeStyle = INK; S1.forEach(q => { g.lineWidth = q[4] + 3; one(q); }); g.globalAlpha = d.a * 0.95; g.strokeStyle = col; g.shadowColor = '#69c8ff'; g.shadowBlur = 12 * dpr; S1.forEach(q => { g.lineWidth = q[4]; one(q); }); g.shadowBlur = 0; gr0.forEach(q => g.drawImage(pk, q[0] * RX - q[2] / 2, q[1] * RY - q[2] / 2, q[2], q[2])); }}; draws.push(d);
+    const pk = bead('#ff7fae', '#8a1f4a'), W0 = b.w * 0.68, H0 = b.h * 0.60, M = 16, key = [Math.round(W0), Math.round(H0), dpr.toFixed(2)].join();
+    if (netC.key !== key) {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.ceil((W0 + M) * 2 * dpr); c.height = Math.ceil((H0 + M) * 2 * dpr);
+      const one = q => { g.beginPath(); g.moveTo(q[0][0] * W0, q[0][1] * H0); g.bezierCurveTo(q[1][0] * W0, q[1][1] * H0, q[2][0] * W0, q[2][1] * H0, q[3][0] * W0, q[3][1] * H0); g.stroke(); };
+      g.scale(dpr, dpr); g.translate(W0 + M, H0 + M); g.lineCap = 'round'; g.globalAlpha = 0.5; g.strokeStyle = INK; S1.forEach(q => { g.lineWidth = q[4] + 3; one(q); });
+      g.globalAlpha = 0.95; g.strokeStyle = col; g.shadowColor = '#69c8ff'; g.shadowBlur = 12 * dpr; S1.forEach(q => { g.lineWidth = q[4]; one(q); }); g.shadowBlur = 0;
+      gr0.forEach(q => g.drawImage(pk, q[0] * W0 - q[2] / 2, q[1] * H0 - q[2] / 2, q[2], q[2])); netC = {key, c};
+    }
+    const im = netC.c, mx = Math.random() < 0.5 ? -1 : 1, my = Math.random() < 0.5 ? -1 : 1, d = {z: 5, k: 0, x: mid.x, y: mid.y, a: 1, rot: 0, tight: 1, t: 0, p: (g, dt) => { d.t += dt / 260; const s = d.k * d.tight, w = 0.02 * Math.sin(d.t * 2); g.translate(d.x, d.y); g.rotate(d.rot); g.scale(mx * s * (1 + w), my * s * (1 - w)); g.globalAlpha = d.a; g.drawImage(im, -W0 - M, -H0 - M, (W0 + M) * 2, (H0 + M) * 2); }}; draws.push(d);
     await tw(270, k => { const q = bez(mid, b, 24, k); d.x = q.x; d.y = q.y; d.k = mix(0.12, 1, EO(k)); d.rot = (1 - k) * 0.9; }, EO); stop(40); aM(tile(B), [{transform: 'none'}, {transform: 'scale(.91)', offset: 0.35}, {transform: 'scale(.95)', offset: 0.8}, {transform: 'none'}], 520); tw(120, k => { d.tight = 1 - 0.2 * k; }, BACK); await wait(100); wait(300).then(() => tw(280, k => { d.a = 1 - k; })).then(() => { d.dead = 1; }); }
   /* ---------- public hooks ---------- */
   /* only the macrophage family has a new attack; every other cell and Pathogen keeps its own */
@@ -161,8 +170,35 @@ window.FX2=FX2;
   const WHERE = {}; for (const l in LIN) LIN[l][2].forEach((n, i) => (WHERE[n] = [l, i]));
   const linOf = () => { const k = LASTDK[0], L = FIXEDDECKS[k] ? fixedList(k) : k ? deckFor(k) : [], n = {T: 0, M: 0, B: 0}; for (const c of L) if (c.cat === 'Cell') n[/^Myeloid/.test(c.lin) ? 'M' : /^B cell/.test(c.lin) ? 'B' : 'T']++; return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
   const step = i => 2 + 3 * i, opened = n => { let i = 0; while (n >= step(i)) i++; return i; };
-  /* used by the quick duel deck builder: '' = usable, else why the card is locked */
+  
+/* v75: a card can go in a custom deck only if the player has it: campaign collection,
+   a card of one of the decks they can play, or a card won in the In vitro lab. */
+window.own75 = (() => {
+  let cache = null, stamp = '';
+  const build = () => {
+    const s = new Set();
+    try { for (const n of SAVE24.owned) s.add(n); } catch (e) {}
+    try { for (const k of PLAYDECKS()) for (const n of Object.keys(FIXEDDECKS[k] || {})) s.add(n); } catch (e) {}
+    try { for (const k of PLAYDECKS()) { const L = LEADERKEY[k]; if (L) s.add(L); } } catch (e) {}
+    try { for (const id of Object.values(RARE_LAB)) { const c = CARDS_RAW.find(x => x.id === id); if (c && rareOwned(id)) s.add(c.name); } } catch (e) {}
+    return s;
+  };
+  return c => {
+    if (!c) return true;
+    let st = '';
+    try { st = (SAVE24.owned ? SAVE24.owned.size : 0) + '|' + PLAYDECKS().join(','); } catch (e) {}
+    if (!cache || st !== stamp) { cache = build(); stamp = st; }
+    return cache.has(c.name);
+  };
+})();
+window.lockOwn75 = c => {
+  const fr = typeof LANG !== 'undefined' && LANG === 'fr';
+  if (!c || own75(c)) return '';
+  return fr ? 'Pas encore débloquée : gagnez-la dans la campagne, au labo ou avec un deck' : 'Not unlocked yet: win it in the campaign, in the lab or with a deck';
+};
+/* used by the quick duel deck builder: '' = usable, else why the card is locked */
   window.lock58 = c => {
+    const ow = window.lockOwn75 ? lockOwn75(c) : ''; if (ow) return ow; // v75: only unlocked cards
     const w = c && WHERE[c.name]; if (!w) return '';
     const o = load(); if (o.vet) return '';
     const v = o.arm[w[0]] || 0, need = step(w[1]); if (v >= need) return '';
@@ -295,6 +331,22 @@ html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30
 
   // ---------- Collection: five cards per row, with the search and the filter of the old gallery
   const CF = [['', 'All', 'Toutes'], ['Cell', 'Cells', 'Cellules'], ['Molecule', 'Molecules', 'Molécules'], ['Antibody / complement', 'Antibodies', 'Anticorps'], ['Pathogen', 'Pathogens', 'Pathogènes'], ['Disease', 'Diseases', 'Maladies']];
+  /* v75: the silver rare cards won in the In vitro lab are their own entries, under the normal cards */
+  const rareCards = () => { try { return Object.values(RARE_LAB).map(id => CARDL.find(c => c.id === id)).filter(Boolean); } catch (e) { return []; } };
+  const rareGot = c => typeof rareOwned === 'function' && rareOwned(c.id);
+  const rareThumb = c => {
+    const lab = L2('In vitro lab', 'Labo in vitro');
+    return rareGot(c)
+      ? '<img class="silv" loading="lazy" alt="' + esc(c.name) + ' (' + lab + ')" title="' + esc(nm59(c)) + ' · ' + lab + '" data-page="' + esc(c.name) + '" data-jump src="' + rareURL(c.id) + '">'
+      : '<div class="sil" style="--c:#DFE6F1" title="' + L2('Not won yet: ', 'Pas encore gagnée : ') + lab + '"><b>' + L2('Silver rare', 'Rare argentée') + '</b><small>' + lab + '</small></div>';
+  };
+  const rareBlock = () => {
+    const f = HS.cf || '', q = fold(HS.cq || '').trim();
+    const RL = rareCards().filter(c => (!f || c.cat === f) && (!q || fold(c.name).includes(q) || fold(nm59(c)).includes(q)));
+    if (!RL.length) return '<div id="crare"></div>';
+    return '<div id="crare"><h4 class="crh">' + L2('Silver rare cards · In vitro lab', 'Cartes rares argentées · labo in vitro') +
+      ' <b>' + RL.filter(rareGot).length + ' / ' + RL.length + '</b></h4><div class="thumbs rare">' + RL.map(rareThumb).join('') + '</div></div>';
+  };
   const thumbs = () => {
     const f = HS.cf || '', q = fold(HS.cq || '').trim(), L = CARDL.filter(c => (!f || c.cat === f) && (!q || (PROG.seen[c.id] && (fold(c.name).includes(q) || fold(nm59(c)).includes(q)))));
     return L.length ? L.map(c => (PROG.seen[c.id] ? '<img loading="lazy" alt="' + esc(c.name) + '" title="' + esc(nm59(c)) + '" data-page="' + esc(c.name) + '" data-jump src="' + cardURL(c.id) + '">' : silHTML(c))).join('') : '<p class="cnone">' + L2('No discovered card matches.', 'Aucune carte découverte ne correspond.') + '</p>';
@@ -303,9 +355,9 @@ html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30
   VIEWS.coll = function () {
     const h = oC(), i = h.indexOf('<div class="thumbs">');
     return h.slice(0, i).replace(/<p class="lead">[^<]*<\/p>/, '<p class="lead">' + (matchMedia('(hover:none)').matches ? L2('Cards you have played. Tap one to open its Immunopedia page.', 'Les cartes que vous avez jouées. Touchez-en une pour ouvrir sa page d’Immunopédia.') : L2('Cards you have played. Click one to open its Immunopedia page, or press Z over it to enlarge it.', 'Les cartes que vous avez jouées. Cliquez pour ouvrir leur page d’Immunopédia, ou appuyez sur Z pour les agrandir.')) + '</p>') +
-      '<div class="cwrap"><div class="ctool"><div class="cfchips" role="group">' + CF.map(c => '<button data-cf="' + c[0] + '" aria-pressed="' + ((HS.cf || '') === c[0]) + '">' + L2(c[1], c[2]) + '</button>').join('') + '</div><input id="cq" type="search" placeholder="' + L2('Search a card', 'Chercher une carte') + '" aria-label="' + L2('Search a card', 'Chercher une carte') + '" value="' + esc(HS.cq || '') + '"></div><div class="thumbs">' + thumbs() + '</div></div></div>';
+      '<div class="cwrap"><div class="ctool"><div class="cfchips" role="group">' + CF.map(c => '<button data-cf="' + c[0] + '" aria-pressed="' + ((HS.cf || '') === c[0]) + '">' + L2(c[1], c[2]) + '</button>').join('') + '</div><input id="cq" type="search" placeholder="' + L2('Search a card', 'Chercher une carte') + '" aria-label="' + L2('Search a card', 'Chercher une carte') + '" value="' + esc(HS.cq || '') + '"></div><div class="thumbs">' + thumbs() + '</div>' + rareBlock() + '</div></div>';
   };
-  const reTh = () => { const x = document.querySelector('#menu .thumbs'); if (x) { x.innerHTML = thumbs(); x.scrollTop = 0; } };
+  const reTh = () => { const x = document.querySelector('#menu .thumbs'); if (x) { x.innerHTML = thumbs(); x.scrollTop = 0; } const r = document.getElementById('crare'); if (r) r.outerHTML = rareBlock(); };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-cf]');
     if (!b) return;
@@ -345,7 +397,7 @@ html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30
     'B/Th2/Tfh': {
       goal: ['Survive the start, cover the board with antibodies, and let them do the work.', 'Survivez au début, couvrez le plateau d’anticorps, et laissez-les travailler.'],
       steps: [
-        [['Hold on', 'Tenir'], ['Naive B cell', 'Subcapsular sinus macrophage', 'Marginal zone B cell'], ['Free cells that bring antibodies: the Subcapsular sinus macrophage finds one each time it Guards, the Marginal zone B cell when it is played.', 'Des cellules gratuites qui apportent des anticorps : le macrophage sous-capsulaire en trouve un à chaque Garde, la B de la zone marginale quand elle est posée.']],
+        [['Hold on', 'Tenir'], ['Naive B cell', 'Subcapsular sinus macrophage', 'Marginal zone B cell'], ['Free cells that bring antibodies: the Subcapsular sinus macrophage finds one the first time it Guards, the Marginal zone B cell when it is played.', 'Des cellules gratuites qui apportent des anticorps : le macrophage sous-capsulaire en trouve un à sa première Garde, la B de la zone marginale quand elle est posée.']],
         [['Arm', 'Armer'], ['IgG1', 'Plasmablast', 'Plasma cell'], ['An antibody on your B cell: +20 damage and +20 HP, two at most. On an enemy: 10 damage a turn while you have a B cell. With a Plasma cell, your first antibody each turn is free, and the enemy Host loses 10 per turn.', 'Un anticorps sur votre cellule B : +20 dégâts et +20 PV, deux au maximum. Sur un ennemi : 10 dégâts par tour tant que vous avez une cellule B. Avec un plasmocyte, votre premier anticorps de chaque tour est gratuit, et l’hôte adverse perd 10 par tour.']],
         [['Collect', 'Récolter'], ['C3b', 'Membrane attack complex', 'IgM plasmablast'], ['C3b deals 20 damage and stays on the target. The Membrane attack complex deals 100 to a target that carries IgM, IgG or C3b.', 'C3b inflige 20 dégâts et reste sur la cible. Le complexe d’attaque membranaire inflige 100 à une cible qui porte IgM, IgG ou C3b.']]],
       combos: [
@@ -697,11 +749,11 @@ const R5KEY = 'tcg_run_v5', R5BEST = 'tcg_run_v5_best';
 const R5DECKS = ['T Th1/CD8', 'B/Th2/Tfh', 'Myeloid tank'];
 const R5ORG = [['Skin', 'Throat', 'Lungs', 'Gut'], ['Blood', 'Spleen', 'Liver', 'Lymph node'], ['Heart', 'Kidney', 'Brain', 'Bone marrow']];
 const R5STEP = [ // organ group, missions that lend the enemy, deck depth, Host, AP, kills to win, deck size
-  {o: 0, ms: [3, 4, 5], c: 2, h: 200, ap: 4, k: 2, n: 20},
-  {o: 0, ms: [6, 7, 8], c: 4, h: 270, ap: 4, k: 2, n: 24},
-  {o: 1, ms: [8, 9, 10], c: 6, h: 340, ap: 5, k: 3, n: 28},
-  {o: 1, ms: [10, 11, 12], c: 8, h: 440, ap: 6, k: 3, n: 32},
-  {o: 2, ms: [11, 12, 13, 14], c: 9, h: 520, ap: 6, k: 3, n: 36}
+  {o: 0, ms: [3, 4, 5], c: 2, h: 200, ap: 4, k: 3, n: 20},
+  {o: 0, ms: [6, 7, 8], c: 4, h: 270, ap: 4, k: 3, n: 24},
+  {o: 1, ms: [8, 9, 10], c: 6, h: 340, ap: 5, k: 4, n: 28},
+  {o: 1, ms: [10, 11, 12], c: 8, h: 440, ap: 6, k: 4, n: 32},
+  {o: 2, ms: [11, 12, 13, 14], c: 9, h: 520, ap: 6, k: 4, n: 36}
 ];
 const R5NUM = {host: 400, heal: 0.25, retry: 0.5, hardH: 50, hardC: 1, boss: {c: 9, h: 640, ap: 7}, maxDeck: 34, minDeck: 14};
 const R5REW = {
@@ -767,7 +819,7 @@ function r5setup(x) {
   SAVE24.limit = 99;
   try { ai = aiDeck24(Object.assign({}, M24[x.m - 1], {deck_limit: v.n, player_deck: 'own'})); } finally { SAVE24.limit = lim; }
   ai = runScaleAI(ai, {c: v.c, k: x.boss ? 'B' : 'P'});
-  const cfg = {lead: [LEADERKEY[R5.cls] || null, null], host: [R5.hmax, v.h], hs: [R5.host, null], win: [v.k, 3], apinc: [4, v.ap], nopaid: [0, 0], label: x.e, r5: {rel: R5.rel.slice(), mut: R5.mut.slice()}};
+  const cfg = {lead: [LEADERKEY[R5.cls] || null, null], host: [R5.hmax, v.h], hs: [R5.host, null], win: [v.k, 4], apinc: [4, v.ap], nopaid: [0, 0], label: x.e, r5: {rel: R5.rel.slice(), mut: R5.mut.slice()}};
   if (x.boss) cfg.boss2 = {at: 0.5};
   if (x.cond) cfg.mev = {k: x.cond};
   return {you: deckFromCounts24(R5.deck), ai, cfg};

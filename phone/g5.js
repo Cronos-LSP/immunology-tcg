@@ -15,7 +15,7 @@
  },
  "B/Th2/Tfh": {
   "title": "The antibody factory",
-  "text": "Slow control. Keep a B cell: attach an antibody to it for +20 damage and +20 HP (it glows yellow), or attach it to an enemy to tick 10 damage per turn while you control a B cell. Six antibodies: two at most on each B cell, the others on enemies. The Subcapsular sinus macrophage Guards and fetches antibodies; plasma cells make your first antibody free each turn; MAC executes a stacked target. AIHA takes 1 AP from the opponent every turn while you have a B cell. Weak early, strongest late. Leader: evolve a Plasma cell or a Plasmablast into the IgM plasmablast; Complement cards cost 1 less AP and one Complement card is attached for free each turn."
+  "text": "Slow control. Keep a B cell: attach an antibody to it for +20 damage and +20 HP (it glows yellow), or attach it to an enemy to tick 10 damage per turn while you control a B cell. Six antibodies: two at most on each B cell, the others on enemies. The Subcapsular sinus macrophage Guards and fetches one antibody; plasma cells make your first antibody free each turn; MAC executes a stacked target. AIHA takes 1 AP from the opponent every turn while you have a B cell. Weak early, strongest late. Leader: evolve a Plasma cell or a Plasmablast into the IgM plasmablast; Complement cards cost 1 less AP and one Complement card is attached for free each turn."
  },
  "NK / innate lymphoid": {
   "title": "First strike",
@@ -47,7 +47,7 @@
  },
  "Type 2 lungs": {
   "title": "Defend the airway",
-  "text": "Put IgE on the target: the Subcapsular sinus macrophage finds one each time it Guards. Then Eosinophils and Mast cells hit much harder. A Th2 cell makes IgE and Eosinophils cheaper, and feeds Allergic asthma. Leader: Tissue ILC2. Evolve an ILC2 into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Put IgE on the target: the Subcapsular sinus macrophage finds one the first time it Guards. Then Eosinophils and Mast cells hit much harder. A Th2 cell makes IgE and Eosinophils cheaper, and feeds Allergic asthma. Leader: Tissue ILC2. Evolve an ILC2 into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "NET kidney": {
   "title": "Trap and tear",
@@ -231,7 +231,7 @@ const TUTORIALS = {
  },
  "B/Th2/Tfh": {
   "title": "The antibody factory",
-  "text": "Slow control. Keep a B cell: attach an antibody to it for +20 damage and +20 HP (it glows yellow), or attach it to an enemy to tick 10 damage per turn while you control a B cell. Six antibodies: two at most on each B cell, the others on enemies. The Subcapsular sinus macrophage Guards and fetches antibodies; plasma cells make your first antibody free each turn; MAC executes a stacked target. AIHA takes 1 AP from the opponent every turn while you have a B cell. Weak early, strongest late. Leader: evolve a Plasma cell or a Plasmablast into the IgM plasmablast; Complement cards cost 1 less AP and one Complement card is attached for free each turn."
+  "text": "Slow control. Keep a B cell: attach an antibody to it for +20 damage and +20 HP (it glows yellow), or attach it to an enemy to tick 10 damage per turn while you control a B cell. Six antibodies: two at most on each B cell, the others on enemies. The Subcapsular sinus macrophage Guards and fetches one antibody; plasma cells make your first antibody free each turn; MAC executes a stacked target. AIHA takes 1 AP from the opponent every turn while you have a B cell. Weak early, strongest late. Leader: evolve a Plasma cell or a Plasmablast into the IgM plasmablast; Complement cards cost 1 less AP and one Complement card is attached for free each turn."
  },
  "NK / innate lymphoid": {
   "title": "First strike",
@@ -263,7 +263,7 @@ const TUTORIALS = {
  },
  "Type 2 lungs": {
   "title": "Defend the airway",
-  "text": "Put IgE on the target: the Subcapsular sinus macrophage finds one each time it Guards. Then Eosinophils and Mast cells hit much harder. A Th2 cell makes IgE and Eosinophils cheaper, and feeds Allergic asthma. Leader: Tissue ILC2. Evolve an ILC2 into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Put IgE on the target: the Subcapsular sinus macrophage finds one the first time it Guards. Then Eosinophils and Mast cells hit much harder. A Th2 cell makes IgE and Eosinophils cheaper, and feeds Allergic asthma. Leader: Tissue ILC2. Evolve an ILC2 into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "NET kidney": {
   "title": "Trap and tear",
@@ -2568,11 +2568,11 @@ function effectsOf(p) {
 const GLOSS = [
   ["AP", "Action points. You gain 3 on each of your first 2 turns, 4 on turns 3 and 4, 5 on turns 5 and 6, then 6 per turn; unspent AP is kept, up to 8. The second player gets +1 AP and +1 card on their first turn."],
   ["Host", "Your health bar (400). At 0 you lose."],
-  ["Kills", "Destroy 3 enemy Pathogens or Diseases to win. A BSL 4 card counts as 2."],
+  ["Kills", "Destroy 4 enemy Pathogens or Diseases to win. A BSL 4 card counts as 2."],
   ["Hand limit", "10 cards. With a full hand you simply do not draw."],
   ["Immune slots", "Each board has 4 immune slots. You can place at most 2 new cells per turn (Rapid response cells do not count)."],
   ["Free and paid attack", "A Pathogen/Disease attacks the Host for free at the start of its owner’s turn, and once more the moment it is played. Its paid attack costs AP, can hit the Host or an immune card, and cannot be used on the turn the card is played."],
-  ["Tier 1, 2, 3", "Tier 1 cells are basic (most cost 0 AP). A Tier 2 or 3 cell is played on top of a lower-tier cell of its family, shown by the badge under its AP cost."],
+  ["Tier 1, 2, 3", "Tier 1 cells are basic (most cost 0 AP). A Tier 2 or 3 cell is played on top of a lower-tier cell of its family, shown by the badge under its AP cost. A cell cannot evolve on the turn it arrives or evolves."],
   ["Guard", "A 1 AP action of 7 cells (Immature dendritic cell, Macrophage, Kupffer cell, Alveolar macrophage, Subcapsular sinus macrophage, Follicular dendritic cell, Multinucleated giant cell): heal your Host 10. Until your next turn, enemy attacks must hit the Guard cell first, so the Host is safe."],
   ["Open Host", "When a player has no immune cell on the board, the other player's immune cells can hit that Host directly (it glows). Pathogen and Disease attacks always can."],
   ["Inflammation", "A status: 10 damage per stack at the start of the card’s owner’s turn, for 3 turns, up to 3 stacks."],
@@ -3335,7 +3335,7 @@ function openDeckUI(ad) {
         ? '<span class="dui-gap"></span>' + ch('lin', 'all', T('Any lineage', 'Toute lignée')) + ch('lin', 'T', 'T', DUI_LC.T) + ch('lin', 'B', 'B', DUI_LC.B) + ch('lin', 'M', T('Myeloid', 'Myéloïde'), DUI_LC.M) + ch('lin', 'N', T('Innate', 'Innée'), DUI_LC.N) +
           '<span class="dui-gap"></span>' + ch('tier', 'all', T('All tiers', 'Tous tiers')) + ch('tier', '1', 'Tier 1') + ch('tier', '2', 'Tier 2') + ch('tier', '3', 'Tier 3')
         : '') +
-      (ad.mode === 'camp' ? '<span class="dui-gap"></span><button class="dui-chip" data-own aria-pressed="' + f.own + '">' + T('Owned only', 'Possédées seulement') + '</button>' : '') +
+      ('<span class="dui-gap"></span><button class="dui-chip" data-own aria-pressed="' + f.own + '">' + T('Unlocked only', 'Débloquées seulement') + '</button>') +
       '</div>'
     );
   }
@@ -3485,7 +3485,7 @@ function openDeckUI(ad) {
         '<h3>' + T('Build the evolution line', 'Construisez la ligne d’évolution') + '</h3><p>' +
         T('A Tier 2 cell evolves from a Tier 1 cell of the same lineage, a Tier 3 from a Tier 2. Aim for about two Tier 1 cells for each Tier 2 cell.', 'Une cellule de tier 2 évolue d’une cellule de tier 1 de même lignée, une de tier 3 d’une de tier 2. Visez environ deux cellules de tier 1 par cellule de tier 2.') + '</p>' +
         '<div class="dui-filt dflat">' + ['T', 'B', 'M', 'N'].map(l => '<button class="dui-chip" data-f="lin" data-v="' + l + '" aria-pressed="' + (lf === l) + '"><i style="background:' + DUI_LC[l] + '"></i>' + LN[l] + '</button>').join('') +
-        (ad.mode === 'camp' ? '<button class="dui-chip" data-own aria-pressed="' + st.f.own + '">' + T('Owned only', 'Possédées seulement') + '</button>' : '') +
+        (true ? '<button class="dui-chip" data-own aria-pressed="' + st.f.own + '">' + T('Unlocked only', 'Débloquées seulement') + '</button>' : '') +
         '<span class="dui-dim">' + T('In the deck: ', 'Dans le deck : ') + s.t[1] + ' T1 · ' + s.t[2] + ' T2 · ' + s.t[3] + ' T3</span></div>' +
         '<div class="dui-chain"><div><h5>Tier 1</h5><div class="dui-grid sm">' + t1.map(tile).join('') + '</div></div><div class="dui-arr">→</div><div><h5>Tier 2 · 3</h5><div class="dui-grid sm">' + t2.map(tile).join('') + '</div></div>' +
         (lc ? '<div class="dui-arr">→</div><div class="dui-lead1"><h5>Leader</h5><div class="dui-lc" aria-pressed="true"><img alt="" src="' + leaderURL(lc.name) + '"><b>' + esc(lc.name) + '</b><small>' + (lc.from && lc.from.some(n => cnt[n]) ? T('Ready: its base is in the deck', 'Prêt : sa base est dans le deck') : lc.from ? T('Add ', 'Ajoutez ') + esc(short(lc.from[0])) : '') + '</small></div></div>' : '') +
@@ -3497,7 +3497,7 @@ function openDeckUI(ad) {
         '<h3>' + T('Pathogens & Diseases', 'Pathogènes et maladies') + '</h3><p>' +
         (ad.mode === 'qd' ? T('Exactly 8. ', 'Exactement 8. ') : T('At least 20% of the deck. ', 'Au moins 20 % du deck. ')) +
         T('Each one has one effect: pick those that help your cells. Only one BSL 4 card: it is stronger, but its loss counts as 2 knockouts.', 'Chacun a un seul effet : prenez ceux qui aident vos cellules. Une seule carte BSL 4 : elle est plus forte, mais sa perte compte pour 2 éliminations.') + '</p>' +
-        (ad.mode === 'camp' ? '<div class="dui-filt dflat"><button class="dui-chip" data-own aria-pressed="' + st.f.own + '">' + T('Owned only', 'Possédées seulement') + '</button></div>' : '') +
+        (true ? '<div class="dui-filt dflat"><button class="dui-chip" data-own aria-pressed="' + st.f.own + '">' + T('Unlocked only', 'Débloquées seulement') + '</button></div>' : '') +
         grp.map(([t, it]) => {
           if (!it.length) return '';
           const on = t ? trigOk(s, t) : null;
@@ -3510,7 +3510,7 @@ function openDeckUI(ad) {
       const sup = ad.pool.filter(c => (duiKind(c) === 'ab' || duiKind(c) === 'mol') && (!st.f.own || !ad.lock(c))).map(c => [c, key.test(c.name + ' ' + (c.fx || '')) ? 1 : 0]).sort((a, b) => b[1] - a[1]);
       m =
         '<h3>' + T('Support cards', 'Cartes de soutien') + '</h3><p>' + T('Antibodies and molecules. The cards first in the list mention your main lineage', 'Anticorps et molécules. Les premières cartes citent votre lignée principale') + ' (' + LN[lin] + ').</p>' +
-        (ad.mode === 'camp' ? '<div class="dui-filt dflat"><button class="dui-chip" data-own aria-pressed="' + st.f.own + '">' + T('Owned only', 'Possédées seulement') + '</button></div>' : '') +
+        (true ? '<div class="dui-filt dflat"><button class="dui-chip" data-own aria-pressed="' + st.f.own + '">' + T('Unlocked only', 'Débloquées seulement') + '</button></div>' : '') +
         '<div class="dui-grid sm">' + sup.map(x => tile(x[0])).join('') + '</div>';
     } else {
       m =
@@ -3566,11 +3566,23 @@ function openDeckUI(ad) {
     info.push(T('In the deck: ', 'Dans le deck : ') + (cnt[c.name] || 0) + ' / ' + (ad.max(c) >= 99 ? '∞' : ad.max(c)));
     z.innerHTML = '<div class="dui-zin">' + tiltHtml(cardURL(c.id)) + '<div class="dui-zt"><h3>' + esc(c.name) + '</h3>' + info.map(x => '<p>' + esc(x) + '</p>').join('') + (lk ? '' : '<button class="dui-btn dgo" data-zadd="' + esc(c.name) + '">' + T('Add one', 'En ajouter une') + '</button>') + '</div></div>';
     if (typeof bindTilt === 'function') bindTilt(z);
+    // v75: step from card to card without closing the zoom
+    const seq = [...o.querySelectorAll('[data-zoom]')].map(b => b.dataset.zoom);
+    const at = seq.indexOf(c.id);
+    if (seq.length > 1 && at >= 0) {
+      z.insertAdjacentHTML('beforeend',
+        '<button class="dui-zn prev" data-zstep="-1" aria-label="' + T('Previous card', 'Carte précédente') + '">\u2039</button>' +
+        '<button class="dui-zn next" data-zstep="1" aria-label="' + T('Next card', 'Carte suivante') + '">\u203a</button>' +
+        '<span class="dui-zc">' + (at + 1) + ' / ' + seq.length + '</span>');
+    }
     z.addEventListener('click', e => {
+      const s = e.target.closest('[data-zstep]');
+      if (s) { e.stopPropagation(); const k = (at + +s.dataset.zstep + seq.length) % seq.length; z.remove(); zoom(seq[k]); return; }
       const b = e.target.closest('[data-zadd]');
       if (b) add(b.dataset.zadd);
       z.remove();
     });
+    z._step = d => { if (seq.length > 1 && at >= 0) { const k = (at + d + seq.length) % seq.length; z.remove(); zoom(seq[k]); } };
     o.appendChild(z);
   }
   const api = {
@@ -3614,6 +3626,7 @@ function openDeckUI(ad) {
       if (zz) zz.remove();
       else if (st.prev) zoom(st.prev);
     }
+    if (zz && zz._step && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); zz._step(e.key === 'ArrowRight' ? 1 : -1); }
   };
   document.addEventListener('keydown', kd);
   o.addEventListener('mouseover', e => {

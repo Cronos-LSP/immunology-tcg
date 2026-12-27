@@ -62,6 +62,8 @@ function pool(g, pi, m) {
 function pdNeed(c) {
   return [0, 0, 1, 2, 3][c.bsl];
 }
+const WAIT75 = 'A cell cannot evolve on the turn it arrives or evolves. Wait for your next turn.';
+const fresh75 = (g, x) => x.born === g.t || x.fl.came === g.t;
 function handModes0(g, pi, card) {
   const p = g.p[pi],
     o = g.p[1 - pi],
@@ -131,7 +133,7 @@ function handModes0(g, pi, card) {
       mode(
         'Evolve',
         'own',
-        t => t.c.cat === 'Cell' && evOk(card, t.c) && t.fl.noevo !== g.t && !(card.tier === 3 && g.cfg.xv && g.cfg.xv.t3cap && p.im.some(y => y.c.tier === 3)),
+        t => t.c.cat === 'Cell' && evOk(card, t.c) && !fresh75(g, t) && t.fl.noevo !== g.t && !(card.tier === 3 && g.cfg.xv && g.cfg.xv.t3cap && p.im.some(y => y.c.tier === 3)),
         t => newCell(g, pi, card, t),
         t => {
           const lic =
@@ -143,6 +145,9 @@ function handModes0(g, pi, card) {
           return g_ > 4 ? g_ * 1.1 : 0;
         }
       );
+    // v75c: say why when the only matching cell has just arrived
+    if (card.tier > 1 && p.im.some(t => evOk(card, t.c) && fresh75(g, t)) && !p.im.some(t => evOk(card, t.c) && !fresh75(g, t)))
+      M[M.length - 1].why = WAIT75;
     return M;
   }
   if (card.fin) {
@@ -1629,6 +1634,7 @@ function aiImmuneStep(g, pi) {
             (p.host < p.hmax - 9 && !x.fl.guard ? 6 : 0) +
             (n === 'Subcapsular sinus macrophage' &&
             !x.fl.guard &&
+            !x.fl.relay &&
             findDeck(p, y => y.sub === 'Antibody') >= 0
               ? 8
               : 0);

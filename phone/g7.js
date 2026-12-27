@@ -479,8 +479,8 @@ function buildMenu() {
     (lan || hot
       ? ''
       : step('Difficulty', 'lvlhead', '<div class="seg lvl" role="group" aria-label="Difficulty">' +
-          Object.keys(LEVELS).map(k => '<button data-lvl="' + k + '" aria-pressed="' + (QS.lvl && lv === k) + '" title="' + LEVELS[k].d + '">' + LEVELS[k].n + '</button>').join('') +
-          '</div>')) +
+          Object.keys(LEVELS).map(k => '<button data-lvl="' + k + '" aria-pressed="' + (QS.lvl && lv === k) + '" title="' + (typeof tr === 'function' ? tr(LEVELS[k].q) : LEVELS[k].q) + '">' + LEVELS[k].n + '</button>').join('') +
+          '</div>' + (QS.lvl && LEVELS[lv] ? '<p class="lv78">' + (typeof tr === 'function' ? tr(LEVELS[lv].q) : LEVELS[lv].q) + '</p>' : ''))) +
     (lan || (!hot && !QS.lvl) ? '' : step(hot ? 'Player 2 deck' : 'Opponent deck', 'aihead', '<div class="dishes" id="aideck" role="group">' + row('ai') + '</div>')) +
     '<div class="go"><button class="btn-primary start" id="start" data-start' + (ready ? '' : ' aria-disabled="true"') + '>' + (lan ? 'Connect to a player' : 'Start game') + '</button>' +
     (ready ? '' : '<small class="gomiss">' + (fr ? 'À choisir : ' : 'Still to choose: ') + miss.join(fr ? ', ' : ', ') + '</small>') +
@@ -971,6 +971,10 @@ document.addEventListener('click', e => {
   if (window.featureClick) window.featureClick(e);
 });
 if (PREFS.level && LEVELS[PREFS.level]) CFG.level = PREFS.level;
+else {
+  CFG.level = 'student'; // v78: a new player starts on Student, already selected
+  QS.lvl = true;
+}
 
 /* Animated cell scene behind the Play menu (SVG). Self-contained. */
 (function () {
@@ -3044,6 +3048,9 @@ const FR_D = {"Selected":"Sélectionnée","SELECTED":"SÉLECTIONNÉE","20 damage
   Student: 'Étudiant',
   Postdoc: 'Postdoc',
   Professor: 'Professeur',
+  'Plays one card at a time and overlooks things.': 'Joue une carte à la fois et oublie des choses.',
+  'Plans its whole turn, but sometimes misses a card.': 'Prévoit tout son tour, mais oublie parfois une carte.',
+  'Plans its whole turn and thinks about your answer.': 'Prévoit tout son tour et pense à votre réponse.',
   'The AI has 1 AP less each turn.': "L'IA a 1 PA de moins à chaque tour.",
   'The standard AI.': "L'IA standard.",
   'The AI has 1 AP more each turn.': "L'IA a 1 PA de plus à chaque tour.",
@@ -18791,7 +18798,8 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
       const h0 = me.host, log0 = c.log.length;
       beginTurn(c, a);
       const lv = (typeof LEVELS !== 'undefined' && LEVELS[CFG.level]) || {ap: 0};
-      if (lv.ap && !c.over) ai.ap = Math.max(0, Math.min(MAXAP + 1, ai.ap + lv.ap));
+      const ap78 = lvAp78();
+      if (ap78 && !c.over) ai.ap = Math.max(0, Math.min(MAXAP + 1, ai.ap + ap78));
       const apStart = ai.ap, hostA = me.host;
       const startLines = c.log.slice(log0 + 1);
       const log1 = c.log.length;

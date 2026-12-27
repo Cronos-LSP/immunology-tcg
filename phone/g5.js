@@ -2243,10 +2243,38 @@ function startTurnFor(pi) {
   if (window.onPlayerTurn) window.onPlayerTurn();
 }
 const LEVELS = {
-  student: {n: 'Student', ap: -1, d: 'The AI has 1 AP less each turn.'},
-  postdoc: {n: 'Postdoc', ap: 0, d: 'The standard AI.'},
-  professor: {n: 'Professor', ap: 1, d: 'The AI has 1 AP more each turn.'}
+  student: {n: 'Student', ap: -1, d: 'The AI has 1 AP less each turn.', q: 'Plays one card at a time and overlooks things.'},
+  postdoc: {n: 'Postdoc', ap: 0, d: 'The standard AI.', q: 'Plans its whole turn, but sometimes misses a card.'},
+  professor: {n: 'Professor', ap: 1, d: 'The AI has 1 AP more each turn.', q: 'Plans its whole turn and thinks about your answer.'}
 };
+// v78: quick duels use the new brain (same AP as the player); the campaign, the guided duels, the run and the Lab duels keep the old one
+const quick78 = () => !HOT && !NET && CFG.mode === 'ai' && !CFG.cfg && !CFG.tutorial && !CFG.run && !CFG.mission && CFG.m24 == null && CFG.s24 == null && !window.STORYAI && !document.body.classList.contains('leson');
+const lvAp78 = () => (quick78() ? 0 : (LEVELS[CFG.level] || LEVELS.postdoc).ap);
+let MEM78 = {};
+const newMem78 = () => { MEM78 = {style: Object.keys(STY78)[Math.floor(Math.random() * 4)]}; };
+// a person takes longer when two plays are close, and at the start of the turn
+const pause78 = (first) => {
+  const sp = FX.speed();
+  if (!sp) return Promise.resolve();
+  const h = MEM78.hard || 0, ms = (first ? 350 + 550 * h : 40 + 420 * h) * (0.75 + Math.random() * 0.5) * (sp < 1 ? 0.5 : 1);
+  return new Promise(r => setTimeout(r, ms));
+};
+async function turn78() {
+  const g = G;
+  let n = 0;
+  while (!g.over && n++ < 45) {
+    const a = aiThink78(g, 1, CFG.level, MEM78);
+    if (a) await pause78(n === 1);
+    if (G !== g) return;
+    if (!a) break;
+    aiAct78(g, 1, a);
+    S.estep++;
+    S.msg = lastLog();
+    render();
+    await FXQ;
+    if (G !== g) return;
+  }
+}
 function lastLog() {
   const l = G.log[G.log.length - 1] || '';
   return l.startsWith('---') ? 'AI turn' : l;
@@ -2262,10 +2290,15 @@ async function runAI() {
   G.ev.push({t: 'turn', side: 'opp', label: 'AI turn', sub: 'Turn ' + ((G.p[1].turn || 0) + 1)});
   beginTurn(G, 1);
   const lv = LEVELS[CFG.level] || LEVELS.postdoc;
-  if (lv.ap && !G.over) G.p[1].ap = Math.max(0, Math.min(MAXAP + 1, G.p[1].ap + lv.ap));
+  const brain = quick78(), g78 = G;
+  if (lv.ap && !brain && !G.over) G.p[1].ap = Math.max(0, Math.min(MAXAP + 1, G.p[1].ap + lv.ap));
   render();
   await FXQ;
-  if (!G.over) {
+  if (brain) {
+    if (G !== g78) return;
+    await turn78();
+    if (G !== g78) return;
+  } else if (!G.over) {
     S.estep = 1;
     aiPlayPD(G, 1);
     S.msg = lastLog();
@@ -2321,8 +2354,8 @@ function newGameFromCfg() {
   setReader(false);
   fitAll();
   L(G, G.names[G.first] + ' goes first. The second player gets +1 card and +1 AP on the first turn.');
-  if (!HOT && CFG.level && CFG.level !== 'postdoc')
-    L(G, 'AI level: ' + LEVELS[CFG.level].n + '. ' + LEVELS[CFG.level].d);
+  if (!HOT && CFG.level && (quick78() || CFG.level !== 'postdoc'))
+    L(G, 'AI level: ' + LEVELS[CFG.level].n + '. ' + (quick78() ? LEVELS[CFG.level].q : LEVELS[CFG.level].d));
   if (benchOn()) BENCH.apply(BOARDBG.pick(G.cfg && G.cfg.bg)); // class "bench" must be on #board before the first paint
   else if (typeof BENCH === 'object') BENCH.off();
   paint();
@@ -2341,7 +2374,8 @@ function newGameFromCfg() {
   } else
     showMull(0, () => {
       const go = () => {
-        aiMulligan(G, 1);
+        if (quick78()) { newMem78(); aiMull78(G, 1, CFG.level); }
+        else aiMulligan(G, 1);
         if (G.first === 0) startTurnFor(0);
         else runAI();
       };

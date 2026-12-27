@@ -1857,6 +1857,320 @@ function themedDeck(theme) {
   }
   return deck.concat(imm);
 }
+/* ---- v78 AI brain: three levels that plan like a person ----
+   aiThink78(g, pi, lv, mem) returns the next action of the turn, or null to end it; aiAct78 plays it.
+   The brain works on copies: its own deck is reshuffled and the opponent's hand is replaced by a random guess, so it never
+   uses hidden information. All levels get the same AP and the same rules as the player.
+   student   : looks at one action at a time, overlooks things, does not think about the answer
+   postdoc   : plans the whole turn and checks what the board can answer; sometimes misses a card
+   professor : plans the whole turn, imagines several possible hands for the opponent, keeps cards and AP for later */
+const AI78 = {
+  student: {beam: 1, wide: 5, fin: 0, hands: 0, miss: 0.4, temp: 34, ap: 0.3},
+  postdoc: {beam: 3, wide: 4, fin: 3, hands: 1, miss: 0.32, temp: 9, ap: 0.6},
+  professor: {beam: 20, wide: 12, fin: 14, hands: 4, guess: 1, miss: 0, temp: 0.5, ap: 1.6}
+};
+// play styles: one is drawn for each duel, so two duels against the same deck do not feel the same
+const STY78 = {
+  hunter: {foe: 1, kill: 1.2, board: 1, own: 0.95},
+  racer: {foe: 1.35, kill: 0.95, board: 0.95, own: 0.9},
+  builder: {foe: 0.9, kill: 1, board: 1.2, own: 1.05},
+  keeper: {foe: 0.9, kill: 1.05, board: 1.05, own: 1.25}
+};
+const W78 = {own: 0.24, foe: 0.24, low: 0.18, kill: 34, pd: 0.26, pdd: 0.55, risk: 0.55, cell: 1, hand: 1, ohand: 2.5, open: 14, guard: 8, att: 7, inf: 0.5, now: 0.35};
+const cpI78 = x => {
+  const y = new Inst(x.c, x.owner, x.born, x.hp);
+  y.att = x.att.map(a => [a[0], a[1]]);
+  y.ab = (x.ab || []).slice();
+  y.fl = Object.assign({}, x.fl);
+  if (y.fl.inf) y.fl.inf = Object.assign({}, y.fl.inf);
+  return y;
+};
+function cp78(g) {
+  const c = Object.assign({}, g);
+  c.fx = false; c.ev = []; c.log = []; c.tm = null; c.lastNew = null;
+  c.cfg = Object.assign({}, g.cfg);
+  if (c.cfg.apinc) c.cfg.apinc = c.cfg.apinc.slice();
+  c.p = g.p.map(p => {
+    const q = Object.assign({}, p);
+    for (const k of ['deck', 'hand', 'disc']) q[k] = p[k].slice();
+    q.pd = p.pd.map(cpI78);
+    q.im = p.im.map(cpI78);
+    q.mods = p.mods.map(m => Object.assign({}, m));
+    for (const k of ['tb', 'perm', 'used', 'pw', 'slk']) if (p[k]) q[k] = Object.assign({}, p[k]);
+    return q;
+  });
+  return c;
+}
+const at78 = (g, r) => (r === 'host' || r == null ? r : g.p[r[0]][r[1]][r[2]]);
+const ref78 = (g, t) => {
+  if (t === 'host' || t == null) return t;
+  const q = g.p[t.owner];
+  const i = q.pd.indexOf(t);
+  return i >= 0 ? [t.owner, 'pd', i] : [t.owner, 'im', q.im.indexOf(t)];
+};
+const sig78 = g => {
+  let s = g.t + '/';
+  for (const p of g.p) {
+    s += p.host + ',' + p.ap + ',' + p.kills + ',' + p.mods.length + ',' + (p.tb.newc || 0) + ':' + p.hand.map(c => c.id).sort().join('.') + (p.leader ? 'L' : '') + ':';
+    s += p.pd.concat(p.im).map(x => x.c.id + x.hp + (x.fl.att === g.t ? 'a' : '') + (x.fl.guard ? 'g' : '') + (x.fl.ifng === g.t ? 'i' : '') + (x.fl.stun || '') + (x.fl.inf ? 'f' + x.fl.inf.s : '') + x.att.length + (x.ab || []).length).sort().join('.') + '/';
+  }
+  return s;
+};
+// what a card in hand is worth later: a Tier 2 cell needs a parent, a second copy is worth less
+function keep78(g, pi, c, hand) {
+  const p = g.p[pi];
+  let v = isPD(c) ? 7 : c.cat === 'Cell' ? [0, 6, 7, 8, 8][c.tier] : 5.5;
+  if (isPD(c)) {
+    if (p.hand.length - 1 < pdNeed(c)) v -= 3;
+    v += Math.min(4, pdValue(c) * 0.08);
+  } else if (c.cat === 'Cell' && c.tier > 1) {
+    if (p.im.some(x => evOk(c, x.c))) v += 4;
+    else if (!p.hand.some(h => h.cat === 'Cell' && evOk(c, h))) v -= 3.5;
+    v += cellPower(c) * 0.05;
+  }
+  const same = hand.filter(h => h === c).length;
+  if (same > 1) v *= 0.75;
+  return v;
+}
+const HV78 = (h, k) => h * k + Math.min(h, 120) * W78.low; // low Host: every point counts more
+function val78(g, pi, s, lv) {
+  if (g.over) return g.over[0] === pi ? 5000 - g.t : g.over[0] < 0 ? 0 : -5000 + g.t;
+  const p = g.p[pi], o = g.p[1 - pi];
+  let v = HV78(p.host, W78.own) * s.own - HV78(o.host, W78.foe) * s.foe;
+  const kv = (k, w) => { let r = 0; for (let i = 0; i < k; i++) r += W78.kill * (1 + (i + 1 + (4 - w)) * 0.16); return r; };
+  v += kv(p.kills, winOf(g, pi)) * s.kill - kv(o.kills, winOf(g, 1 - pi));
+  const side = (q, e, i) => {
+    let r = 0;
+    for (const x of q.pd) {
+      const d = x.c.atks.length ? x.c.atks[0][2] + (x.fl.grow || 0) : 0, d2 = x.c.atks[1] ? x.c.atks[1][2] * 0.35 : 0;
+      r += 6 + (d + d2) * W78.pdd + x.hp * W78.pd * (kw(g, x.c) > 1 ? 1.3 : 1) - W78.kill * kw(g, x.c) * W78.risk;
+    }
+    for (const x of q.im) {
+      if (x.fl.inert) continue;
+      const mx = Math.max(1, x.c.hp);
+      let c = (isPD(x.c) ? 14 + x.hp * 0.2 : cellPower(x.c)) * (0.42 + 0.58 * Math.min(1.3, x.hp / mx));
+      if (x.fl.lic) c += 9;
+      if (x.c.leader) c += 14;
+      c += (x.ab || []).length * 7 + Math.min(20, (x.fl.mat || 0) * 2 + (x.fl.shm || 0) * 0.3);
+      if (x.fl.guard) c += e.pd.length ? W78.guard : 3;
+      if (x.fl.stun > 0) c *= 0.75;
+      r += c * W78.cell * (i === pi ? s.board : 1);
+    }
+    for (const x of q.pd.concat(q.im)) {
+      const own = isPD(x.c) ? 0.9 : 0.55;
+      if (x.fl.inf) r -= x.fl.inf.s * 10 * Math.min(2, x.fl.inf.t) * own * W78.inf;
+      for (const a of x.att) if (a[1] !== x.owner) r -= isPD(x.c) ? W78.att : W78.att / 2;
+    }
+    if (!q.im.length) r -= W78.open; // the Host is open
+    for (const m of q.mods) r += Math.min(8, (m.amt || 0) * 0.25 * (m.turns || 1));
+    return r;
+  };
+  v += side(p, o, pi) - side(o, p, 1 - pi);
+  for (const c of p.hand) v += keep78(g, pi, c, p.hand) * W78.hand;
+  v -= Math.min(6, o.hand.length) * W78.ohand;
+  v += Math.min(p.ap, Math.max(0, MAXAP - apRamp(p.turn + 1))) * lv.ap;
+  return v;
+}
+// every legal action with a first impression of its worth (used to look at the promising ones first)
+function acts78(g, pi) {
+  const p = g.p[pi], o = g.p[1 - pi], A = [];
+  const add = (h, a) => { a.h = h; A.push(a); };
+  if (!p.pd.length) {
+    const seen = new Set();
+    for (const c of p.leader && isPD(p.leader) && actReady(g, pi, p.leader) ? [...p.hand, p.leader] : p.hand) {
+      if (!isPD(c) || seen.has(c.name)) continue;
+      seen.add(c.name);
+      const need = pdNeed(c), lead = c === p.leader;
+      if (p.hand.length - (lead ? 0 : 1) < need) continue;
+      const rest = p.hand.slice();
+      if (!lead) rest.splice(rest.indexOf(c), 1);
+      const kp = x => keep78(g, pi, x, rest) + (g.keep && g.keep.includes(x.name) ? 100 : 0);
+      const dis = rest.sort((a, b) => kp(a) - kp(b)).slice(0, need);
+      add(20 + pdValue(c) * 0.5 + pdPlan72(g, pi, c) - need * 5 + (g.keep && g.keep.includes(c.name) ? 60 : 0), {k: 'pd', card: c, dis: dis});
+    }
+  }
+  for (const x of p.im) {
+    if (x.fl.att === g.t || !ready(g, x) || x.fl.lym || x.fl.p2) continue;
+    const X = ref78(g, x), n = x.c.name;
+    x.c.atks.forEach((a, ai) => {
+      const cs = atkCost(g, pi, x, ai);
+      if (cs > p.ap) return;
+      const u = v => v / (cs + 0.5);
+      if (a[0] === 'Guard') {
+        if (!x.fl.guard) add(u((o.pd.length ? 11 : 2) + (p.host < p.hmax - 9 ? 6 : 0) + (n === 'Subcapsular sinus macrophage' && !x.fl.relay ? 8 : 0)), {k: 'a', x: X, ai, t: null, gd: 1});
+      } else if (n === 'Tissue γδ T cell' && ai === 1) add(u(o.host <= 20 ? 500 : 6), {k: 'a', x: X, ai, t: 'host'});
+      else if (n === 'Germinal center B cell') {
+        if (findDeck(p, y => y.tags.has('B cell') || y.cat === 'Antibody / complement') >= 0) add(u(14), {k: 'a', x: X, ai, t: null});
+      } else if (n === 'Bone marrow transplant') {
+        if (p.im.some(y => y.hp < y.c.hp - 10)) add(u(14), {k: 'a', x: X, ai, t: null});
+      } else {
+        for (const t of o.pd.concat(o.im)) {
+          if (!canHit(g, x, t)) continue;
+          const d = atkDmg(g, pi, x, t, ai);
+          if (d > 0) add(u(scoreHit(t, d)), {k: 'a', x: X, ai, t: ref78(g, t)});
+        }
+        if (hostOpen(g, pi) && hostAtkOk(x, ai)) {
+          const hd = hostDmg(g, pi, x, ai);
+          if (hd > 0) add(u(hd * 0.8 + (o.host <= hd ? 900 : 0)), {k: 'a', x: X, ai, t: 'host'});
+        }
+      }
+    });
+  }
+  for (const x of p.pd.concat(p.im.filter(y => y.fl.lym || y.fl.p2))) {
+    if (x.born === g.t || x.fl.att === g.t || x.c.atks.length < 2) continue;
+    if (g.cfg && g.cfg.nopaid && g.cfg.nopaid[pi]) continue;
+    const a0 = x.c.atks[1], dm = a0[2] + fuelBonus(g, pi, x);
+    if (a0[1] > p.ap) continue;
+    const X = ref78(g, x), gd = o.im.filter(y => y.fl.guard), u = v => v / (a0[1] + 0.5);
+    if (!gd.length && (!x.fl.p2 || hostOpen(g, pi))) add(u(dm * 0.8 + (o.host <= dm ? 900 : 0)), {k: 'p', x: X, t: 'host'});
+    for (const t of gd.length ? gd : o.im.filter(y => !y.fl.inert)) {
+      const d = calc(g, pi, t, dm, x.c.tags, 'Pathogen');
+      if (d > 0) add(u(scoreHit(t, d)), {k: 'p', x: X, t: ref78(g, t)});
+    }
+  }
+  const seen = new Set();
+  for (const card of p.leader ? [...p.hand, p.leader] : p.hand) {
+    if (isPD(card) || seen.has(card.name)) continue;
+    seen.add(card.name);
+    const cs = costOf(g, pi, card);
+    if (cs > p.ap) continue;
+    const kb = g.keep && g.keep.includes(card.name) ? 8 : 1, u = v => (kb * v) / (cs + 0.5);
+    handModes(g, pi, card).forEach((m, mi) => {
+      if (m.can && !m.can()) return;
+      if (m.multi) {
+        const ts = pool(g, pi, m).map(t => [m.val(t), t]).filter(z => z[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, m.multi);
+        if (ts.length >= m.multi) add(u(ts.reduce((s, z) => s + z[0], 0)), {k: 'm', card, mi, t: ts.map(z => ref78(g, z[1])), mu: 1});
+      } else if (m.pool === null) {
+        if (card.cat === 'Cell' && !freeSlotFor(p, card)) return;
+        const v = m.val();
+        if (v > 0) add(u(v), {k: 'm', card, mi, t: null});
+      } else for (const t of pool(g, pi, m)) {
+        const v = m.val(t);
+        if (v > 0) add(u(v), {k: 'm', card, mi, t: ref78(g, t)});
+      }
+    });
+  }
+  return A;
+}
+function aiAct78(g, pi, a) {
+  if (a.k === 'pd') return playPD(g, pi, a.card, a.dis.slice());
+  if (a.k === 'a') return doAttack(g, pi, at78(g, a.x), a.ai, at78(g, a.t));
+  if (a.k === 'p') return pdAttack(g, pi, at78(g, a.x), at78(g, a.t));
+  const m = handModes(g, pi, a.card)[a.mi];
+  return execMode(g, pi, a.card, m, a.mu ? a.t.map(r => at78(g, r)) : at78(g, a.t));
+}
+const kA78 = a => a.k + (a.card ? a.card.id : '') + (a.x || '') + (a.ai || 0) + (a.mi || 0) + '>' + a.t;
+// the opponent's next turn, then the start of ours
+function reply78(g, pi, s, lv, blind) {
+  const c = cp78(g), q = c.p[1 - pi];
+  if (blind) { q.hand = []; }
+  else {
+    const all = shuffle(q.hand.concat(q.deck)), n = q.hand.length;
+    q.hand = all.slice(0, n);
+    q.deck = all.slice(n);
+  }
+  beginTurn(c, 1 - pi);
+  if (!c.over) blind ? aiImmune(c, 1 - pi) : aiTurn(c, 1 - pi);
+  const w = c.over ? val78(c, pi, s, lv) : (beginTurn(c, pi), val78(c, pi, s, lv));
+  return w > 4000 ? 600 : w < -4000 ? -900 : w;
+}
+function aiThink78(g0, pi, level, mem) {
+  const lv = AI78[level] || AI78.postdoc, s = STY78[mem.style] || STY78.hunter;
+  if (mem.t !== g0.t) { mem.t = g0.t; mem.plan = null; mem.blind = {}; mem.n = 0; }
+  if (++mem.n > 40) return null;
+  if (mem.plan && mem.plan.length && mem.sig === sig78(g0)) {
+    const nx = mem.plan.shift();
+    mem.sig = nx.after;
+    mem.hard = 0;
+    return nx.a;
+  }
+  if (mem.plan && !mem.plan.length && mem.sig === sig78(g0)) return null;
+  const R0 = RND;
+  RND = Math.random;
+  if (mem.rnd) RND = mem.rnd;
+  try {
+    const root = cp78(g0);
+    shuffle(root.p[pi].deck);
+    // an overlooked action stays overlooked for the whole turn, as for a person who has not seen it
+    const sees = a => {
+      if (a.h > 300) return level !== 'student' || (mem.blind.win = mem.blind.win || (RND() < 0.12 ? 2 : 1)) === 1;
+      const k = a.card ? 'c' + a.card.id : 'x' + a.x + (a.gd || 0);
+      if (mem.blind[k] === undefined) mem.blind[k] = RND() < lv.miss * (a.gd ? 1.5 : a.card ? 1.2 : 0.25);
+      return !mem.blind[k];
+    };
+    const base = {g: root, seq: [], v: val78(root, pi, s, lv)};
+    let front = [base];
+    const ends = [base], seen = new Set([sig78(root)]);
+    for (let d = 0; d < 16 && front.length; d++) {
+      const nxt = [];
+      for (const nd of front) {
+        const A = acts78(nd.g, pi).filter(sees).sort((a, b) => b.h - a.h);
+        for (const a of A.slice(0, lv.wide)) {
+          const c = cp78(nd.g);
+          aiAct78(c, pi, a);
+          const sg = sig78(c);
+          if (seen.has(sg)) continue;
+          seen.add(sg);
+          const v = val78(c, pi, s, lv);
+          const e = {g: c, seq: nd.seq.concat({a, after: sg}), v};
+          ends.push(e);
+          if (!c.over) nxt.push(e);
+        }
+      }
+      nxt.sort((a, b) => b.v - a.v);
+      if (lv.beam === 1) {
+        // one step at a time: take the best-looking action, with a hesitation between close ones
+        const all = nxt.concat(ends.filter(e => e.g.over && e.v > 4000)).map(e => [e.v + (RND() - 0.5) * lv.temp, e]).sort((a, b) => b[0] - a[0]);
+        mem.plan = null;
+        mem.hard = all.length > 1 ? Math.max(0, 1 - (all[0][0] - all[1][0]) / 20) : 0;
+        return all.length && all[0][0] > base.v - 1 ? all[0][1].seq[0].a : null;
+      }
+      front = nxt.slice(0, lv.beam);
+      if (ends.some(e => e.v > 4000)) break;
+    }
+    ends.sort((a, b) => b.v - a.v);
+    let top = ends.slice(0, lv.fin);
+    if (!(top[0].v > 4000)) {
+      if (!top.includes(base)) top.push(base);
+      for (const e of top) {
+        let r = 0;
+        const n = lv.hands;
+        for (let i = 0; i < n; i++) r += reply78(e.g, pi, s, lv, !lv.guess);
+        e.w = e.v * W78.now + (r / n) * (1 - W78.now) + (RND() - 0.5) * lv.temp;
+      }
+      top.sort((a, b) => b.w - a.w);
+      mem.hard = top.length > 1 ? Math.max(0, 1 - (top[0].w - top[1].w) / 12) : 0;
+    } else mem.hard = 0;
+    const best = top[0];
+    mem.plan = best.seq.slice();
+    mem.sig = sig78(g0);
+    if (!mem.plan.length) return null;
+    const nx = mem.plan.shift();
+    mem.sig = nx.after;
+    return nx.a;
+  } finally {
+    RND = R0;
+  }
+}
+// starting hand: keep a start (two Tier 1 cells) and one good Pathogen or Disease; the student keeps more by habit
+function aiMull78(g, pi, level) {
+  const p = g.p[pi];
+  if (level === 'student') return aiMulligan(g, pi);
+  const t1 = p.hand.filter(c => c.cat === 'Cell' && c.tier === 1), pds = p.hand.filter(isPD).sort((a, b) => pdValue(b) - pdNeed(b) * 6 - pdValue(a) + pdNeed(a) * 6), bad = [], n2 = {};
+  for (const c of p.hand) {
+    if (g.keep && g.keep.includes(c.name)) continue;
+    let s = 0;
+    if (isPD(c)) s = c === pds[0] && pdNeed(c) < 3 ? 0 : 3;
+    else if (c.cat === 'Cell' && c.tier > 1) {
+      n2[c.name] = (n2[c.name] || 0) + 1;
+      if (!t1.some(x => evOk(c, x))) s = 4;
+      else if (n2[c.name] > 1) s = 2;
+    } else if (c.cat !== 'Cell' && (t1.length < 2 || c.ap >= 3)) s = 1.5;
+    if (s) bad.push([s, c]);
+  }
+  bad.sort((a, b) => b[0] - a[0]);
+  mulligan(g, pi, bad.slice(0, 3).map(x => x[1]));
+}
 function playAIvsAI(d0, d1) {
   const g = newGame(d0, d1);
   aiMulligan(g, 0);

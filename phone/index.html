@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=0889f3b04c" as="script"><link rel="preload" href="g2.js?v=927d65f33c" as="script"><link rel="preload" href="g3.js?v=8ca2255d26" as="script"><link rel="preload" href="g4.js?v=0f6dcb96a3" as="script"><link rel="preload" href="g5.js?v=3400e2c502" as="script"><link rel="preload" href="g6.js?v=93573f595b" as="script"><link rel="preload" href="g7.js?v=375347a7b0" as="script">
+<html lang="en" data-art="dark" class="phone"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E1128"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Immuno TCG"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="g1.js?v=0889f3b04c" as="script"><link rel="preload" href="g2.js?v=927d65f33c" as="script"><link rel="preload" href="g3.js?v=8ca2255d26" as="script"><link rel="preload" href="g4.js?v=9a9695c2e8" as="script"><link rel="preload" href="g5.js?v=beedd2cf5b" as="script"><link rel="preload" href="g6.js?v=93573f595b" as="script"><link rel="preload" href="g7.js?v=49d05deec5" as="script">
 <title>Immunity Challenged</title>
 <style>#pload{position:fixed;inset:0;z-index:2147483000;background:#0E1128;display:flex;align-items:center;justify-content:center;font-family:Figtree,system-ui,sans-serif;color:#E8EBFF}.pl-in{width:min(420px,80vw);text-align:center}.pl-t{font:800 34px 'Bricolage Grotesque',system-ui,sans-serif;margin-bottom:18px}.pl-t span{color:#FFD35A}.pl-bar{height:8px;border-radius:4px;background:#262C66;overflow:hidden}.pl-bar i{display:block;height:100%;width:0;background:#FFD35A;transition:width .2s}#pltxt{margin-top:12px;font-size:14px;color:#AEB5E8}/* Immunity Challenged redesign, round 2: design tokens (extends round 1; names kept) */
 :root{
@@ -2247,6 +2247,7 @@ html.phone #stage .over.r24 .c24ul.l,html.phone #stage .over .c24ul.l{right:calc
 html.phone #stage .over.r24 .c24ul.r,html.phone #stage .over .c24ul.r{left:calc(50% + 470px)}
 /* v50b the result box needs the whole width: the card reader steps aside at the end of a game */
 html.phone body:has(#over[style*="block"]) #preader{display:none!important}
+#menu .lv78{margin:8px 0 0;font:500 14px var(--font-ui);color:var(--ink-3)}
 </style>
 <style>/* v52 onboarding (5b_onboard.css) */
 #obwel{position:fixed;inset:0;z-index:100002;background:rgba(8,10,34,.86);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -2443,7 +2444,7 @@ html.phone #aip .aipu{font-size:16px}
 <script>
 window.PHONE_BUILD=true;
 (function(){
-var FILES=["g1.js?v=0889f3b04c", "g2.js?v=927d65f33c", "g3.js?v=8ca2255d26", "g4.js?v=0f6dcb96a3", "g5.js?v=3400e2c502", "g6.js?v=93573f595b", "g7.js?v=375347a7b0", "g8.js?v=13ee561002"], FACES="faces.json?v=9807ce3830", SIZE=6589091, AUDIO="films_audio.js?v=63df2809fb";
+var FILES=["g1.js?v=0889f3b04c", "g2.js?v=927d65f33c", "g3.js?v=8ca2255d26", "g4.js?v=9a9695c2e8", "g5.js?v=beedd2cf5b", "g6.js?v=93573f595b", "g7.js?v=49d05deec5", "g8.js?v=13ee561002"], FACES="faces.json?v=9807ce3830", SIZE=6589091, AUDIO="films_audio.js?v=63df2809fb";
 function txt(m){document.getElementById('pltxt').textContent=m}
 function fill(f){document.getElementById('plfill').style.width=Math.min(100,Math.round(f*100))+'%'}
 function fail(){txt('Could not load the game. Check your connection and reload the page.')}

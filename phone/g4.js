@@ -274,7 +274,6 @@ function handModes0(g, pi, card) {
                 t = pickAttachTarget(g, pi, cd);
               if (t) t.att.push([cd, pi]);
               else p.disc.push(cd);
-              for (const x of p.im) if (x.c.name === 'Th2 cell') x.hp = healTo(x, 10);
               g.th2ev++;
             },
             () => 12
@@ -332,35 +331,22 @@ function handModes0(g, pi, card) {
             null,
             () => {
               playFromDeck(g, pi, f);
-              p.tb.th1 = (p.tb.th1 || 0) + 10;
             },
             () => 20
           );
         break;
       }
       case 'IL-17': {
-        const f2 = x => x.name === 'Neutrophil';
-        if (canFrom(p, f2))
-          mode(
-            'Play a Neutrophil from your deck',
-            null,
-            null,
-            () => {
-              playFromDeck(g, pi, f2);
-              p.tb.neut = (p.tb.neut || 0) + 10;
-            },
-            () => 18
-          );
+        // v76: antimicrobial peptides at the barriers
+        const mic = t => t.c.tags.has('Bacterium') || t.c.tags.has('Fungus');
+        if (o.pd.concat(o.im).some(mic)) dmg('40 damage to a Bacterium or a Fungus', 40, mic, true);
         else
           mode(
-            'No Neutrophil to play: draw 1 card',
+            'No Bacterium or Fungus: draw 1 card',
             null,
             null,
-            () => {
-              draw(g, pi, 1);
-              p.tb.neut = (p.tb.neut || 0) + 10;
-            },
-            () => 7
+            () => draw(g, pi, 1),
+            () => 6
           );
         break;
       }
@@ -371,7 +357,6 @@ function handModes0(g, pi, card) {
           t => t.c.cat === 'Cell',
           t => {
             t.fl.weak = 20;
-            for (const x of p.im) if (x.c.name === 'Treg cell' || x.c.name === 'Engineered Treg') x.hp += 10;
           },
           () => 8
         );
@@ -426,14 +411,12 @@ function handModes0(g, pi, card) {
         break;
       case 'IL-5':
         mode(
-          'Eosinophils and ILC2 +20, heal 10, draw 1',
+          'Eosinophils and ILC2 +20 this turn, draw 1',
           null,
           null,
           () => {
             p.tb.eos = (p.tb.eos || 0) + 20;
             g.th2ev++;
-            for (const x of p.im)
-              if (x.c.name === 'Eosinophil' || x.c.name === 'ILC2') x.hp = healTo(x, 10);
             draw(g, pi, 1);
           },
           () => nready(c => c.name === 'Eosinophil' || c.name === 'ILC2') * 16 + 7
@@ -474,15 +457,14 @@ function handModes0(g, pi, card) {
         break;
       case 'IL-18':
         mode(
-          'Inflammation, NK/innate +10 this turn',
-          'eany',
+          'NK and innate lymphoid cards +20 this turn',
           null,
-          t => {
-            applyInf(g, t);
-            p.tb.nk = (p.tb.nk || 0) + 10;
+          null,
+          () => {
+            p.tb.nk = (p.tb.nk || 0) + 20;
+            p.tb.inn76 = (p.tb.inn76 || 0) + 20;
           },
-          t =>
-            10 + (isPD(t.c) ? 6 : 0) + nready(c => c.tags.has('NK') || c.lin.includes('Innate lymphoid')) * 5
+          () => nready(c => c.tags.has('NK') || c.lin.includes('Innate lymphoid')) * 12
         );
         break;
       case 'Histamine':
@@ -512,15 +494,14 @@ function handModes0(g, pi, card) {
         break;
       case 'BAFF':
         mode(
-          'B cells +10, fetch an antibody',
+          'Take an antibody from your deck',
           null,
           null,
           () => {
-            p.tb.bcell = (p.tb.bcell || 0) + 10;
             const k = findDeck(p, x => x.cat === 'Antibody / complement');
             if (k >= 0) addHand(g, p, p.deck.splice(k, 1)[0]);
           },
-          () => 10 + nready(c => c.tags.has('B cell')) * 6
+          () => (p.hand.length < 10 ? 10 : 0)
         );
         break;
       case 'IL-21':
@@ -554,33 +535,27 @@ function handModes0(g, pi, card) {
         break;
       case 'CD40L':
         mode(
-          'B cells +20 this turn, heal a B cell 20',
+          'B cells +20 this turn',
           null,
           null,
           () => {
             p.tb.bcell = (p.tb.bcell || 0) + 20;
-            const bt = p.im
-              .filter(x => x.c.tags.has('B cell') && x.hp < x.c.hp)
-              .sort((a, b) => a.hp / a.c.hp - b.hp / b.c.hp)[0];
-            if (bt) bt.hp = healTo(bt, 20);
           },
-          () => nready(c => c.tags.has('B cell')) * 10 + 4
+          () => nready(c => c.tags.has('B cell')) * 12
         );
         break;
       case 'GM-CSF':
         mode(
-          'Myeloid heal 20 and +10 damage, fetch a Monocyte or Inflammatory monocyte',
+          'Take a Monocyte or an Inflammatory monocyte, Myeloid cards heal 20',
           null,
           null,
           () => {
             for (const x of p.im) if (x.c.lin.includes('Myeloid')) x.hp = healTo(x, 20);
-            p.tb.myel = (p.tb.myel || 0) + 10;
             const k = findDeck(p, x => x.name === 'Monocyte' || x.name === 'Inflammatory monocyte');
             if (k >= 0) addHand(g, p, p.deck.splice(k, 1)[0]);
           },
           () =>
-            nready(c => c.lin.includes('Myeloid')) * 9 +
-            (findDeck(p, x => x.name === 'Monocyte' || x.name === 'Inflammatory monocyte') >= 0 ? 6 : 0) +
+            (findDeck(p, x => x.name === 'Monocyte' || x.name === 'Inflammatory monocyte') >= 0 ? 9 : 0) +
             (p.im.some(x => x.c.lin.includes('Myeloid') && x.hp < x.c.hp) ? 5 : 0)
         );
         break;
@@ -609,16 +584,15 @@ function handModes0(g, pi, card) {
         break;
       case 'IL-23':
         mode(
-          'Fetch a Th17 cell, Th17 cells +10 this turn',
+          'Take a Th17 cell from your deck',
           null,
           null,
           () => {
             const k = findDeck(p, x => x.name === 'Th17 cell');
             if (k >= 0) addHand(g, p, p.deck.splice(k, 1)[0]);
-            p.tb.th17 = (p.tb.th17 || 0) + 10;
           },
           () =>
-            (findDeck(p, x => x.name === 'Th17 cell') >= 0 ? 10 : 0) + nready(c => c.name === 'Th17 cell') * 8
+            (findDeck(p, x => x.name === 'Th17 cell') >= 0 ? 10 : 0)
         );
         break;
       case 'Cytokine storm': {
@@ -748,15 +722,14 @@ function handModes0(g, pi, card) {
       }
       case 'Anergy':
         mode(
-          "An enemy Tier 1-2 cell can't attack, Guard or evolve next turn",
+          "An enemy Tier 1 or 2 cell cannot attack or Guard next turn",
           'eany',
           t => !isPD(t.c) && t.c.cat === 'Cell' && t.c.tier <= 2 && !(t.fl.stun > 0),
           t => {
             t.fl.stun = 1;
             t.fl.guard = false;
-            t.fl.noevo = g.t + 1;
             EV(g, {t: 'lab', pos: posOf(g, t), txt: 'Anergy'});
-            L(g, `${t.c.name} becomes anergic: no attack, Guard or evolution next turn.`);
+            L(g, `${t.c.name} becomes anergic: no attack or Guard next turn.`);
           },
           t => (t.c.atks.length ? Math.max(...t.c.atks.map(a => a[2])) : 0) * 0.5 + 5 + (t.fl.guard && o.pd.length ? 5 : 0),
           {why: 'The opponent has no Tier 1 or Tier 2 immune cell on the board.'}
@@ -764,7 +737,7 @@ function handModes0(g, pi, card) {
         break;
       case 'CTLA-4':
         mode(
-          'Your opponent has 2 fewer AP next turn',
+          'The opponent has 2 AP less next turn',
           null,
           null,
           () => {
@@ -778,11 +751,11 @@ function handModes0(g, pi, card) {
         break;
       case 'Decoy receptor':
         mode(
-          "Your opponent's next Molecule card within 2 turns has no effect",
+          "The next enemy Molecule card has no effect",
           null,
           null,
           () => {
-            o.decoy = g.t + 4;
+            o.decoy = 1e6; // v76: until it is used
             EV(g, {t: 'lab', pi: 1 - pi, txt: 'Decoy receptor'});
             L(g, `Decoy receptors wait for ${nm(g, 1 - pi)}'s next Molecule card.`);
           },
@@ -793,13 +766,14 @@ function handModes0(g, pi, card) {
       case 'Immune exhaustion': {
         const dm = t => (t.c.atks.length ? Math.max(...t.c.atks.map(a => a[2])) : t.c.name === 'Plasma cell' ? 25 : 0);
         mode(
-          'An enemy immune cell deals 0 damage for the rest of the game',
+          'An enemy cell cannot attack or Guard until it evolves',
           'eany',
           t => !isPD(t.c) && t.c.cat === 'Cell' && !t.fl.exh,
           t => {
             t.fl.exh = 1;
+            t.fl.guard = false;
             EV(g, {t: 'lab', pos: posOf(g, t), txt: 'Exhausted'});
-            L(g, `${t.c.name} is exhausted: it deals 0 damage for the rest of the game.`);
+            L(g, `${t.c.name} is exhausted: it cannot attack or Guard until it evolves.`);
           },
           t => (dm(t) > 0 ? dm(t) * 0.8 * (t.hp / t.c.hp + 0.3) + (t.c.tier === 3 ? 8 : 0) : 0),
           {why: 'The opponent has no immune cell to exhaust.'}
@@ -1016,7 +990,6 @@ function handModes0(g, pi, card) {
           true,
           t => {
             t.fl.pdl1 = false;
-            p.perm.cyto_cancer = (p.perm.cyto_cancer || 0) + 10;
           },
           8
         );
@@ -1094,19 +1067,15 @@ function handModes0(g, pi, card) {
         );
         break;
       case 'G-CSF': {
-        const fn = x => x.name === 'Neutrophil',
-          fm = x => x.name === 'Inflammatory monocyte';
+        const fn = x => x.name === 'Neutrophil';
         const room = () => 4 - (p.lock || 0) - p.im.length;
         mode(
-          'Play a Neutrophil and a monocyte from your deck',
+          'Play a Neutrophil from your deck',
           null,
           null,
-          () => {
-            playFromDeck(g, pi, fn);
-            playFromDeck(g, pi, fm);
-          },
-          () => ((p.tb.newc || 0) < 2 && room() >= 1 && (findDeck(p, fn) >= 0 || findDeck(p, fm) >= 0) ? 8 + 5 * Math.min(room(), 2) : 0),
-          {can: () => room() >= 1 && (p.tb.newc || 0) < 2 && (findDeck(p, fn) >= 0 || findDeck(p, fm) >= 0), why: 'Needs a free slot and a Neutrophil or Inflammatory monocyte in the deck.'}
+          () => playFromDeck(g, pi, fn),
+          () => ((p.tb.newc || 0) < 2 && room() >= 1 && findDeck(p, fn) >= 0 ? 13 : 0),
+          {can: () => room() >= 1 && (p.tb.newc || 0) < 2 && findDeck(p, fn) >= 0, why: 'Needs a free slot and a Neutrophil in the deck.'}
         );
         const nf = () => p.im.filter(x => /neutrophil/i.test(x.c.name));
         mode(
@@ -1397,7 +1366,7 @@ function handModes0(g, pi, card) {
       attach(null, 6);
       break;
     case 'IgA':
-      attach(null, 0);
+      attach(null, 5);
       break;
     case 'IgE':
       attach(t => isPD(t.c), 0);
@@ -1446,7 +1415,7 @@ function handModes0(g, pi, card) {
       break;
     case 'Membrane attack complex':
       mode(
-        '80 damage (needs IgM, IgG or C3b attached)',
+        '100 damage (needs IgM, IgG or C3b attached)',
         'eany',
         t => p.im.some(z => z.c.name === 'IgM plasmablast') || inter(attTags(t), new Set(['IgM', 'IgG', 'Complement'])),
         t =>

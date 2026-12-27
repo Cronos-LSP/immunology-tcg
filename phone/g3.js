@@ -24,7 +24,7 @@ let LASTW = false,
   MATV = 10, // v39: Memory B cell grows by 10 per turn (was 20), still up to +60 (6 turns); B-1 grows by 10 up to +30
   MATMAX = 3,
   FEEDV = 30;
-const MATUR = new Set(['B-1 cell', 'Memory B cell']),
+const MATUR = new Set(['B-1 cell', 'Memory B cell', 'Memory-like NK cell']),
   FEED = new Set(['Plasmablast', 'Memory B cell']);
 const HOST = 400,
   MAXAP = 8,
@@ -38,7 +38,7 @@ const INFATK = new Set([
     'Inflammatory monocyte',
     'Th17 cell'
   ]),
-  INFMOL = new Set(['IL-1b', 'IL-18', 'Histamine', 'Leukotriene B4', 'TNF', 'IL-6']);
+  INFMOL = new Set(['IL-1b', 'Histamine', 'Leukotriene B4', 'TNF', 'IL-6']);
 const onBoard = (g, t) => g.p[t.owner].pd.includes(t) || g.p[t.owner].im.includes(t);
 const chainCount = t =>
   t.att.reduce((s, a) => s + (a[0].name === 'C4b' ? 2 : a[0].tags.has('Complement') ? 1 : 0), 0);
@@ -120,7 +120,7 @@ const RESEARCH = new Set([
   'Escherichia coli K-12 (lab strain)',
   'Allergic rhinitis (hay fever)'
 ]);
-const UNTARGET = new Set(['Naive CD4 T cell', 'Naive CD8 T cell', 'Tissue-resident CD8 T cell']);
+const UNTARGET = new Set(); // v76: Quiescent removed
 const isPD = c => c.cat === 'Pathogen' || c.cat === 'Disease';
 const posOf = (g, x) => {
   const p = g.p[x.owner];
@@ -291,7 +291,7 @@ function draw(g, pi, n = 1) {
   const p = g.p[pi];
   for (let k = 0; k < n; k++) if (p.deck.length && !addHand(g, p, p.deck.pop())) break;
 }
-const RAPID = new Set(['Gamma-delta T cell', 'NKT cell', 'Tissue γδ T cell']);
+const RAPID = new Set(['Gamma-delta T cell', 'Tissue γδ T cell']);
 const freeSlotFor = (p, c) =>
   p.im.length < 4 - (p.lock || 0) && ((p.tb.newc || 0) < 2 || !!(RAPIDON && c && RAPID.has(c.name)));
 const canFrom = (p, f) => {
@@ -355,7 +355,7 @@ function calc(g, spi, tgt, base, tags, srccat, ignore) {
   }
   if (g.cfg && g.cfg.ibonus != null && c.tags.has('Intracellular'))
     d = d0 + Math.round((d - d0) * g.cfg.ibonus);
-  if (n === 'Streptococcus pneumoniae' && srccat === 'Cell' && spi !== tgt.owner && tgt.fl.cap72 !== g.t) d -= 20; // v72 Capsule: the first cell attack of each turn
+  if ((n === 'Streptococcus pneumoniae' || n === 'Schistosoma mansoni') && srccat === 'Cell' && spi !== tgt.owner && tgt.fl.cap72 !== g.t) d -= 20; // v72 Capsule: the first cell attack of each turn
   if (n === 'Severe combined immunodeficiency (SCID)' && srccat === 'Cell') d -= 20;
   if (n === 'Melanoma' && tgt.fl.pdl1 !== false && !ignore && (srccat === 'Cell' || srccat === 'Molecule'))
     d -= 10;
@@ -378,7 +378,7 @@ function applyDamage(g, spi, tgt, d, src, atkr, kind) {
   const c = tgt.c,
     n = c.name;
   kind = kind || 'atk';
-  if (n === 'Schistosoma mansoni' && (kind === 'atk' || kind === 'mol')) {
+  if (false) { // v76: Armour, see calc
     if (tgt.fl.teg !== g.t) {
       tgt.fl.teg = g.t;
       L(g, `${n} shrugs off the first hit (tegument).`);
@@ -398,7 +398,7 @@ function applyDamage(g, spi, tgt, d, src, atkr, kind) {
   EV(g, {t: 'dmg', d, pos: posOf(g, tgt), hp: Math.max(0, tgt.hp), src});
   LASTW = false;
   L(g, `${src} deals ${d} to ${n}${tgt.hp > 0 ? ` (${tgt.hp} HP left)` : ''}.`);
-  if (n === 'Streptococcus pneumoniae' && kind === 'atk' && atkr) tgt.fl.cap72 = g.t;
+  if ((n === 'Streptococcus pneumoniae' || n === 'Schistosoma mansoni') && kind === 'atk' && atkr) tgt.fl.cap72 = g.t;
   tgt.fl.dr30 = 0;
   if (tgt.hp <= 0) destroy(g, tgt, spi, src);
   return d;
@@ -535,7 +535,7 @@ function costOf(g, pi, c) {
   const xv = g.cfg && g.cfg.xv;
   if (xv && xv.t2ap && c.cat === 'Cell' && c.tier === 2) a += xv.t2ap;
   if (xv && xv.t3ap && c.cat === 'Cell' && c.tier === 3) a += xv.t3ap;
-  if (c.cat === 'Cell' && g.p[1 - pi].pd.some(x => x.c.name === 'Measles virus')) a += 1; // v72 Immune amnesia
+  if (c.cat === 'Cell' && p.amn === g.t) a += 1; // v76 Immune amnesia: one turn
   if (c.fin) a = p.ap >= c.fin.minap ? p.ap : 99; // finisher: spends the whole turn
   return a;
 }
@@ -688,7 +688,7 @@ function startTurn(g, pi) {
       for (const [ac, own] of x.att) if (ac.sub === 'Antibody') g.p[own].disc.push(ac);
       x.att = x.att.filter(a => a[0].sub !== 'Antibody');
     }
-  if (p.im.some(x => x.c.name === 'Naive Treg')) {
+  if (false) { // v76: Calm the tissue removed
     const y = [...p.pd, ...p.im].find(z => z.fl.inf && z.fl.inf.s > 0);
     if (y) {
       y.fl.inf.s--;
@@ -707,7 +707,7 @@ function startTurn(g, pi) {
     const c = x.c;
     if (c.name === 'Lupus' || c.name === 'Relapsing-remitting MS' || c.name === 'Multiple sclerosis') x.hp = Math.min(c.hp, x.hp + 10); // v73: only where the card says so
     if (c.name === 'Mycobacterium tuberculosis' || c.name === 'Multiple sclerosis')
-      x.hp = Math.min(c.hp, x.hp + 10 + (c.name === 'Multiple sclerosis' ? 0 : 10 * Math.min(2, cnt72(p, 'my'))));
+      x.hp = Math.min(c.hp, x.hp + (c.name === 'Multiple sclerosis' ? 10 : 20));
     if ((x.fl.biofilm || 0) > 0) x.fl.biofilm--;
     x.fl.dr30 = 0;
     x.fl.cf = 0;
@@ -795,8 +795,18 @@ function startTurn(g, pi) {
               'pas'
             );
   }
+  {
+    // v76 IgA on an enemy card: the Host heals 10, 20 with a Th2 cell
+    const na = [...o.pd, ...o.im].reduce((s, t) => s + t.att.filter(z => z[1] === pi && z[0].name === 'IgA').length, 0);
+    if (na && p.host < p.hmax) {
+      const h = p.host;
+      p.host = Math.min(p.hmax, p.host + na * (p.im.some(x => x.c.name === 'Th2 cell') ? 20 : 10));
+      say72(g, pi, 'Host +' + (p.host - h));
+      L(g, `IgA heals the Host ${p.host - h}.`);
+    }
+  }
   for (const x of p.im)
-    if (x.c.name === 'Plasma cell' && !x.fl.exh && !g.over) {
+    if (false) { // v76: Plasma cell no longer hits the Host
       // v58: serum antibodies reach the enemy Host
       const d = wallCut(g, 1 - pi, 10);
       if (d > 0) {
@@ -838,6 +848,12 @@ const grow72 = (g, x) =>
   x.c.name === 'Type 1 diabetes' && g.p[x.owner] ? 10 * Math.min(2, cnt72(g.p[x.owner], 'cd8')) : x.c.name === 'Atherosclerosis' ? x.fl.grow || 0 : 0;
 // what the attack of a cell loses: Myasthenia gravis on the other board, Early tolerance of a Naive Treg
 const weak72 = (g, pi) => (g.p[1 - pi].pd.some(x => x.c.name === 'Myasthenia gravis') ? 10 : 0) + (g.p[1 - pi].calm || 0);
+// v76 T cell exhaustion: the strongest enemy cell deals 10 less while Chronic viral hepatitis is on the board
+const hep76 = (g, x) => {
+  if (!g.p[1 - x.owner].pd.some(y => y.c.name === 'Chronic viral hepatitis')) return 0;
+  const a = g.p[x.owner].im.filter(canTargetAb);
+  return a.length && a.reduce((m, y) => (y.c.tier > m.c.tier || (y.c.tier === m.c.tier && y.c.hp > m.c.hp) ? y : m)) === x ? 10 : 0;
+};
 const foes72 = (g, pi) => g.p[1 - pi].im.filter(canTargetAb);
 const top72 = a => a.slice().sort((x, y) => y.c.tier - x.c.tier || x.hp - y.hp)[0];
 const hit72 = (g, pi, t, d, src) => t && !g.over && onBoard(g, t) && applyDamage(g, pi, t, d, src, null, 'abil');
@@ -847,9 +863,13 @@ function pdPlay72(g, pi, c) {
   if (n === 'Staphylococcus aureus') hit72(g, pi, F.slice().sort((a, b) => a.hp - b.hp)[0], 30, 'Leukocidin');
   else if (n === 'Candida albicans') for (const t of F) hit72(g, pi, t, 10, 'Hyphae');
   else if (n === 'SARS-CoV-2') {
-    o.decoy = g.t + 4;
+    o.decoy = 1e6; // v76: until it is used
     say72(g, 1 - pi, 'Next Molecule: no effect');
     L(g, `${n}: the next Molecule of ${nm(g, 1 - pi)} has no effect.`);
+  } else if (n === 'Measles virus') {
+    o.amn = g.t + 1;
+    say72(g, 1 - pi, 'Cells cost 1 AP more next turn');
+    L(g, `Immune amnesia: the cells of ${nm(g, 1 - pi)} cost 1 AP more next turn.`);
   } else if (n === 'Yersinia pestis') {
     const t = top72(F);
     if (t) {
@@ -883,14 +903,13 @@ function pdTick72(g, pi, x) {
   if (x.born === g.t) return;
   const p = g.p[pi], n = x.c.name, F = foes72(g, pi);
   if (n === 'Plasmodium falciparum') for (const t of F) hit72(g, pi, t, 10, 'Fever cycles');
-  else if (n === 'Chronic viral hepatitis') {
+  else if (false) {
     const t = F.slice().sort((a, b) => b.c.tier - a.c.tier || b.hp - a.hp)[0], k = cnt72(p, 'cd8') ? 20 : 10;
     if (t) {
       t.fl.shm = Math.max(-20, (t.fl.shm || 0) - k);
       L(g, `T cell exhaustion: ${t.c.name} deals less damage until it evolves.`);
     }
   } else if (n === 'Autoimmune haemolytic anaemia (AIHA)') {
-    if (cnt72(p, 'b')) anaemia72(g, pi);
   } else if (n === 'Rheumatoid arthritis') {
     const t = F.slice().sort((a, b) => b.hp - a.hp)[0];
     if (t && cnt72(p, 'my')) applyInf(g, t);
@@ -920,6 +939,10 @@ function cell72(g, pi, x) {
   } else if (n === 'ILC3') heal(10);
   else if (n === 'Alveolar macrophage') heal(20);
   else if (n === 'Naive Treg') p.calm = 10;
+  else if (n === 'NKT cell') {
+    const k = findDeck(p, c => c.sub === 'Cytokine'); // v76 Find
+    if (k >= 0) addHand(g, p, p.deck.splice(k, 1)[0]);
+  }
   else return false;
   return true;
 }
@@ -928,10 +951,10 @@ function pdPlan72(g, pi, c) {
   const p = g.p[pi], n = c.name, F = foes72(g, pi).length;
   switch (n) {
     case 'Type 1 diabetes': return 8 * Math.min(2, cnt72(p, 'cd8'));
-    case 'Chronic viral hepatitis': return (F ? 5 : 0) + (cnt72(p, 'cd8') ? 4 : 0);
+    case 'Chronic viral hepatitis': return F ? 6 : 0;
     case 'Atherosclerosis': return 8;
     case 'Rheumatoid arthritis': return cnt72(p, 'my') && F ? 6 : 0;
-    case 'Autoimmune haemolytic anaemia (AIHA)': return 4 + (cnt72(p, 'b') ? 6 : 0);
+    case 'Autoimmune haemolytic anaemia (AIHA)': return 4;
     case 'Plasmodium falciparum': return 4 * F;
     case 'Candida albicans': return 3 * F;
     case 'Staphylococcus aureus': return F ? 8 : 0;
@@ -1250,7 +1273,7 @@ function capCheck(g) {
   }
 }
 // ---------------------------------------------------------------- cells
-const ready = (g, x) => (x.born !== g.t || x.c.name === 'Neutrophil' || (x.c.tier === 1 && x.c.lin === 'Myeloid' && g.p[x.owner].im.some(y => y.c.name === 'Neutrophil swarm'))) && !x.fl.stunned && !x.fl.inert;
+const ready = (g, x) => (x.born !== g.t || x.c.name === 'Neutrophil' || (x.c.tier === 1 && x.c.lin === 'Myeloid' && g.p[x.owner].im.some(y => y.c.name === 'Neutrophil swarm'))) && !x.fl.stunned && !x.fl.exh && !x.fl.inert;
 function canHit(g, x, t) {
   const n = x.c.name;
   if (t.fl.inert && t.owner !== x.owner) return false;
@@ -1303,6 +1326,8 @@ function atkExtra(g, pi, x, t) {
   }
   if (n === 'Th17 cell') ex += tb.th17 || 0;
   if (tg.has('NK')) ex += tb.nk || 0;
+  else if (c.lin.includes('Innate lymphoid')) ex += tb.inn76 || 0; // v76 IL-18
+  if (n === 'Memory-like NK cell') ex += MATV * (x.fl.mat || 0); // v76 Grow
   if (c.lin.includes('Myeloid')) ex += tb.myel || 0;
   if (n === 'Eosinophil' || n === 'ILC2') {
     ex += tb.eos || 0;
@@ -1342,7 +1367,7 @@ function atkDmg(g, pi, x, t, ai) {
   const n = x.c.name;
   if (n === 'Mast cell' && attTags(t).has('IgE')) base = 40;
   if (n === 'Germinal center B cell' || n === 'Bone marrow transplant') return 0;
-  base -= (x.fl.weak || 0) + weak72(g, pi, t);
+  base -= (x.fl.weak || 0) + weak72(g, pi, t) + hep76(g, x);
   base += x.fl.shm || 0; // v47 Somatic hypermutation boost / bnAb aura
   if (g.cfg && g.cfg.xv && g.cfg.xv.t2d && x.c.tier === 2) base += g.cfg.xv.t2d;
   const [ex, ign] = atkExtra(g, pi, x, t);
@@ -1465,7 +1490,7 @@ function hostAtkOk(x, ai) {
 }
 function hostDmg(g, pi, x, ai) {
   if (x.fl.exh) return 0;
-  let base = x.c.atks[ai][2] - (x.fl.weak || 0) - weak72(g, pi, null) + (x.fl.shm || 0); // shm: Somatic hypermutation boost / bnAb aura
+  let base = x.c.atks[ai][2] - (x.fl.weak || 0) - weak72(g, pi, null) - hep76(g, x) + (x.fl.shm || 0); // shm: Somatic hypermutation boost / bnAb aura
   if (x.c.name === 'Long-lived plasma cell') base += 10 * g.p[pi].kills;
   if (surgeFor(g, pi, x.c)) base += SURGE_DMG;
   const xv = g.cfg && g.cfg.xv;

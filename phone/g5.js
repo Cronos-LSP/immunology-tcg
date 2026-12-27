@@ -2593,7 +2593,7 @@ const GLOSS = [
   ["Grow", "+10 damage at the start of each of your turns, up to the limit written on the card."],
   ["Feedback", "+30 damage for each antibody or Complement card on the target (Plasmablast, Memory B cell)."],
   ["BSL and containment", "BSL 2 costs 1 discarded card to play, BSL 3 costs 2, BSL 4 costs 3. BSL 1 is free. A deck holds at most one BSL 4 card."],
-  ["Lineage badges", "Each cell shows its lineage in the corner badge: T (blue) T cells, B (purple) B cells, M (magenta) myeloid cells, N (orange) NK and innate lymphoid cells. The card frame uses the same colour. Two colours mean two lineages (for example γδ T cells). The evolution tree (Collection, Decks) shows who evolves from whom."],
+  ["Lineage badges", "Each cell shows its lineage in the corner badge: T (blue) T cells, B (purple) B cells, M (magenta) myeloid cells, N (orange) NK and innate lymphoid cells. The card frame uses the same colour. Two colours mean two lineages (for example γδ T cells)."],
   ["Returns to hand", "HIV goes back to its owner’s hand the first time it is destroyed. The kill is still counted."],
   ["Research", "Draw 2 extra cards each turn (E. coli and Allergic rhinitis)."],
   ["Armour", "The first cell attack against the card each turn deals 20 less."],
@@ -3866,7 +3866,7 @@ function openBuilder(fresh) {
     side: () => {
       const dk = loadDecks();
       return (
-        '<div class="dui-saved"><div class="dui-btns" style="margin-bottom:8px"><button class="dui-btn dsm" data-bnew>+ ' + T('New deck', 'Nouveau deck') + '</button><button class="dui-btn dsm" data-btree>' + T('Evolution tree', 'Arbre d’évolution') + '</button></div>' +
+        '<div class="dui-saved"><div class="dui-btns" style="margin-bottom:8px"><button class="dui-btn dsm" data-bnew>+ ' + T('New deck', 'Nouveau deck') + '</button></div>' +
         '<b>' + T('Saved decks', 'Decks enregistrés') + '</b>' +
         (Object.keys(dk).length
           ? Object.keys(dk).map(n => '<div class="r"><a data-bload="' + esc(n) + '">' + esc(n) + '</a><button class="dui-btn dsm" data-bdel="' + esc(n) + '">' + T('Delete', 'Supprimer') + '</button></div>').join('')

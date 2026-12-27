@@ -544,7 +544,7 @@ const HOWTO = [
     c: '#1F78C8',
     li: [
       ['Most Tier 1 cells cost 0 AP, but you can place at most 2 new cells per turn (Rapid cells do not count).', 'La plupart des cellules de palier 1 coûtent 0 PA, mais vous posez au plus 2 nouvelles cellules par tour (les cellules Rapides ne comptent pas).'],
-      ['A Tier 2 or 3 cell is played on top of a lower-tier cell of its family, shown by the badge under its AP cost. A cell cannot evolve on the turn it arrives or evolves. The evolution tree (Collection, Decks) shows who evolves from whom.', 'Une cellule de palier 2 ou 3 se joue sur une cellule de palier inférieur de sa famille, indiquée par le badge sous son coût. Une cellule ne peut pas évoluer au tour où elle arrive ou évolue. L’arbre d’évolution (Collection, Decks) montre qui évolue de qui.']
+      ['A Tier 2 or 3 cell is played on top of a lower-tier cell of its family, shown by the badge under its AP cost. A cell cannot evolve on the turn it arrives or evolves.', 'Une cellule de palier 2 ou 3 se joue sur une cellule de palier inférieur de sa famille, indiquée par le badge sous son coût. Une cellule ne peut pas évoluer au tour où elle arrive ou évolue.']
     ]
   },
   {
@@ -623,8 +623,7 @@ function vDecks() {
     dk = loadDecks(),
     mine = Object.keys(dk),
     tiles = [
-      ['Deck builder', 'Constructeur de deck', 'Build a 40-card deck: 8 Pathogen/Disease cards and 32 immune cards.', 'Construisez un deck de 40 cartes : 8 pathogènes/maladies et 32 cartes immunitaires.', 'builder', 'deck', '#5CC8F0'],
-      ['Evolution tree', 'Arbre d’évolution', 'Who evolves from whom, lineage by lineage.', 'Qui évolue de qui, lignée par lignée.', 'tree', 'tree', '#3FBF6F']
+      ['Deck builder', 'Constructeur de deck', 'Build a 40-card deck: 8 Pathogen/Disease cards and 32 immune cards.', 'Construisez un deck de 40 cartes : 8 pathogènes/maladies et 32 cartes immunitaires.', 'builder', 'deck', '#5CC8F0']
     ];
   const row = (key, name, sub, ldr, c, play, edit) =>
     '<div class="drow" style="--c:' + c + '">' + (ldr && leaderURL(ldr) ? '<img alt="" src="' + leaderURL(ldr) + '">' : '<i class="dnol"></i>') +
@@ -4896,7 +4895,7 @@ const FR_G = [
   ["Croissance", "+10 dégâts au début de chacun de vos tours, jusqu'à la limite écrite sur la carte."],
   ["Rétroaction", "+30 dégâts par anticorps ou carte Complément sur la cible (plasmablaste, cellule B mémoire)."],
   ["BSL et confinement", "Un BSL 2 coûte 1 carte défaussée pour être joué, un BSL 3 en coûte 2, un BSL 4 en coûte 3. Le BSL 1 est gratuit. Un deck compte au plus une carte BSL 4."],
-  ["Badges de lignée", "Chaque cellule montre sa lignée dans le badge d'angle : T (bleu) cellules T, B (violet) cellules B, M (magenta) cellules myéloïdes, N (orange) cellules NK et lymphoïdes innées. Le cadre de la carte a la même couleur. Deux couleurs signifient deux lignées (par exemple les cellules T γδ). L'arbre d'évolution (Collection, Decks) montre qui évolue de qui."],
+  ["Badges de lignée", "Chaque cellule montre sa lignée dans le badge d'angle : T (bleu) cellules T, B (violet) cellules B, M (magenta) cellules myéloïdes, N (orange) cellules NK et lymphoïdes innées. Le cadre de la carte a la même couleur. Deux couleurs signifient deux lignées (par exemple les cellules T γδ)."],
   ["Retourne en main", "Le VIH retourne dans la main de son propriétaire la première fois qu'il est détruit. L'élimination est quand même comptée."],
   ["Recherche", "Piochez 2 cartes de plus à chaque tour (E. coli et rhinite allergique)."],
   ["Armure", "La première attaque de cellule subie par la carte chaque tour inflige 20 de moins."],

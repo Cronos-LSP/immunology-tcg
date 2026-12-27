@@ -340,24 +340,25 @@ html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30
       ? '<img class="silv" loading="lazy" alt="' + esc(c.name) + ' (' + lab + ')" title="' + esc(nm59(c)) + ' · ' + lab + '" data-page="' + esc(c.name) + '" data-jump src="' + rareURL(c.id) + '">'
       : '<div class="sil" style="--c:#DFE6F1" title="' + L2('Not won yet: ', 'Pas encore gagnée : ') + lab + '"><b>' + L2('Silver rare', 'Rare argentée') + '</b><small>' + lab + '</small></div>';
   };
-  const rareBlock = () => {
+  const PLURL = {};
+  const plainURL = id => (typeof rareOwned === 'function' && rareOwned(id) && RAREOK(id) ? PLURL[id] || (PLURL[id] = svgURL59(SVGS[id])) : cardURL(id));
+  const RAREOK = id => Object.values(RARE_LAB).includes(id) && SVGS[id];
+  const rareTiles = () => {
     const f = HS.cf || '', q = fold(HS.cq || '').trim();
-    const RL = rareCards().filter(c => (!f || c.cat === f) && (!q || fold(c.name).includes(q) || fold(nm59(c)).includes(q)));
-    if (!RL.length) return '<div id="crare"></div>';
-    return '<div id="crare"><h4 class="crh">' + L2('Silver rare cards · In vitro lab', 'Cartes rares argentées · labo in vitro') +
-      ' <b>' + RL.filter(rareGot).length + ' / ' + RL.length + '</b></h4><div class="thumbs rare">' + RL.map(rareThumb).join('') + '</div></div>';
+    return rareCards().filter(c => (!f || c.cat === f) && (!q || (rareGot(c) && (fold(c.name).includes(q) || fold(nm59(c)).includes(q))))).map(rareThumb).join('');
   };
   const thumbs = () => {
     const f = HS.cf || '', q = fold(HS.cq || '').trim(), L = CARDL.filter(c => (!f || c.cat === f) && (!q || (PROG.seen[c.id] && (fold(c.name).includes(q) || fold(nm59(c)).includes(q)))));
-    return L.length ? L.map(c => (PROG.seen[c.id] ? '<img loading="lazy" alt="' + esc(c.name) + '" title="' + esc(nm59(c)) + '" data-page="' + esc(c.name) + '" data-jump src="' + cardURL(c.id) + '">' : silHTML(c))).join('') : '<p class="cnone">' + L2('No discovered card matches.', 'Aucune carte découverte ne correspond.') + '</p>';
+    const R = rareTiles();
+    return L.length || R ? L.map(c => (PROG.seen[c.id] ? '<img loading="lazy" alt="' + esc(c.name) + '" title="' + esc(nm59(c)) + '" data-page="' + esc(c.name) + '" data-jump src="' + plainURL(c.id) + '">' : silHTML(c))).join('') + R : '<p class="cnone">' + L2('No discovered card matches.', 'Aucune carte découverte ne correspond.') + '</p>';
   };
   const oC = VIEWS.coll;
   VIEWS.coll = function () {
     const h = oC(), i = h.indexOf('<div class="thumbs">');
     return h.slice(0, i).replace(/<p class="lead">[^<]*<\/p>/, '<p class="lead">' + (matchMedia('(hover:none)').matches ? L2('Cards you have played. Tap one to open its Immunopedia page.', 'Les cartes que vous avez jouées. Touchez-en une pour ouvrir sa page d’Immunopédia.') : L2('Cards you have played. Click one to open its Immunopedia page, or press Z over it to enlarge it.', 'Les cartes que vous avez jouées. Cliquez pour ouvrir leur page d’Immunopédia, ou appuyez sur Z pour les agrandir.')) + '</p>') +
-      '<div class="cwrap"><div class="ctool"><div class="cfchips" role="group">' + CF.map(c => '<button data-cf="' + c[0] + '" aria-pressed="' + ((HS.cf || '') === c[0]) + '">' + L2(c[1], c[2]) + '</button>').join('') + '</div><input id="cq" type="search" placeholder="' + L2('Search a card', 'Chercher une carte') + '" aria-label="' + L2('Search a card', 'Chercher une carte') + '" value="' + esc(HS.cq || '') + '"></div><div class="thumbs">' + thumbs() + '</div>' + rareBlock() + '</div></div>';
+      '<div class="cwrap"><div class="ctool"><div class="cfchips" role="group">' + CF.map(c => '<button data-cf="' + c[0] + '" aria-pressed="' + ((HS.cf || '') === c[0]) + '">' + L2(c[1], c[2]) + '</button>').join('') + '</div><input id="cq" type="search" placeholder="' + L2('Search a card', 'Chercher une carte') + '" aria-label="' + L2('Search a card', 'Chercher une carte') + '" value="' + esc(HS.cq || '') + '"></div><div class="thumbs">' + thumbs() + '</div></div></div>';
   };
-  const reTh = () => { const x = document.querySelector('#menu .thumbs'); if (x) { x.innerHTML = thumbs(); x.scrollTop = 0; } const r = document.getElementById('crare'); if (r) r.outerHTML = rareBlock(); };
+  const reTh = () => { const x = document.querySelector('#menu .thumbs'); if (x) { x.innerHTML = thumbs(); x.scrollTop = 0; } };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-cf]');
     if (!b) return;
@@ -485,7 +486,7 @@ html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30
 #menu .cfchips button{height:36px;padding:0 13px;border-radius:18px;border:2px solid var(--line);color:var(--ink-2);font:800 14px var(--font-ui);cursor:pointer}#menu .cfchips button[aria-pressed=true]{background:#fff;color:#14193A;border-color:#fff}
 #menu #cq{width:170px;height:38px;padding:0 15px;border-radius:19px;border:2px solid var(--line);background:rgba(10,13,36,.6);color:#fff;font:600 15px var(--font-ui)}#menu #cq::placeholder{color:var(--ink-4)}
 #menu .thumbs{grid-template-columns:repeat(5,1fr);gap:14px;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:#4A5499 transparent}#menu .thumbs div.sil{font-size:17px}#menu .thumbs div.sil small{font-size:13px}#menu .cnone{grid-column:1/-1;color:var(--ink-3);font-size:16px}
-#menu .dgrid.dg2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1240px}#menu .dgrid.dg2 .case{min-height:0;padding:16px 18px}#menu .dgrid.dg2 .case .ic{width:52px;height:52px;border-radius:15px}#menu .dgrid.dg2 .case .ic svg{width:28px;height:28px}
+#menu .dgrid.dg2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1240px}#menu .dgrid.dg2 .case:only-child{grid-column:1/-1}#menu .dgrid.dg2 .case{min-height:0;padding:16px 18px}#menu .dgrid.dg2 .case .ic{width:52px;height:52px;border-radius:15px}#menu .dgrid.dg2 .case .ic svg{width:28px;height:28px}
 #menu .lrn{margin-top:14px;display:flex;flex-direction:column;gap:14px}#menu .lrn h2{font:800 30px/1.1 var(--font-display);margin:0}#menu .lrn h2 em{font-style:normal;color:color-mix(in srgb,var(--c) 55%,#fff);margin-left:6px}
 #menu .lhead{display:grid;grid-template-columns:auto 1fr 270px;gap:22px;align-items:center;padding:16px 20px;border-radius:20px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 42%,#171B40),#171B40 70%);border:1.5px solid color-mix(in srgb,var(--c) 60%,#4A5499)}
 #menu .lhead figure{margin:0;text-align:center}#menu .lhead figure img{height:134px;border-radius:9px;display:block;box-shadow:0 8px 20px rgba(0,0,0,.45)}#menu .lhead figcaption{font:800 12px var(--font-ui);color:#FFD35A;margin-top:5px}

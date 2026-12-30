@@ -25,7 +25,7 @@ let LASTW = false,
   MATMAX = 3,
   FEEDV = 30;
 const MATUR = new Set(['B-1 cell', 'Memory B cell', 'Memory-like NK cell']),
-  FEED = new Set(['Plasmablast', 'Memory B cell']);
+  FEED = new Set(['Plasmablast', 'Plasma cell']);
 const HOST = 400,
   MAXAP = 8,
   WIN = 4,
@@ -144,7 +144,7 @@ class Inst {
   }
 }
 // v47: the Leader of each fixed deck (it waits outside the 40 cards and evolves a named Tier 2 cell: see evOk / `from`)
-const LEADERKEY = {'T Th1/CD8': 'cDC1', 'Myeloid tank': 'Multinucleated giant cell', 'B/Th2/Tfh': 'IgM plasmablast', 'T resident memory': 'CD103⁺ sentinel TRM', 'Emergency myelopoiesis': 'Neutrophil swarm', 'Germinal centre': 'Broadly neutralizing B cell', 'Gut patrol': 'αβ T cell', 'Relapse': 'Relapsing-remitting MS', 'Vaccine lab': 'DC vaccine', 'Type 2 lungs': 'Tissue ILC2', 'NET kidney': 'Lupus neutrophil', 'Skin guard': 'Tissue γδ T cell', 'Sepsis': 'Septic shock', 'Metastasis': 'Seed and soil', 'T Th17/inflammation': 'Neutrophil swarm', 'NK / innate lymphoid': 'Tissue γδ T cell'};
+const LEADERKEY = {'T Th1/CD8': 'cDC1', 'Myeloid tank': 'Multinucleated giant cell', 'B/Th2/Tfh': 'IgM plasmablast', 'T resident memory': 'CD103⁺ sentinel TRM', 'Emergency myelopoiesis': 'Neutrophil swarm', 'Germinal centre': 'Broadly neutralizing B cell', 'Gut patrol': 'αβ T cell', 'Relapse': 'Relapsing-remitting MS', 'Vaccine lab': 'DC vaccine', 'Type 2 lungs': 'Tfh13 cell', 'NET kidney': 'Lupus neutrophil', 'Skin guard': 'Tissue γδ T cell', 'Sepsis': 'Septic shock', 'Metastasis': 'Seed and soil', 'T Th17/inflammation': 'Tfh13 cell', 'NK / innate lymphoid': 'Tissue γδ T cell'};
 // v48 scientist Leaders: the 8 scientist cards used as Leaders. A Leader is a twin of the card (same name, art and effects) flagged `leader`,
 // kept out of C so the normal S card still works in the scientist missions. 4 cells evolve a named cell (`from`); 4 diseases/molecules wait in the
 // Leader zone until an activation condition is met (`act`, see actReady).
@@ -302,7 +302,7 @@ const canFrom = (p, f) => {
 };
 // v58: a licence gives +20 damage and +20 HP; HP limit of a card with its bonuses (licence, antibodies, Tfh help); healing never lowers HP
 const giveLic = x => { if (!x.fl.lic) { x.fl.lic = 1; x.hp += 20; } };
-const mxHp = x => x.c.hp + 20 * ((x.fl.lic ? 1 : 0) + (x.ab ? x.ab.length : 0) + (x.fl.tfhhp ? 1 : 0));
+const mxHp = x => x.c.hp + 20 * ((x.fl.lic ? 1 : 0) + (x.ab ? x.ab.length : 0) + (x.fl.tfhhp ? 1 : 0)) + (x.fl.baff || 0);
 const healTo = (x, n) => Math.max(x.hp, Math.min(mxHp(x), x.hp + n));
 const licensable = c => c.tags.has('CD8') || /acrophage|Kupffer/.test(c.name);
 function attTags(inst) {
@@ -523,15 +523,13 @@ function costOf(g, pi, c) {
     (c.tags.has('T cell') || c.tags.has('B cell'))
   )
     a = Math.max(a > 0 ? 1 : 0, a - 1);
-  if (c.tags.has('Complement') && on.includes('IgM plasmablast')) a = Math.max(0, a - 1); // v47 Leader aura
+  if (c.cat === 'Antibody / complement' && on.includes('IgM plasmablast')) a = Math.max(0, a - 1); // v47 Leader aura
   if (c.name === 'Eosinophil' && on.includes('Th2 cell')) a = Math.max(a > 0 ? 1 : 0, a - 1);
   if (c.name === 'IgE' && on.includes('Th2 cell')) a = Math.max(a > 0 ? 1 : 0, a - 1);
-  if (c.cat === 'Cell' && c.tier === 2 && c.tags.has('B cell') && on.includes('Follicular dendritic cell'))
-    a = Math.max(a > 0 ? 1 : 0, a - 1);
   if (c.cat === 'Antibody / complement') {
     if ((p.perm.abred || 0) > 0) a = Math.max(0, a - 1);
   }
-  if (c.sub === 'Antibody' && !p.tb.abfree && p.im.some(x => PLASMAN.has(x.c.name))) a = 0; // v69 Secretion
+  if (c.cat === 'Antibody / complement' && !p.tb.abfree && p.im.some(x => PLASMAN.has(x.c.name))) a = Math.max(0, a - 1); // v79 Secretion
   const xv = g.cfg && g.cfg.xv;
   if (xv && xv.t2ap && c.cat === 'Cell' && c.tier === 2) a += xv.t2ap;
   if (xv && xv.t3ap && c.cat === 'Cell' && c.tier === 3) a += xv.t3ap;
@@ -622,10 +620,7 @@ function newCell(g, pi, card, old, old2) {
   tfhSync(g, pi);
   const o = g.p[1 - pi],
     n = card.name;
-  if (n === 'CD56bright NK cell') {
-    p.tb.phag10 = (p.tb.phag10 || 0) + 10;
-    p.tb.th1 = (p.tb.th1 || 0) + 10;
-  } else if (n === 'Th2 cell') g.th2ev++;
+  if (n === 'Th2 cell') g.th2ev++;
   else if (n === 'Th1 cell' && LIC) {
     for (const x of p.im) if (x !== inst && licensable(x.c)) giveLic(x);
   } else if (n === 'cDC1') {
@@ -642,7 +637,10 @@ function newCell(g, pi, card, old, old2) {
     const k = findDeck(p, x => INFMOL.has(x.name));
     if (k >= 0) addHand(g, p, p.deck.splice(k, 1)[0]);
   } else if (!old && cell72(g, pi, inst)) {
-  } else if (n === 'Plasmacytoid DC') draw(g, pi, 1);
+  } else if (n === 'Follicular dendritic cell') {
+    const k = findDeck(p, y => y.cat === 'Cell' && y.tier === 2 && y.tags.has('B cell')); // v79
+    if (k >= 0) addHand(g, p, p.deck.splice(k, 1)[0]);
+  }
   else if (n === 'Tissue γδ T cell') draw(g, pi, 1);
   else if (n === 'αβ T cell') playFromDeck(g, pi, x => x.name === 'Tfh cell');
   else if (n === 'Marginal zone B cell') {
@@ -679,7 +677,7 @@ function startTurn(g, pi) {
     if (x.fl.stun > 0) x.fl.stun--;
     x.fl.guard = false;
     if (x.fl.vacT > 0) x.fl.vacT--;
-    if (MATUR.has(x.c.name)) x.fl.mat = Math.min(x.c.name === 'Memory B cell' ? 6 : MATMAX, (x.fl.mat || 0) + 1);
+    if (MATUR.has(x.c.name)) x.fl.mat = Math.min(x.c.name === 'B-1 cell' ? MATMAX : 6, (x.fl.mat || 0) + 1);
   }
   // v48r: Plasmodium falciparum, Antigen variation: every antibody attached to it falls off at the start of its owner's turn
   for (const x of [])
@@ -721,16 +719,6 @@ function startTurn(g, pi) {
   }
   if (p.im.some(x => x.c.name === 'Multinucleated giant cell'))
     for (const x of p.im) if (x.c.atks.some(z => z[0] === 'Guard') && x.hp < x.c.hp) x.hp = healTo(x, 10); // v47 Leader aura Smouldering wall
-  if (p.im.some(x => x.c.name === 'IgM plasmablast')) {
-    const k = p.hand.findIndex(cd => cd.tags.has('Complement') && !['Membrane attack complex', 'C1q', 'Opsonization'].includes(cd.name));
-    if (k >= 0) {
-      const t = pickAttachTarget(g, pi, p.hand[k]);
-      if (t) {
-        t.att.push([p.hand.splice(k, 1)[0], pi]);
-        L(g, 'The IgM plasmablast attaches a Complement card for free.');
-      }
-    }
-  }
   for (const x of [...p.im]) {
     if (x.c.name === 'Tissue ILC2') p.host = Math.min(p.hmax, p.host + 10);
     if (x.c.name === 'Plasmablast') {
@@ -749,20 +737,6 @@ function startTurn(g, pi) {
       }
     }
   }
-  if (p.im.some(x => PLASMAN.has(x.c.name)))
-    for (const t of [...o.pd, ...o.im])
-      for (const [ac, own] of [...t.att])
-        if (own === pi && (o.pd.includes(t) || o.im.includes(t))) {
-          applyDamage(
-            g,
-            pi,
-            t,
-            calc(g, pi, t, PLASMAD, new Set(['Antibody']), 'Molecule'),
-            "Plasma cell's antibodies",
-            null,
-            'pas'
-          );
-        }
   for (const t of [...o.pd, ...o.im])
     if (t.fl.mem === pi)
       applyDamage(
@@ -844,8 +818,9 @@ function startTurn(g, pi) {
 const RX72 = {cd8: c => c.tags.has('CD8') || /\(IEL\)|CAR T/.test(c.name), b: c => c.tags.has('B cell'), my: c => /acrophage|Kupffer|onocyte|eutrophil|giant cell/.test(c.name)};
 const cnt72 = (p, k) => p.im.filter(x => x.c.cat === 'Cell' && RX72[k](x.c)).length;
 // bonus on both attacks of a card that grows (Type 1 diabetes with CD8 cells, Atherosclerosis with time)
+const isTh2 = y => y.c.name === 'Th2 cell';
 const grow72 = (g, x) =>
-  x.c.name === 'Type 1 diabetes' && g.p[x.owner] ? 10 * Math.min(2, cnt72(g.p[x.owner], 'cd8')) : x.c.name === 'Atherosclerosis' ? x.fl.grow || 0 : 0;
+  x.c.name === 'Allergic asthma' && g.p[x.owner] ? 20 * g.p[x.owner].im.filter(isTh2).length : x.c.name === 'Type 1 diabetes' && g.p[x.owner] ? 10 * Math.min(3, cnt72(g.p[x.owner], 'cd8')) : x.c.name === 'Atherosclerosis' ? x.fl.grow || 0 : 0;
 // what the attack of a cell loses: Myasthenia gravis on the other board, Early tolerance of a Naive Treg
 const weak72 = (g, pi) => (g.p[1 - pi].pd.some(x => x.c.name === 'Myasthenia gravis') ? 10 : 0) + (g.p[1 - pi].calm || 0);
 // v76 T cell exhaustion: the strongest enemy cell deals 10 less while Chronic viral hepatitis is on the board
@@ -902,8 +877,7 @@ function anaemia72(g, pi) {
 function pdTick72(g, pi, x) {
   if (x.born === g.t) return;
   const p = g.p[pi], n = x.c.name, F = foes72(g, pi);
-  if (n === 'Plasmodium falciparum') for (const t of F) hit72(g, pi, t, 10, 'Fever cycles');
-  else if (false) {
+  if (false) {
     const t = F.slice().sort((a, b) => b.c.tier - a.c.tier || b.hp - a.hp)[0], k = cnt72(p, 'cd8') ? 20 : 10;
     if (t) {
       t.fl.shm = Math.max(-20, (t.fl.shm || 0) - k);
@@ -919,11 +893,6 @@ function pdDie72(g, inst) {
   if (inst.c.name !== 'Influenza A (seasonal)') return;
   const pi = inst.owner, p = g.p[pi];
   hit72(g, pi, top72(foes72(g, pi)), 30, 'Cell lysis');
-  const k = findDeck(p, c => c.name === 'Naive CD8 T cell');
-  if (k >= 0 && !g.over) {
-    addHand(g, p, p.deck.splice(k, 1)[0]);
-    L(g, `${nm(g, pi)} takes a Naive CD8 T cell from the deck.`);
-  }
 }
 // small effects of Tier 1 cells when they are played
 function cell72(g, pi, x) {
@@ -950,12 +919,13 @@ function cell72(g, pi, x) {
 function pdPlan72(g, pi, c) {
   const p = g.p[pi], n = c.name, F = foes72(g, pi).length;
   switch (n) {
-    case 'Type 1 diabetes': return 8 * Math.min(2, cnt72(p, 'cd8'));
+    case 'Type 1 diabetes': return 8 * Math.min(3, cnt72(p, 'cd8'));
+    case 'Allergic asthma': return 8 * p.im.filter(isTh2).length;
     case 'Chronic viral hepatitis': return F ? 6 : 0;
     case 'Atherosclerosis': return 8;
     case 'Rheumatoid arthritis': return cnt72(p, 'my') && F ? 6 : 0;
     case 'Autoimmune haemolytic anaemia (AIHA)': return 4;
-    case 'Plasmodium falciparum': return 4 * F;
+    case 'Plasmodium falciparum': return 3 * foes72(g, pi).filter(y => y.c.lin.includes('Myeloid')).length;
     case 'Candida albicans': return 3 * F;
     case 'Staphylococcus aureus': return F ? 8 : 0;
     case 'Saccharomyces cerevisiae': case 'Myasthenia gravis': case 'Measles virus': return 6;
@@ -1015,20 +985,16 @@ function pdPhase(g, pi) {
       }
     }
     if (n === 'Anaphylaxis' && x.att.some(a => a[0].name === 'IgE')) base *= 2;
-    if (n === 'Allergic asthma') {
-      base += 10 * (p.im.concat(o.im).filter(y => y.c.name === 'Th2 cell').length + g.th2ev);
-      g.th2ev = 0;
-    }
     if (p.perm.toxin && base > 0) {
       base += p.perm.toxin;
       delete p.perm.toxin;
     }
-    if (base > 0 || n === 'HIV' || n === 'Listeria monocytogenes') {
+    if (base > 0 || n === 'Listeria monocytogenes') {
       const gd = o.im.filter(y => y.fl.guard);
       if (gd.length && base > 0) {
         const t = gd[0];
         EV(g, {t: 'atk', from: posOf(g, x), to: posOf(g, t), fam: 'pd', pf: pfamOf(c), paid: false});
-        applyDamage(g, pi, t, calc(g, pi, t, base, c.tags, 'Pathogen'), n, x, 'atk');
+        applyDamage(g, pi, t, calc(g, pi, t, base + plasM(x, t), c.tags, 'Pathogen'), n, x, 'atk');
       } else hostHit(g, pi, x, base);
     }
     if (g.over) return;
@@ -1039,10 +1005,6 @@ function pdPhase(g, pi) {
     if (n === 'Septic shock' && tg.length) {
       const t = pick(tg);
       applyDamage(g, pi, t, calc(g, pi, t, 10, new Set(['Autoimmune']), 'Disease'), n, null, 'abil');
-    }
-    if (n === 'HIV' && tg.length) {
-      const t = pick(tg);
-      applyDamage(g, pi, t, calc(g, pi, t, 20, new Set(['Virus', 'HIV']), 'Pathogen'), n, null, 'abil');
     }
     if (n === 'Listeria monocytogenes' && tg.length) {
       const t = pick(tg);
@@ -1090,8 +1052,7 @@ function beginTurn(g, pi) {
   pdPhase(g, pi);
   if (g.over) return;
   const extra = p.pd.filter(x => RESEARCH.has(x.c.name)).length;
-  draw(g, pi, 1 + 2 * extra);
-  if (p.hand.length < 3) draw(g, pi, 3 - p.hand.length); // v71: a turn starts with at least 3 cards
+  draw(g, pi, 2 + 2 * extra); // v79: 2 cards per turn, no refill
   p.ap = Math.min(
     MAXAP,
     p.ap +
@@ -1340,21 +1301,25 @@ function atkExtra(g, pi, x, t) {
     if (MATUR.has(n)) ex += MATV * (x.fl.mat || 0);
     ex += ABBC * (x.ab ? x.ab.length : 0);
     if (on.has('Tfh cell')) ex += 20;
-    if (on.has('Germinal center B cell')) ex += 10;
-    if (on.has('Memory CD4 T cell')) ex += 10;
+    if (on.has('Germinal center B cell') && n !== 'Germinal center B cell') ex += 20;
+    if (on.has('Memory CD4 T cell')) ex += 20;
   }
   if (x.fl.vacT > 0) ex += 30;
   if (tg.has('T cell')) {
     ex += (tb.tcell || 0) + (p.perm.tcv || 0);
     if (x.fl.cd28 === g.t) ex += x.fl.cd28v || 0; // v46: Anti-CD28 on this T cell
-    if (on.has('Memory CD4 T cell')) ex += 10;
+    if (on.has('Memory CD4 T cell')) ex += 20;
   }
   if (tg.has('Cytotoxic') && t.c.tags.has('Cancer')) ex += p.perm.cyto_cancer || 0;
   const ia = attTags(t);
   if (n === 'Eosinophil' && ia.has('IgE')) ex += 20;
   if (n === 'Adaptive NK cell' && ia.has('IgG')) ex += 30;
-  if (n === 'NK cell' && (t.c.tags.has('Virus') || t.c.tags.has('Cancer'))) ex += 20;
+  if ((n === 'NK cell' || n === 'Activated NK cell') && isPD(t.c)) ex += 20;
+  if (on.has('CD56bright NK cell') && (tg.has('Phagocyte') || tg.has('CD8'))) ex += 30; // v79 auras: one copy counts
+  if (on.has('Plasmacytoid DC') && c.lin.includes('Innate lymphoid')) ex += 10;
   if ((n === 'Tissue-resident CD8 T cell' || n === 'CD103⁺ sentinel TRM') && t.c.tags.has('Virus')) ex += 20;
+  if (tg.has('CD4') && n !== 'Tfh13 cell' && on.has('Tfh13 cell')) ex += 30; // v79 Leader Tfh13
+  if (on.has('Tfh13 cell') && t.fl && t.att && ((t.fl.inf && t.fl.inf.s > 0) || t.att.some(z => z[1] === pi && z[0].sub === 'Antibody'))) ex += 20;
   if (c.tier === 1 && c.lin === 'Myeloid' && on.has('Neutrophil swarm')) ex += 10; // v47 Leader Neutrophil swarm
   if (n === 'CAR T cell') ign = true;
   return [ex, ign];
@@ -1362,6 +1327,7 @@ function atkExtra(g, pi, x, t) {
 function atkDmg(g, pi, x, t, ai) {
   if (x.fl.exh) return 0; // v58 Immune exhaustion
   const a = x.c.atks[ai];
+  if (a[0] === 'Mature') return 0;
   let base = a[2];
   if (x.c.name === 'Long-lived plasma cell') base += 10 * g.p[pi].kills;
   const n = x.c.name;
@@ -1519,6 +1485,7 @@ function atkCost(g, pi, x, ai) {
     ? Math.min(1, b)
     : b;
 }
+const canMature = p => p.hand.concat(p.deck).some(y => y.name === 'Mature dendritic cell');
 function doAttack(g, pi, x, ai, t) {
   const p = g.p[pi],
     c = x.c,
@@ -1554,6 +1521,12 @@ function doAttack(g, pi, x, ai, t) {
         L(g, `${nm(g, pi)} fetches ${y.name} (antigen relay).`);
       }
     }
+    return;
+  }
+  if (a[0] === 'Mature') { // v79: the immature DC becomes a Mature DC taken from the hand, else from the deck
+    const f = y => y.name === 'Mature dendritic cell', h = p.hand.findIndex(f), k = h < 0 ? findDeck(p, f) : -1;
+    const y = h >= 0 ? p.hand.splice(h, 1)[0] : k >= 0 ? p.deck.splice(k, 1)[0] : null;
+    if (y) newCell(g, pi, y, x).fl.att = g.t;
     return;
   }
   if (n === 'Germinal center B cell') {
@@ -1601,7 +1574,12 @@ function doAttack(g, pi, x, ai, t) {
   else if (c.atks.some(z => z[0] === 'Guard') && p.im.some(z => z.c.name === 'Multinucleated giant cell') && onBoard(g, t)) applyInf(g, t); // v47 Leader aura Smouldering wall
   if (n === 'M2 macrophage' && p.im.length) {
     const y = p.im.reduce((m, z) => (z.hp / z.c.hp < m.hp / m.c.hp ? z : m));
-    y.hp = healTo(y, 10);
+    y.hp = healTo(y, 20);
+  }
+  if (n === 'ILC2' && !isPD(t.c) && onBoard(g, t) && !g.over && !t.fl.stunned && !(t.fl.stun > 0)) {
+    t.fl.stun = 1; // v79 Paralysis: a cell still paralysed cannot be paralysed again
+    EV(g, {t: 'lab', pos: posOf(g, t), txt: 'Paralysed'});
+    L(g, `Paralysis: ${t.c.name} cannot attack or Guard next turn.`);
   }
   if (n === 'Neutrophil' && a[0].startsWith('NET') && p.im.includes(x)) destroy(g, x, 1 - pi);
   if (n === 'Lupus neutrophil' && p.im.includes(x)) {
@@ -1623,14 +1601,17 @@ const ABPOW = {
   'Treg cell': 8,
   Plasmablast: 8,
   'M2 macrophage': 6,
-  'CD56bright NK cell': 8,
+  'CD56bright NK cell': 16,
   'Tfh cell': 14,
   'Long-lived plasma cell': 26,
   'Plasma cell': 22,
-  'Memory CD4 T cell': 16,
+  'Plasmacytoid DC': 8,
+  'Immature dendritic cell': 5,
+  ILC2: 10,
+  'Memory CD4 T cell': 20,
   'Tissue-resident CD8 T cell': 10,
   'Adaptive NK cell': 8,
-  'Germinal center B cell': 14,
+  'Germinal center B cell': 20,
   'CAR T cell': 24,
   'Bone marrow transplant': 26,
   'Engineered Treg': 20,
@@ -1707,7 +1688,16 @@ function trigOn(g, pi, k) {
 function fuelBonus(g, pi, x) {
   return grow72(g, x) + (trigDisease(x.c) && x.c.trig === 'flare' && trigOn(g, pi, 'flare') ? 20 : 0);
 }
+// v79 Blood stage: Plasmodium hits Myeloid cells harder
+const plasM = (x, t) => (x.c.name === 'Plasmodium falciparum' && t && t.c && t.c.lin && t.c.lin.includes('Myeloid') ? 10 : 0);
 function pdAttack(g, pi, x, t) {
+  pdAttack0(g, pi, x, t);
+  if (x.c.name === 'HIV' && !g.over) {
+    const f = foes72(g, pi); // v79: CD4 depletion is the paid attack
+    if (f.length) hit72(g, pi, pick(f), 20, 'CD4 depletion');
+  }
+}
+function pdAttack0(g, pi, x, t) {
   const p = g.p[pi],
     a0 = x.c.atks[1],
     fb = fuelBonus(g, pi, x),
@@ -1727,7 +1717,7 @@ function pdAttack(g, pi, x, t) {
     hostHit(g, pi, x, a[2]);
     g.paid = false;
   } else {
-    applyDamage(g, pi, t, calc(g, pi, t, a[2], x.c.tags, 'Pathogen'), a[0], x, 'atk');
+    applyDamage(g, pi, t, calc(g, pi, t, a[2] + plasM(x, t), x.c.tags, 'Pathogen'), a[0], x, 'atk');
     if (trigDisease(x.c) && x.c.trig === 'exh' && trigOn(g, pi, 'exh') && g.p[1 - pi].im.includes(t) && t.hp > 0) {
       t.fl.stun = Math.max(t.fl.stun || 0, 1);
       L(g, `Exhaustion: ${t.c.name} is stunned and cannot attack on its next turn.`);

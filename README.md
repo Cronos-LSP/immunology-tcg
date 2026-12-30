@@ -43,7 +43,7 @@
 
 <p align="center"><img src="docs/card_design.jpg" alt="Seven cards in the new design: CD8 T cell, gamma-delta T cell, macrophage, B cell, Influenza A, IgG1 and a gold Leader" width="860"></p>
 
-All 145 cards have been redrawn, in English and French.
+All 146 cards have been redrawn, in English and French.
 
 - **The coloured side tells you what the card is**: its cost, its cell family (CD4, CD8, MΦ, DC, B, NK...), its tier and its name.
 - **Colours**: blue for T cells, pink for myeloid cells, violet for B cells, orange for NK and innate lymphoid cells, coral for Pathogens and Diseases, teal for antibodies and complement, pearl for molecules. Leaders are gold.
@@ -57,7 +57,7 @@ All 145 cards have been redrawn, in English and French.
 
 ### What it is
 
-Immunity Challenged teaches how the immune system works by letting you play it. You build a deck from 145 cards: immune cells, cytokines, antibodies, molecules, pathogens and diseases. Cards follow the real biology: a naive T cell has to be primed before it becomes an effector, a B cell becomes a plasma cell, and a leader cell shapes the response. The goal is to protect your host while the pathogen attacks.
+Immunity Challenged teaches how the immune system works by letting you play it. You build a deck from 146 cards: immune cells, cytokines, antibodies, molecules, pathogens and diseases. Cards follow the real biology: a naive T cell has to be primed before it becomes an effector, a B cell becomes a plasma cell, and a leader cell shapes the response. The goal is to protect your host while the pathogen attacks.
 
 It was made for teaching, for students and for anyone curious about immunology, and it needs no account or installation.
 
@@ -153,7 +153,7 @@ Made with Claude AI, Midjourney and ElevenLabs, for teaching purposes. The game 
 
 <p align="center"><img src="docs/card_design.jpg" alt="Sept cartes dans le nouveau design : cellule T CD8, cellule T gamma delta, macrophage, cellule B, grippe A, IgG1 et un Leader doré" width="860"></p>
 
-Les 145 cartes ont été redessinées, en français et en anglais.
+Les 146 cartes ont été redessinées, en français et en anglais.
 
 - **Le côté coloré dit ce qu'est la carte** : son coût, sa famille de cellules (CD4, CD8, MΦ, DC, B, NK...), son palier et son nom.
 - **Couleurs** : bleu pour les cellules T, rose pour les cellules myéloïdes, violet pour les cellules B, orange pour les NK et les lymphoïdes innées, corail pour les pathogènes et les maladies, turquoise pour les anticorps et le complément, perle pour les molécules. Les Leaders sont dorés.
@@ -167,7 +167,7 @@ Les 145 cartes ont été redessinées, en français et en anglais.
 
 ### De quoi s'agit-il
 
-Immunity Challenged explique le fonctionnement du système immunitaire en le faisant jouer. Vous construisez un deck parmi 145 cartes : cellules immunitaires, cytokines, anticorps, molécules, pathogènes et maladies. Les cartes suivent la vraie biologie : un lymphocyte T naïf doit être activé avant de devenir effecteur, un lymphocyte B devient plasmocyte, et une cellule leader oriente la réponse. Le but est de protéger votre hôte pendant que le pathogène attaque.
+Immunity Challenged explique le fonctionnement du système immunitaire en le faisant jouer. Vous construisez un deck parmi 146 cartes : cellules immunitaires, cytokines, anticorps, molécules, pathogènes et maladies. Les cartes suivent la vraie biologie : un lymphocyte T naïf doit être activé avant de devenir effecteur, un lymphocyte B devient plasmocyte, et une cellule leader oriente la réponse. Le but est de protéger votre hôte pendant que le pathogène attaque.
 
 Le jeu a été conçu pour l'enseignement, pour les étudiants et pour toute personne curieuse d'immunologie. Il ne demande ni compte ni installation.
 

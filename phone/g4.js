@@ -337,17 +337,17 @@ function handModes0(g, pi, card) {
         break;
       }
       case 'IL-17': {
-        // v76: antimicrobial peptides at the barriers
-        const mic = t => t.c.tags.has('Bacterium') || t.c.tags.has('Fungus');
-        if (o.pd.concat(o.im).some(mic)) dmg('40 damage to a Bacterium or a Fungus', 40, mic, true);
-        else
-          mode(
-            'No Bacterium or Fungus: draw 1 card',
-            null,
-            null,
-            () => draw(g, pi, 1),
-            () => 6
-          );
+        const f17 = () => p.im.filter(x => (x.c.name === 'Th17 cell' || /neutrophil/i.test(x.c.name)) && ready(g, x) && x.fl.att !== g.t);
+        mode(
+          'Your Th17 cells and Neutrophils deal +20 this turn',
+          null,
+          null,
+          () => {
+            p.tb.th17 = (p.tb.th17 || 0) + 20;
+            p.tb.neut = (p.tb.neut || 0) + 20;
+          },
+          () => 9 * f17().length
+        );
         break;
       }
       case 'TGF-b':
@@ -494,14 +494,18 @@ function handModes0(g, pi, card) {
         break;
       case 'BAFF':
         mode(
-          'Take an antibody from your deck',
+          'Your B cells get +20 HP for the rest of the game',
           null,
           null,
           () => {
-            const k = findDeck(p, x => x.cat === 'Antibody / complement');
-            if (k >= 0) addHand(g, p, p.deck.splice(k, 1)[0]);
+            for (const x of p.im)
+              if (x.c.tags.has('B cell')) {
+                x.hp += 20;
+                x.fl.baff = (x.fl.baff || 0) + 20;
+              }
           },
-          () => (p.hand.length < 10 ? 10 : 0)
+          () => 7 * p.im.filter(x => x.c.tags.has('B cell')).length,
+          {can: () => p.im.some(x => x.c.tags.has('B cell')), why: 'Needs a B cell on your board.'}
         );
         break;
       case 'IL-21':
@@ -544,21 +548,20 @@ function handModes0(g, pi, card) {
           () => nready(c => c.tags.has('B cell')) * 12
         );
         break;
-      case 'GM-CSF':
+      case 'GM-CSF': {
+        const m2 = x => x.cat === 'Cell' && x.tier === 2 && x.lin.includes('Myeloid');
         mode(
-          'Take a Monocyte or an Inflammatory monocyte, Myeloid cards heal 20',
+          'Take a Tier 2 Myeloid cell from your deck',
           null,
           null,
           () => {
-            for (const x of p.im) if (x.c.lin.includes('Myeloid')) x.hp = healTo(x, 20);
-            const k = findDeck(p, x => x.name === 'Monocyte' || x.name === 'Inflammatory monocyte');
+            const k = findDeck(p, m2);
             if (k >= 0) addHand(g, p, p.deck.splice(k, 1)[0]);
           },
-          () =>
-            (findDeck(p, x => x.name === 'Monocyte' || x.name === 'Inflammatory monocyte') >= 0 ? 9 : 0) +
-            (p.im.some(x => x.c.lin.includes('Myeloid') && x.hp < x.c.hp) ? 5 : 0)
+          () => (findDeck(p, m2) >= 0 ? 10 : 0)
         );
         break;
+      }
       case 'IL-8':
         mode(
           'Inflammation on up to 2 enemy cards',
@@ -1077,17 +1080,6 @@ function handModes0(g, pi, card) {
           () => ((p.tb.newc || 0) < 2 && room() >= 1 && findDeck(p, fn) >= 0 ? 13 : 0),
           {can: () => room() >= 1 && (p.tb.newc || 0) < 2 && findDeck(p, fn) >= 0, why: 'Needs a free slot and a Neutrophil in the deck.'}
         );
-        const nf = () => p.im.filter(x => /neutrophil/i.test(x.c.name));
-        mode(
-          'Your Neutrophils deal +20 this turn',
-          null,
-          null,
-          () => {
-            p.tb.neut = (p.tb.neut || 0) + 20;
-          },
-          () => 7 * nf().filter(x => ready(g, x)).length,
-          {can: () => nf().length > 0, why: 'Needs a Neutrophil on your board.'}
-        );
         break;
       }
       case 'Somatic hypermutation boost':
@@ -1122,14 +1114,14 @@ function handModes0(g, pi, card) {
       }
       case 'DAMP release':
         mode(
-          'Inflammation on an enemy card; 20 damage instead if it already has Inflammation',
+          '2 Inflammation stacks on an enemy card',
           'eany',
           null,
           t => {
-            if (t.fl.inf && t.fl.inf.s > 0) applyDamage(g, pi, t, calc(g, pi, t, 20, tg, 'Molecule'), n, null, 'mol');
-            else applyInf(g, t);
+            applyInf(g, t);
+            if (onBoard(g, t)) applyInf(g, t);
           },
-          t => 8 + (isPD(t.c) ? 6 : 0) + (t.fl.inf ? 6 : 0)
+          t => 12 + (isPD(t.c) ? 6 : 0) - (t.fl.inf ? 3 * t.fl.inf.s : 0)
         );
         break;
       case 'PMA / ionomycin':
@@ -1510,7 +1502,7 @@ function execMode(g, pi, card, m, target) {
   const p = g.p[pi];
   p.ap -= m.cost;
   tmPlay(g, pi, card, m.cost);
-  if (card.sub === 'Antibody') p.tb.abfree = 1;
+  if (card.cat === 'Antibody / complement') p.tb.abfree = 1;
   const k = p.hand.indexOf(card);
   let wasLead = false;
   if (k >= 0) p.hand.splice(k, 1);
@@ -1608,6 +1600,8 @@ function aiImmuneStep(g, pi) {
               ? 8
               : 0);
           if (ev) cand = [ev / (cs + 0.5), 'a', x, ai, null];
+        } else if (a[0] === 'Mature') {
+          if (canMature(p)) cand = [14 / (cs + 0.5), 'a', x, ai, null];
         } else if (n === 'Tissue γδ T cell' && ai === 1) {
           cand = [(o.host <= 20 ? 14 : 5) / (cs + 0.5), 'a', x, ai, 'host'];
         } else if (n === 'Germinal center B cell') {
@@ -1648,7 +1642,7 @@ function aiImmuneStep(g, pi) {
         bt = [hv, 'host'];
       }
       for (const t of tg2) {
-        const d = calc(g, pi, t, a[2], x.c.tags, 'Pathogen');
+        const d = calc(g, pi, t, a[2] + plasM(x, t), x.c.tags, 'Pathogen');
         if (d <= 0) continue;
         const v = scoreHit(t, d);
         if (!bt || v > bt[0]) bt = [v, t];
@@ -1974,7 +1968,8 @@ function val78(g, pi, s, lv) {
 // every legal action with a first impression of its worth (used to look at the promising ones first)
 function acts78(g, pi) {
   const p = g.p[pi], o = g.p[1 - pi], A = [];
-  const add = (h, a) => { a.h = h; A.push(a); };
+  const cid = r => { const y = Array.isArray(r) && typeof r[1] === 'string' ? at78(g, r) : null; return y ? y.c.id : ''; };
+  const add = (h, a) => { a.h = h; a.w = cid(a.x) + '>' + cid(a.t); A.push(a); };
   if (!p.pd.length) {
     const seen = new Set();
     for (const c of p.leader && isPD(p.leader) && actReady(g, pi, p.leader) ? [...p.hand, p.leader] : p.hand) {
@@ -1998,6 +1993,8 @@ function acts78(g, pi) {
       const u = v => v / (cs + 0.5);
       if (a[0] === 'Guard') {
         if (!x.fl.guard) add(u((o.pd.length ? 11 : 2) + (p.host < p.hmax - 9 ? 6 : 0) + (n === 'Subcapsular sinus macrophage' && !x.fl.relay ? 8 : 0)), {k: 'a', x: X, ai, t: null, gd: 1});
+      } else if (a[0] === 'Mature') {
+        if (canMature(p)) add(u(16), {k: 'a', x: X, ai, t: null});
       } else if (n === 'Tissue γδ T cell' && ai === 1) add(u(o.host <= 20 ? 500 : 6), {k: 'a', x: X, ai, t: 'host'});
       else if (n === 'Germinal center B cell') {
         if (findDeck(p, y => y.tags.has('B cell') || y.cat === 'Antibody / complement') >= 0) add(u(14), {k: 'a', x: X, ai, t: null});
@@ -2024,7 +2021,7 @@ function acts78(g, pi) {
     const X = ref78(g, x), gd = o.im.filter(y => y.fl.guard), u = v => v / (a0[1] + 0.5);
     if (!gd.length && (!x.fl.p2 || hostOpen(g, pi))) add(u(dm * 0.8 + (o.host <= dm ? 900 : 0)), {k: 'p', x: X, t: 'host'});
     for (const t of gd.length ? gd : o.im.filter(y => !y.fl.inert)) {
-      const d = calc(g, pi, t, dm, x.c.tags, 'Pathogen');
+      const d = calc(g, pi, t, dm + plasM(x, t), x.c.tags, 'Pathogen');
       if (d > 0) add(u(scoreHit(t, d)), {k: 'p', x: X, t: ref78(g, t)});
     }
   }
@@ -2074,11 +2071,15 @@ function reply78(g, pi, s, lv, blind) {
   const w = c.over ? val78(c, pi, s, lv) : (beginTurn(c, pi), val78(c, pi, s, lv));
   return w > 4000 ? 600 : w < -4000 ? -900 : w;
 }
+const ok78 = (g, a) => {
+  const id = r => { const y = Array.isArray(r) && typeof r[1] === 'string' ? at78(g, r) : null; return y ? y.c.id : ''; };
+  return a.w === undefined || a.w === id(a.x) + '>' + id(a.t);
+};
 function aiThink78(g0, pi, level, mem) {
   const lv = AI78[level] || AI78.postdoc, s = STY78[mem.style] || STY78.hunter;
   if (mem.t !== g0.t) { mem.t = g0.t; mem.plan = null; mem.blind = {}; mem.n = 0; }
   if (++mem.n > 40) return null;
-  if (mem.plan && mem.plan.length && mem.sig === sig78(g0)) {
+  if (mem.plan && mem.plan.length && mem.sig === sig78(g0) && ok78(g0, mem.plan[0].a)) {
     const nx = mem.plan.shift();
     mem.sig = nx.after;
     mem.hard = 0;

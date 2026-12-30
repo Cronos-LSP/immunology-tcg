@@ -138,7 +138,7 @@ const DMETA = {
     c: '#3BA7C9',
     lin: 'N',
     s: 'Type 2',
-    tag: 'IgE marks the target, then eosinophils strike. IgA heals your Host. Leader: Tissue ILC2, which evolves from an ILC2.',
+    tag: 'IgE marks the target, then eosinophils strike. IgA heals your Host. Leader: Tfh13 cell, which evolves from a CD4 cell.',
     sig: ['ILC2', 'Th2 cell', 'Eosinophil'],
     sci: true
   },
@@ -204,7 +204,7 @@ const DMETA = {
     split: true,
     lin: 'T',
     s: 'Damage over time',
-    tag: 'Th17 cells spread Inflammation, G-CSF calls the Neutrophils. Leader: Neutrophil swarm.',
+    tag: 'Th17 cells spread Inflammation, G-CSF calls the Neutrophils. Leader: Tfh13 cell.',
     sig: ['Th17 cell', 'G-CSF', 'Neutrophil']
   },
   'B/Th2/Tfh': {
@@ -349,6 +349,32 @@ const pickBtn = (kind, cur, side) => {
     '<button class="dish-btn" data-pick="' + kind + '" data-side="' + SIDEK(side) + '" aria-pressed="' + on + '" style="--c:' + col + '" aria-label="' + nm + '"><span class="dsh"><i></i><i></i><i></i></span><span class="dish-name">' + nm + '</span></button>'
   );
 };
+// v79: change or delete a deck made by the player (first click on Delete asks, second click deletes)
+function editMyDeck(n) {
+  BD = {name: n, counts: Object.assign({}, loadDecks()[n] || {}), leader: dleaders()[n] || ''};
+  openBuilder();
+}
+function askDel(b) {
+  if (b.dataset.sure) return true;
+  b.dataset.sure = 1;
+  b.dataset.was = b.textContent;
+  b.textContent = typeof FRL === 'function' && FRL() ? 'Sûr ?' : 'Sure?';
+  setTimeout(() => {
+    if (b.isConnected) (b.textContent = b.dataset.was), delete b.dataset.sure;
+  }, 3500);
+  return false;
+}
+function deleteMyDeck(n) {
+  const d = loadDecks(), k = 'My deck: ' + n;
+  delete d[n];
+  setDLeader(n, '');
+  saveDecks(d);
+  for (const s of ['you', 'ai'])
+    if (CFG[s] === k) {
+      CFG[s] = 'T Th1/CD8';
+      QS[s] = false;
+    }
+}
 function deckPicker(kind, side) {
   if (document.querySelector('.dpick')) return;
   side = SIDEK(side);
@@ -394,12 +420,25 @@ function deckPicker(kind, side) {
           (d.off ? '<span class="dplk">' + lock + '</span>' : '') +
           '</span><b>' + esc(d.name) + '</b><small>' + esc(d.off && d.note ? d.note : d.sub) + '</small></button>'
       )
+      .map((h, i) => (kind === 'mine' ? '<div class="dpw">' + h + '<div class="dpa"><button type="button" data-pedit="' + esc(cards[i].name) + '">' + (fr ? 'Modifier' : 'Edit') + '</button><button type="button" class="del" data-pdel="' + esc(cards[i].name) + '">' + (fr ? 'Supprimer' : 'Delete') + '</button></div></div>' : h))
       .join('') +
     build +
     (cards.length || build ? '' : '<p class="dpe">' + (fr ? 'Aucun deck enregistré.' : 'No saved deck yet.') + '</p>') +
     '</div><button class="btn-outline dpx" type="button">' + (fr ? 'Fermer' : 'Close') + '</button></div>';
   document.body.appendChild(o);
   o.addEventListener('click', e => {
+    const ed = e.target.closest('[data-pedit]'), dl = e.target.closest('[data-pdel]');
+    if (ed) {
+      o.remove();
+      return editMyDeck(ed.dataset.pedit);
+    }
+    if (dl) {
+      if (!askDel(dl)) return;
+      deleteMyDeck(dl.dataset.pdel);
+      o.remove();
+      buildMenu();
+      return deckPicker(kind, side);
+    }
     if (e.target.closest('[data-pbuild]')) {
       o.remove();
       $('openbuilder').click();
@@ -535,7 +574,7 @@ const HOWTO = [
     n: ['Your turn', 'Votre tour'],
     c: '#5CC8F0',
     li: [
-      ['Your Pathogen or Disease attacks the enemy Host for free, you draw 1 card (then up to 3 cards if you hold fewer) and gain AP: 3 on your first 2 turns, 4 on turns 3-4, 5 on turns 5-6, then 6. Unspent AP is kept, up to 8. Hand limit 10: with a full hand you do not draw.', 'Votre pathogène ou maladie attaque gratuitement l’hôte adverse, vous piochez 1 carte (puis jusqu’à 3 cartes si vous en avez moins) et gagnez des PA : 3 à vos 2 premiers tours, 4 aux tours 3-4, 5 aux tours 5-6, puis 6. Les PA non dépensés sont gardés, jusqu’à 8. Limite de main 10 : main pleine, vous ne piochez pas.'],
+      ['Your Pathogen or Disease attacks the enemy Host for free, you draw 2 cards and gain AP: 3 on your first 2 turns, 4 on turns 3-4, 5 on turns 5-6, then 6. Unspent AP is kept, up to 8. Hand limit 10: with a full hand you do not draw.', 'Votre pathogène ou maladie attaque gratuitement l’hôte adverse, vous piochez 2 cartes et gagnez des PA : 3 à vos 2 premiers tours, 4 aux tours 3-4, 5 aux tours 5-6, puis 6. Les PA non dépensés sont gardés, jusqu’à 8. Limite de main 10 : main pleine, vous ne piochez pas.'],
       ['The second player gets +1 card and +1 AP on their first turn. Before the first turn, each player may replace up to 3 cards of their hand, once.', 'Le second joueur reçoit +1 carte et +1 PA à son premier tour. Avant le premier tour, chacun peut remplacer une fois jusqu’à 3 cartes de sa main.']
     ]
   },
@@ -628,7 +667,7 @@ function vDecks() {
   const row = (key, name, sub, ldr, c, play, edit) =>
     '<div class="drow" style="--c:' + c + '">' + (ldr && leaderURL(ldr) ? '<img alt="" src="' + leaderURL(ldr) + '">' : '<i class="dnol"></i>') +
     '<div class="dtx"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></div>' +
-    (edit ? '<button class="pill" data-editdeck="' + esc(edit) + '">' + L2('Edit', 'Modifier') + '</button>' : '<button class="pill" data-vdeck="' + esc(key) + '" data-side="youdeck">' + L2('Deck list', 'Liste') + '</button>') +
+    (edit ? '<button class="pill" data-editdeck="' + esc(edit) + '">' + L2('Edit', 'Modifier') + '</button><button class="pill pdel" data-deldeck="' + esc(edit) + '">' + L2('Delete', 'Supprimer') + '</button>' : '<button class="pill" data-vdeck="' + esc(key) + '" data-side="youdeck">' + L2('Deck list', 'Liste') + '</button>') +
     (play ? '<button class="pill pgo" data-playdeck="' + esc(key) + '">' + L2('Play', 'Jouer') + '</button>' : '') + '</div>';
   return (
     '<h1>' + L2('Decks', 'Decks') + '</h1>' +
@@ -949,6 +988,13 @@ document.addEventListener('click', e => {
   if ((b = t.closest('[data-c24jump]'))) {
     const sp = Q$('#menu .c24spec');
     if (sp) sp.scrollIntoView({behavior: FX.speed() && !FX.isRM() ? 'smooth' : 'auto', block: 'start'});
+    return;
+  }
+  if ((b = t.closest('[data-deldeck]'))) {
+    if (askDel(b)) {
+      deleteMyDeck(b.dataset.deldeck);
+      buildHome();
+    }
     return;
   }
   if ((b = t.closest('[data-editdeck]'))) {
@@ -2497,7 +2543,7 @@ const MOVIES = {
         4500,
         2000,
         'A helper T cell gives the signal.',
-        'In the game: keep a B cell, the first antibody each turn is free'
+        'In the game: a Plasma cell makes the first antibody each turn cheaper'
       ],
       [
         6600,
@@ -2612,7 +2658,7 @@ const MOVIES = {
         7400,
         2500,
         'Perforin and granzymes.',
-        'In the game: Missing self, +20 against Virus and Cancer cards'
+        'In the game: Missing self, +20 against Pathogens and Diseases'
       ],
       [10100, 1900, 'Fast, but fragile. Win before the enemy is ready.']
     ]
@@ -4978,7 +5024,7 @@ const FR_TUT = {
   },
   "Type 2 lungs": {
     title: "Défendre les voies aériennes",
-    text: "Posez une IgE sur la cible : le macrophage sous-capsulaire en trouve une à sa première Garde. Les éosinophiles frappent alors beaucoup plus fort. L'IgA sur une carte ennemie soigne votre hôte de 10 par tour, 20 avec une Th2. Une Th2 rend les IgE et les éosinophiles moins chers, et nourrit l'asthme allergique. Leader : ILC2 tissulaire. Faites-y évoluer une ILC2. Les pathogènes coûtent des cartes à jouer : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2, BSL 4 en coûte 3."
+    text: "Posez une IgE sur la cible : le macrophage sous-capsulaire en trouve une à sa première Garde. Les éosinophiles frappent alors beaucoup plus fort. L'IgA sur une carte ennemie soigne votre hôte de 10 par tour, 20 avec une Th2. Une Th2 rend les IgE et les éosinophiles moins chers, et nourrit l'asthme allergique. Leader : cellule Tfh13. Faites-y évoluer une CD4 naïve ou une Th2 : vos autres cellules CD4 frappent +30. Les pathogènes coûtent des cartes à jouer : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2, BSL 4 en coûte 3."
   },
   "NET kidney": {
     title: "Piéger et déchirer",
@@ -5010,11 +5056,11 @@ const FR_TUT = {
   },
   'Myeloid tank': {
     title: "Le mur qui s'embrase",
-    text: "Durez plus longtemps, puis embrasez. Posez 2 cellules myéloïdes bon marché par tour et gardez une Garde active (Kupffer, alvéolaire, macrophage). La formation de granulome soigne vos Gardes de 20 et leur fait subir 20 dégâts de moins pendant un tour ; la libération de DAMP pose de l'inflammation sur une carte adverse, ou inflige 20 si elle est déjà enflammée ; TNF et M1 propagent l'inflammation. L'athérosclérose grandit à chaque tour et la polyarthrite rhumatoïde propage l'inflammation. Les pathogènes coûtent des cartes : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2. Leader : faites évoluer un macrophage M1 en cellule géante multinucléée ; vos Gardes se soignent de 10 chaque tour et leurs attaques posent de l'inflammation."
+    text: "Durez plus longtemps, puis embrasez. Posez 2 cellules myéloïdes bon marché par tour et gardez une Garde active (Kupffer, alvéolaire, macrophage). La formation de granulome soigne vos Gardes de 20 et leur fait subir 20 dégâts de moins pendant un tour ; la libération de DAMP pose 2 charges d'inflammation sur une carte adverse ; TNF et M1 propagent l'inflammation. L'athérosclérose grandit à chaque tour et la polyarthrite rhumatoïde propage l'inflammation. Les pathogènes coûtent des cartes : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2. Leader : faites évoluer un macrophage M1 en cellule géante multinucléée ; vos Gardes se soignent de 10 chaque tour et leurs attaques posent de l'inflammation."
   },
   'T Th17/inflammation': {
     title: 'Marquer, puis essaimer',
-    text: "Posez de l'inflammation sur les cellules adverses (Th17, IL-1β, polyarthrite rhumatoïde, psoriasis), puis les neutrophiles frappent les cibles enflammées pour +20. Le G-CSF amène les neutrophiles, et l'IL-17 inflige 40 dégâts à une bactérie ou à un champignon. La sclérose en plaques soigne 20 PV à chaque tour : elle reste longtemps en jeu. Leader : essaim de neutrophiles. Faites-y évoluer un neutrophile ou un monocyte inflammatoire. Les pathogènes coûtent des cartes à jouer : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2, BSL 4 en coûte 3."
+    text: "Posez de l'inflammation sur les cellules adverses (Th17, IL-1β, polyarthrite rhumatoïde, psoriasis), puis les neutrophiles frappent les cibles enflammées pour +20. Le G-CSF amène les neutrophiles, et l'IL-17 donne +20 à vos Th17 et neutrophiles pendant un tour. La sclérose en plaques soigne 20 PV à chaque tour : elle reste longtemps en jeu. Leader : cellule Tfh13. Faites-y évoluer une CD4 naïve ou une Th17 : vos autres cellules CD4 frappent +30. Les pathogènes coûtent des cartes à jouer : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2, BSL 4 en coûte 3."
   },
   'B/Th2/Tfh': {
     title: "L'usine à anticorps",
@@ -5026,10 +5072,13 @@ const FR_TUT = {
   },
   'T Th1/CD8': {
     title: 'Amorcer, licencier, épuiser',
-    text: "Préparer, puis frapper fort. Jouez d'abord vos cellules T naïves gratuites et vos cellules dendritiques immatures ; faites évoluer une DC mature et jouez Présentation croisée pour donner la licence à vos cellules CD8 (+20 dégâts et +20 PV, et vous piochez une carte). Une Th1 sur le plateau donne Tueur en série : une cellule CD8 qui détruit une carte peut attaquer encore. IL-2 fait évoluer gratuitement une de vos cellules de niveau 1 en niveau 2 et Anti-CD28 permet à une cellule T qui a déjà attaqué de frapper une seconde fois. Le diabète de type 1 frappe plus fort avec chaque cellule CD8, et l'hépatite virale chronique affaiblit la cellule ennemie la plus forte à chaque tour. Les pathogènes coûtent des cartes : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2. Leader : faites évoluer une DC mature en cDC1 ; chaque lymphocyte CD8 que vous posez est licencié aussitôt."
+    text: "Préparer, puis frapper fort. Jouez d'abord vos cellules T naïves gratuites et vos cellules dendritiques immatures ; utilisez Maturation sur une DC immature pour en faire une DC mature, et jouez Présentation croisée pour donner la licence à vos cellules CD8 (+20 dégâts et +20 PV, et vous piochez une carte). Une Th1 sur le plateau donne Tueur en série : une cellule CD8 qui détruit une carte peut attaquer encore. IL-2 fait évoluer gratuitement une de vos cellules de niveau 1 en niveau 2 et Anti-CD28 permet à une cellule T qui a déjà attaqué de frapper une seconde fois. Le diabète de type 1 frappe plus fort avec chaque cellule CD8, et l'hépatite virale chronique affaiblit la cellule ennemie la plus forte à chaque tour. Les pathogènes coûtent des cartes : BSL 1 est gratuit, BSL 2 coûte 1 défausse, BSL 3 en coûte 2. Leader : faites évoluer une DC mature en cDC1 ; chaque lymphocyte CD8 que vous posez est licencié aussitôt."
   }
 };
 // v49g: French for the Immunopedia concept pages and page labels, the card-page game lines, the roguelike start page and the music descriptions
+// v79 card balance patch
+Object.assign(FR_D, {"IgE marks the target, then eosinophils strike. IgA heals your Host. Leader: Tfh13 cell, which evolves from a CD4 cell.": "L'IgE marque la cible, puis les éosinophiles frappent. L'IgA soigne votre hôte. Leader : cellule Tfh13, qui évolue depuis une cellule CD4.", "Th17 cells spread Inflammation, G-CSF calls the Neutrophils. Leader: Tfh13 cell.": "Les cellules Th17 propagent l'inflammation, le G-CSF appelle les neutrophiles. Leader : cellule Tfh13.", "Tfh13 cell": "Cellule Tfh13", "IL-13 burst": "Salve d'IL-13", "Sensitization": "Sensibilisation", "Your cells deal +20 to targets with Inflammation or one of your antibodies.": "Vos cellules infligent +20 aux cibles qui ont de l'inflammation ou l'un de vos anticorps.", "Your other CD4 cells deal +30 damage.": "Vos autres cellules CD4 infligent +30 dégâts."});
+Object.assign(FR_D, {"Your Th17 cells and Neutrophils deal +20 this turn": "Vos cellules Th17 et neutrophiles infligent +20 ce tour", "Your B cells get +20 HP for the rest of the game": "Vos cellules B gagnent +20 PV pour le reste de la partie", "Needs a B cell on your board.": "Il faut une cellule B sur votre plateau.", "Take a Tier 2 Myeloid cell from your deck": "Prenez une cellule myéloïde de palier 2 dans votre deck", "2 Inflammation stacks on an enemy card": "2 charges d'inflammation sur une carte ennemie", "Mature": "Maturation", "Paralysed": "Paralysée", "CD4 depletion": "Déplétion en CD4", "Viral surge": "Poussée virale", "Antibody burst": "Salve d'anticorps", "Danger signal": "Signal de danger", "Survival factor": "Facteur de survie", "Neutrophil call": "Appel des neutrophiles", "Blood stage": "Phase sanguine", "Paralysis": "Paralysie", "your Host is at or below half HP": "votre hôte est à la moitié de ses PV ou moins", "a Mature dendritic cell and a Tier 2 T cell are on your board": "une cellule dendritique mature et une cellule T de palier 2 sont sur votre plateau", "your Host has lost 60 HP or more": "votre hôte a perdu 60 PV ou plus", "an enemy Pathogen or Disease was destroyed this game": "un pathogène ou une maladie ennemie a été détruit pendant la partie", "Find": "Trouver", "When played, take a Tier 2 B cell from your deck.": "À la pose, prenez une cellule B de palier 2 dans votre deck.", "Inflammatory attack": "Attaque inflammatoire", "Its attack applies one Inflammation stack to the target.": "Son attaque applique une charge d'inflammation à la cible.", "Repair": "Réparation", "When it attacks, heal one of your immune cards 20.": "Quand elle attaque, soignez 20 PV à l'une de vos cartes immunitaires.", "Interferon alarm": "Alarme interféron", "Your NK and innate lymphoid cells deal +10 damage while it is on the board.": "Vos cellules NK et lymphoïdes innées infligent +10 dégâts tant qu'elle est sur le plateau.", "Rapid helper": "Auxiliaire rapide", "Your T cells and B cells deal +20 damage while it is on the board.": "Vos cellules T et B infligent +20 dégâts tant qu'elle est sur le plateau.", "When played, take an antibody from your deck.": "À la pose, prenez un anticorps dans votre deck.", "Grow": "Croissance", "+10 damage at the start of each of your turns, up to +60.": "+10 dégâts au début de chacun de vos tours, jusqu'à +60.", "Secretion": "Sécrétion", "The first antibody or Complement card you play each turn costs 1 less AP.": "Le premier anticorps ou la première carte Complément de chaque tour coûte 1 PA de moins.", "Feedback": "Rétroaction", "+30 damage for each antibody or Complement card on its target.": "+30 dégâts par anticorps ou carte Complément sur sa cible.", "Clonal selection": "Sélection clonale", "Your other B cells deal +20 damage while it is on the board.": "Vos autres cellules B infligent +20 dégâts tant qu'elle est sur le plateau.", "Missing self": "Soi manquant", "Its attack deals +20 to Pathogens and Diseases.": "Son attaque inflige +20 aux Pathogènes et aux Maladies.", "The cell it attacks cannot attack or Guard next turn. Not twice in a row.": "La cellule attaquée ne peut ni attaquer ni utiliser Garde à son prochain tour. Pas deux fois de suite.", "Cytokine producer": "Productrice de cytokines", "Your Phagocytes and CD8 cells deal +30 damage while it is on the board.": "Vos phagocytes et cellules CD8 infligent +30 dégâts tant qu'elle est sur le plateau.", "Leader aura": "Aura de leader", "Antibodies and Complement cards cost 1 less AP (min. 0). The MAC needs nothing attached to its target.": "Les anticorps et cartes Complément coûtent 1 PA de moins (min. 0). Le CAM n'a besoin d'aucune carte sur sa cible.", "Your Tier 1 Myeloid cells can attack the turn they are played and deal +10 damage.": "Vos cellules myéloïdes de palier 1 peuvent attaquer le tour où elles sont jouées et infligent +10 dégâts.", "Take a Tier 2 Myeloid cell from your deck.": "Prenez une cellule myéloïde de palier 2 dans votre deck.", "Your Th17 cells and Neutrophils deal +20 damage this turn.": "Vos cellules Th17 et vos neutrophiles infligent +20 dégâts ce tour.", "Apply 2 Inflammation stacks to an enemy card.": "Appliquez 2 charges d'inflammation à une carte ennemie.", "Recruit": "Recruter", "Play a Neutrophil from your deck for free.": "Jouez gratuitement un neutrophile de votre deck.", "Your B cells on the board get +20 HP for the rest of the game.": "Vos cellules B en jeu gagnent +20 PV pour le reste de la partie.", "Th2 amplification": "Amplification Th2", "Its attacks deal +20 damage for each Th2 cell on your board.": "Ses attaques infligent +20 dégâts par cellule Th2 de votre plateau.", "Cell lysis": "Lyse cellulaire", "When destroyed, 30 damage to one enemy cell.": "Quand il est détruit, 30 dégâts à une cellule ennemie.", "Its attacks deal +10 damage to Myeloid cells.": "Ses attaques infligent +10 dégâts aux cellules myéloïdes.", "Autoreactive CD8": "CD8 autoréactifs", "Its attacks deal +10 for each CD8 cell on your board (+30 at most).": "Ses attaques infligent +10 par cellule CD8 de votre plateau (+30 au maximum).", "Reservoir": "Réservoir", "The first time it is destroyed, it returns to your hand.": "La première fois qu'il est détruit, il revient dans votre main."});
 Object.assign(FR_D, {
  "Concept - defence": "Concept - défense",
  "Concept - status": "Concept - statut",
@@ -5057,10 +5106,10 @@ Object.assign(FR_D, {
  "Neutralization is not a separate rule in the game. Antibodies mark a pathogen so that other cards hit it harder, or they ride on one of your own B cells (+20 damage and +20 HP).": "La neutralisation n'est pas une règle à part dans le jeu. Les anticorps marquent un pathogène pour que d'autres cartes le frappent plus fort, ou ils renforcent une de vos propres cellules B (+20 dégâts et +20 PV).",
  "A coated pathogen does less harm even before it is destroyed.": "Un pathogène recouvert fait moins de mal, même avant d'être détruit.",
  "B cells that meet their antigen and receive T cell help become plasma cells, which release large amounts of antibody for days to years. Antibodies mark targets for phagocytes, NK cells and complement.": "Les cellules B qui rencontrent leur antigène et reçoivent l'aide des cellules T deviennent des plasmocytes, qui libèrent de grandes quantités d'anticorps pendant des jours ou des années. Les anticorps marquent les cibles pour les phagocytes, les cellules NK et le complément.",
- "An antibody has two modes. Attach it to an enemy card: while you control a B cell, it deals 10 damage to that card at the start of each of your turns, and some antibodies make other cards hit it harder. Or attach it to your own B cell: +20 damage and +20 HP (at most 2 per B cell). A Plasma cell adds 30 damage per attached card at the start of your turn.": "Un anticorps a deux modes. Attachez-le à une carte ennemie : tant que vous contrôlez une cellule B, il lui inflige 10 dégâts au début de chacun de vos tours, et certains anticorps font que d'autres cartes la frappent plus fort. Ou attachez-le à votre propre cellule B : +20 dégâts et +20 PV (2 au plus par cellule B). Un plasmocyte ajoute 30 dégâts par carte attachée au début de votre tour.",
+ "An antibody has two modes. Attach it to an enemy card: while you control a B cell, it deals 10 damage to that card at the start of each of your turns, and some antibodies make other cards hit it harder. Or attach it to your own B cell: +20 damage and +20 HP (at most 2 per B cell). A Plasma cell's attack deals 30 damage for each card attached to its target.": "Un anticorps a deux modes. Attachez-le à une carte ennemie : tant que vous contrôlez une cellule B, il lui inflige 10 dégâts au début de chacun de vos tours, et certains anticorps font que d'autres cartes la frappent plus fort. Ou attachez-le à votre propre cellule B : +20 dégâts et +20 PV (2 au plus par cellule B). L'attaque d'un plasmocyte inflige 30 dégâts par carte attachée à sa cible.",
  "Antibodies keep working after they are released, so their damage repeats every turn while the B cell line is alive.": "Les anticorps continuent d'agir après leur libération : leurs dégâts reviennent chaque tour tant que la lignée B est en vie.",
  "In germinal centres, B cells mutate their antibody genes and the ones that bind the antigen best are selected with the help of Tfh cells. Over a response the antibodies bind more and more tightly.": "Dans les centres germinatifs, les cellules B font muter leurs gènes d'anticorps, et celles qui fixent le mieux l'antigène sont sélectionnées avec l'aide des cellules Tfh. Au fil d'une réponse, les anticorps se lient de plus en plus fort.",
- "B-1 cell and Memory B cell grow stronger each turn they stay on the board: +10 damage at the start of each of your turns, up to +30 for the B-1 cell and +60 for the Memory B cell. The Germinal center B cell gives your other B cells +10, and Somatic hypermutation boost adds +20 to one B cell for the rest of the game.": "La cellule B-1 et la cellule B mémoire se renforcent à chaque tour passé sur le plateau : +10 dégâts au début de chacun de vos tours, jusqu'à +30 pour la cellule B-1 et +60 pour la cellule B mémoire. La cellule B du centre germinatif donne +10 à vos autres cellules B, et le boost d'hypermutation somatique ajoute +20 à une cellule B pour le reste de la partie.",
+ "B-1 cell and Memory B cell grow stronger each turn they stay on the board: +10 damage at the start of each of your turns, up to +30 for the B-1 cell and +60 for the Memory B cell. The Germinal center B cell gives your other B cells +20, and Somatic hypermutation boost adds +20 to one B cell for the rest of the game.": "La cellule B-1 et la cellule B mémoire se renforcent à chaque tour passé sur le plateau : +10 dégâts au début de chacun de vos tours, jusqu'à +30 pour la cellule B-1 et +60 pour la cellule B mémoire. La cellule B du centre germinatif donne +20 à vos autres cellules B, et le boost d'hypermutation somatique ajoute +20 à une cellule B pour le reste de la partie.",
  "A response that improves with time. Note: this is a game simplification, because real B-1 cells mostly make 'natural' antibodies with few mutations.": "Une réponse qui s'améliore avec le temps. Note : c'est une simplification du jeu, car les vraies cellules B-1 produisent surtout des anticorps « naturels » peu mutés.",
  "Many diseases are driven by the immune system itself. Chronic infections and tumours exhaust CD8 T cells, inflammatory diseases flare when macrophages, monocytes and neutrophils pile up, and antibody-driven diseases depend on B cells.": "Beaucoup de maladies sont causées par le système immunitaire lui-même. Les infections chroniques et les tumeurs épuisent les cellules T CD8, les maladies inflammatoires s'embrasent quand macrophages, monocytes et neutrophiles s'accumulent, et les maladies à anticorps dépendent des cellules B.",
  "Each Disease has one effect, and many of them use your own cells: Type 1 diabetes hits harder with each CD8 cell, Rheumatoid arthritis needs a myeloid cell to spread Inflammation, and Atherosclerosis grows every turn.": "Chaque maladie a un seul effet, et beaucoup se servent de vos propres cellules : le diabète de type 1 frappe plus fort avec chaque cellule CD8, la polyarthrite rhumatoïde a besoin d'une cellule myéloïde pour propager l'inflammation, et l'athérosclérose grandit à chaque tour.",
@@ -5385,6 +5434,7 @@ const FR_LOG = [
   [/^Relapsing-remitting MS heals (.+)'s Host by (\d+)\.$/, (o, n) => "La SEP rémittente soigne l'hôte de " + o + ' de ' + n + '.'],
   [/^SARS-CoV-2: the next Molecule of (.+) has no effect\.$/, o => 'SARS-CoV-2 : la prochaine Molécule de ' + o + " n'aura aucun effet."],
   [/^Lupus neutrophil loses 10 HP\.$/, () => 'Le neutrophile lupique perd 10 PV.'],
+  [/^Paralysis: (.+) cannot attack or Guard next turn\.$/, c => 'Paralysie : ' + c + ' ne peut ni attaquer ni utiliser Garde à son prochain tour.'],
   [/^Yersinia pestis: (.+) is stunned and cannot attack on its next turn\.$/, c => 'Yersinia pestis : ' + c + ' ne peut ni attaquer ni utiliser Garde à son prochain tour.'],
   [/^Seed and soil hits (.+)'s Host for (\d+)\.$/, (o, n) => "Graine et sol inflige " + n + " à l'hôte de " + o + '.'],
   [/^Anaemia: (.+) has 1 AP less next turn\.$/, o => 'Anémie : ' + o + ' a 1 PA de moins au prochain tour.'],
@@ -18986,7 +19036,7 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
     } else if (me.im.includes(x)) {
       if (!ready(G, x) || x.fl.att === G.t || SELF(x)) return null;
       x.c.atks.forEach((a, ai) => {
-        if (a[0] === 'Guard') return;
+        if (a[0] === 'Guard' || a[0] === 'Mature') return;
         const cs = atkCost(G, ME, x, ai);
         if (cs > me.ap) return;
         opts.push({ai, kind: 'atk', name: a[0], cost: cs, gd: x.c.name === 'Tissue γδ T cell' && ai === 1});
@@ -19405,7 +19455,7 @@ function dmgNow59(x) {
   if (isPD(c)) return c.atks[1] ? c.atks[1][2] + (G ? fuelBonus(G, x.owner, x) : 0) : c.atks[0][2];
   let best = 0;
   c.atks.forEach((a, i) => {
-    if (a[0] === 'Guard' || !a[2]) return;
+    if (a[0] === 'Guard' || a[0] === 'Mature' || (!a[2] && c.name !== 'Plasma cell')) return;
     let d = a[2];
     try { d = atkDmg(G, x.owner, x, {c: {name: '', cat: 'Cell', tier: 1, lin: '', tags: new Set(), weak: [], resist: []}, att: [], ab: [], fl: {}, hp: 999, owner: 1 - x.owner}, i); } catch (e) { d = a[2]; }
     if (d > best) best = d;

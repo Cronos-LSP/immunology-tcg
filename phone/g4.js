@@ -205,15 +205,6 @@ function handModes0(g, pi, card) {
             return k >= 0 ? Math.max(4, cellPower(p.deck[k]) - cellPower(t.c) * (t.hp / Math.max(1, t.c.hp))) * 1.3 : 0;
           }
         );
-        mode(
-          'Choose a card: it heals 40',
-          'own',
-          t => t.hp < t.c.hp - 10,
-          t => {
-            t.hp = healTo(t, 40);
-          },
-          t => Math.min(14, (t.c.hp - t.hp) / 3)
-        );
         break;
       }
       case 'IFN-g':
@@ -231,7 +222,7 @@ function handModes0(g, pi, card) {
               t => 14,
               {multi: 2}
             );
-          else if (nI === 1)
+          else
             mode(
               'Choose a Phagocyte or T cell: +20 this turn',
               'own',
@@ -242,7 +233,6 @@ function handModes0(g, pi, card) {
               t => 14
             );
         }
-        dmg('30 damage to a Virus', 30, t => t.c.tags.has('Virus'), true);
         break;
       case 'TNF':
         mode(
@@ -759,7 +749,7 @@ function handModes0(g, pi, card) {
           null,
           null,
           () => {
-            o.decoy = 1e6; // v76: until it is used
+            o.decoy = g.t + 4; // v83: the 2 next turns of the opponent (g.t+1 and g.t+3)
             EV(g, {t: 'lab', pi: 1 - pi, txt: 'Decoy receptor'});
             L(g, `Decoy receptors wait for ${nm(g, 1 - pi)}'s next Molecule card.`);
           },

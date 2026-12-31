@@ -854,7 +854,7 @@ function pdPlay72(g, pi, c) {
   if (n === 'Staphylococcus aureus') hit72(g, pi, F.slice().sort((a, b) => a.hp - b.hp)[0], 30, 'Leukocidin');
   else if (n === 'Candida albicans') for (const t of F) hit72(g, pi, t, 10, 'Hyphae');
   else if (n === 'SARS-CoV-2') {
-    o.decoy = 1e6; // v76: until it is used
+    o.decoy = g.t + 4; // v83: the 2 next turns of the opponent
     say72(g, 1 - pi, 'Next Molecule: no effect');
     L(g, `${n}: the next Molecule of ${nm(g, 1 - pi)} has no effect.`);
   } else if (n === 'Measles virus') {
@@ -918,10 +918,7 @@ function cell72(g, pi, x) {
     if (p.host > h) say72(g, pi, 'Host +' + (p.host - h));
     L(g, `${n} heals the Host ${k}.`);
   };
-  if (n === 'ILC1') {
-    p.tb.phag10 = (p.tb.phag10 || 0) + 10;
-    p.tb.cd872 = (p.tb.cd872 || 0) + 10;
-  } else if (n === 'ILC3') heal(10);
+  if (n === 'ILC3') heal(10);
   else if (n === 'Alveolar macrophage') heal(20);
   else if (n === 'Naive Treg') p.calm = 10;
   else if (n === 'NKT cell') {
@@ -1283,10 +1280,8 @@ function atkExtra(g, pi, x, t) {
       ex += 20;
       ign = true;
     }
-    ex += tb.phag10 || 0;
   }
   if (tg.has('CD8') && !tg.has('Phagocyte') && (LIC ? x.fl.lic : on.has('Th1 cell'))) ex += 20;
-  if (tb.cd872 && tg.has('CD8') && !tg.has('Phagocyte')) ex += tb.cd872; // v72 ILC1
   if (tg.has('T cell') && !tg.has('Th1') && !tg.has('Phagocyte') && x.fl.ifng === g.t) {
     ex += 20; // IFN-g: any T cell, not only Th1
     ign = true;
@@ -1332,6 +1327,7 @@ function atkExtra(g, pi, x, t) {
   if (n === 'Eosinophil' && ia.has('IgE')) ex += 20;
   if (n === 'Adaptive NK cell' && ia.has('IgG')) ex += 30;
   if ((n === 'NK cell' || n === 'Activated NK cell') && isPD(t.c)) ex += 20;
+  if (on.has('ILC1') && (tg.has('Phagocyte') || tg.has('CD8'))) ex += 10; // v83 aura
   if (on.has('CD56bright NK cell') && (tg.has('Phagocyte') || tg.has('CD8'))) ex += 30; // v79 auras: one copy counts
   if (on.has('Plasmacytoid DC') && c.lin.includes('Innate lymphoid')) ex += 10;
   if ((n === 'Tissue-resident CD8 T cell' || n === 'CD103⁺ sentinel TRM') && t.c.tags.has('Virus')) ex += 20;

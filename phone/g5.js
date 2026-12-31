@@ -19,7 +19,7 @@
  },
  "NK / innate lymphoid": {
   "title": "First strike",
-  "text": "Flood the board with innate cells on turns 1 and 2 (Gamma-delta T cells are Rapid: they do not count in the 2 new cells per turn). IL-12 brings an NK cell for free, ILC1 adds +10 for a turn, and Perforin finishes a damaged target. Keep a Kupffer cell on Guard. Leader: Tissue γδ T cell. Evolve a Gamma-delta T cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Flood the board with innate cells on turns 1 and 2 (Gamma-delta T cells are Rapid: they do not count in the 2 new cells per turn). IL-12 brings an NK cell for free, ILC1 gives your Phagocytes and CD8 cells +10 while it is on the board, and Perforin finishes a damaged target. Keep a Kupffer cell on Guard. Leader: Tissue γδ T cell. Evolve a Gamma-delta T cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "T resident memory": {
   "title": "Stay, guard, strike",
@@ -245,7 +245,7 @@ const TUTORIALS = {
  },
  "NK / innate lymphoid": {
   "title": "First strike",
-  "text": "Flood the board with innate cells on turns 1 and 2 (Gamma-delta T cells are Rapid: they do not count in the 2 new cells per turn). IL-12 brings an NK cell for free, ILC1 adds +10 for a turn, and Perforin finishes a damaged target. Keep a Kupffer cell on Guard. Leader: Tissue γδ T cell. Evolve a Gamma-delta T cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Flood the board with innate cells on turns 1 and 2 (Gamma-delta T cells are Rapid: they do not count in the 2 new cells per turn). IL-12 brings an NK cell for free, ILC1 gives your Phagocytes and CD8 cells +10 while it is on the board, and Perforin finishes a damaged target. Keep a Kupffer cell on Guard. Leader: Tissue γδ T cell. Evolve a Gamma-delta T cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "T resident memory": {
   "title": "Stay, guard, strike",
@@ -2584,15 +2584,15 @@ $('mullgo').onclick = () => finishMull(true);
 $('mullkeep').onclick = () => finishMull(false);
 
 // v76: short French status labels, so that they fit in the small chip
-const FRSH = {'The next Molecule has no effect': 'Prochaine Molécule annulée', 'Cells cost 1 AP more this turn': 'Cellules +1 PA ce tour', 'Cells cost 1 AP more next turn': 'Cellules +1 PA bientôt', 'Early tolerance: the next enemy cell attack deals 10 less': 'Prochaine attaque −10'};
-const ENSH = {'The next Molecule has no effect': 'Next Molecule cancelled', 'Cells cost 1 AP more this turn': 'Cells +1 AP this turn', 'Cells cost 1 AP more next turn': 'Cells +1 AP next turn', 'Early tolerance: the next enemy cell attack deals 10 less': 'Next attack −10'};
+const FRSH = {'The next Molecule has no effect (2 turns left)': 'Prochaine Molécule annulée (2 tours)', 'The next Molecule has no effect (last turn)': 'Prochaine Molécule annulée (1 tour)', 'The next Molecule has no effect': 'Prochaine Molécule annulée', 'Cells cost 1 AP more this turn': 'Cellules +1 PA ce tour', 'Cells cost 1 AP more next turn': 'Cellules +1 PA bientôt', 'Early tolerance: the next enemy cell attack deals 10 less': 'Prochaine attaque −10'};
+const ENSH = {'The next Molecule has no effect (2 turns left)': 'Next Molecule cancelled (2 turns)', 'The next Molecule has no effect (last turn)': 'Next Molecule cancelled (1 turn)', 'The next Molecule has no effect': 'Next Molecule cancelled', 'Cells cost 1 AP more this turn': 'Cells +1 AP this turn', 'Cells cost 1 AP more next turn': 'Cells +1 AP next turn', 'Early tolerance: the next enemy cell attack deals 10 less': 'Next attack −10'};
 const FR76S = t => (LANG === 'fr' ? FRSH[t] || tr(t) : ENSH[t] || t);
 function effectsOf(p) {
   const a = [];
   for (const m of p.mods) a.push(m.lab || 'Defense');
   if (p.apx) a.push('−' + p.apx + ' AP next turn'); // v58
   if (p.calm) a.push('Early tolerance: the next enemy cell attack deals 10 less');
-  if (G && p.decoy > G.t) a.push('The next Molecule has no effect');
+  if (G && p.decoy > G.t) a.push('The next Molecule has no effect' + (p.decoy > 1e5 ? '' : p.decoy - G.t > 2 ? ' (2 turns left)' : ' (last turn)'));
   if (G && p.amn >= G.t) a.push('Cells cost 1 AP more' + (p.amn > G.t ? ' next turn' : ' this turn')); // v76
   const tb = p.tb || {},
     pm = p.perm || {};

@@ -39,11 +39,11 @@
  },
  "Relapse": {
   "title": "Come back again and again",
-  "text": "Autoreactive T cells that never stay down. Evolve Th17 and Th1 cells from your naive cells, let dendritic cells prime the killers, and use IFN-γ and Perforin to press. Multiple sclerosis heals 20 HP every turn, while Psoriasis and Rheumatoid arthritis spread Inflammation. This is the hardest of the scientist decks: play for the long game. Leader: Relapsing-remitting MS stays in the Leader zone and can be played once, for free, when your Host is at half HP or less. Keep your Host alive until then. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Autoreactive T cells that never stay down. Evolve Th17 and Th1 cells from your naive cells, back them with M1 macrophages, and stack Inflammation with DAMP release, Psoriasis and Rheumatoid arthritis. Then Cytokine storm cashes it in. Multiple sclerosis heals 20 HP every turn. This is the hardest of the scientist decks: play for the long game. Leader: Relapsing-remitting MS stays in the Leader zone and can be played once, for free, when your Host is at half HP or less. Keep your Host alive until then. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Vaccine lab": {
   "title": "Prime, then boost",
-  "text": "Build the response with dendritic cells. Evolve Mature DCs, add Th1 cells and CTLs, and use Cross-presentation, IL-12 and IFN-γ to license your killers; Checkpoint inhibitor and the CAR T cell finish. Melanoma takes 10 less damage from immune cards. B-cell lymphoma is a BSL 4 card: very strong, but its loss counts as 2 knockouts. Leader: DC vaccine stays in the Leader zone. Once you have a Mature DC and a Tier 2 T cell on your board, you can play it once, for its own 3 AP. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Build the response with dendritic cells. Evolve Mature DCs, add Th1 cells and CTLs, and use Cross-presentation to license your killers; Checkpoint inhibitor and the CAR T cell finish. Melanoma takes 10 less damage from immune cards. B-cell lymphoma is a BSL 4 card: very strong, but its loss counts as 2 knockouts. Leader: DC vaccine stays in the Leader zone. Once you have a Mature DC and a Tier 2 T cell on your board, you can play it once, for its own 3 AP. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Type 2 lungs": {
   "title": "Defend the airway",
@@ -55,7 +55,7 @@
  },
  "Skin guard": {
   "title": "Strike first at the barrier",
-  "text": "Cheap barrier cells: gamma-delta, NKT and IEL cells, Th17 cells behind them, and IL-17 against bacteria and fungi. Gamma-delta cells are Rapid: they do not count in the 2 new cells per turn. NKT cells find a cytokine. Leader: Tissue γδ T cell. Evolve a Gamma-delta T cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Cheap barrier cells: gamma-delta, IEL and naive T cells, Th17 cells behind them. Gamma-delta cells are Rapid: they do not count in the 2 new cells per turn. Epithelial niche brings a TRM or an IEL for free, Cross-presentation licenses your CD8 cells, and Perforin finishes a damaged target. Leader: Tissue γδ T cell. Evolve a Gamma-delta T cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Sepsis": {
   "title": "Ride the storm",
@@ -76,11 +76,20 @@ let G = null,
   MULL = null,
   S = {msg: '', pending: null, discard: null, sel: null, busy: false, turn: 0},
   CFG = {you: 'Myeloid tank', ai: 'Random legal deck', mode: 'ai', level: 'postdoc'};
-const STORE_KEY = 'tcg_decks_v1';
+const STORE_KEY = 'tcg_mydecks_v1'; // v80: my decks have their own slot; tcg_decks_v1 keeps the unlocked decks and points
 let MEMSTORE = {};
 function loadDecks() {
   try {
-    return JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    let s = localStorage.getItem(STORE_KEY);
+    if (s === null) {
+      // first time after v80: move the decks out of the shared slot
+      const o = JSON.parse(localStorage.getItem('tcg_decks_v1') || '{}') || {};
+      delete o.pts;
+      delete o.own;
+      s = JSON.stringify(o);
+      localStorage.setItem(STORE_KEY, s);
+    }
+    return JSON.parse(s) || {};
   } catch (e) {
     return MEMSTORE;
   }
@@ -105,6 +114,7 @@ const STEP72 = [3, 8, 15, 24], ANY72 = 'NK / innate lymphoid', START72 = ['T Th1
 let DK72 = null;
 const load72 = () => {
   if (DK72) return DK72;
+  loadDecks(); // v80: moves the saved decks to their own slot before this one is written again
   try {
     DK72 = JSON.parse(localStorage.getItem('tcg_decks_v1'));
   } catch (e) {}
@@ -255,11 +265,11 @@ const TUTORIALS = {
  },
  "Relapse": {
   "title": "Come back again and again",
-  "text": "Autoreactive T cells that never stay down. Evolve Th17 and Th1 cells from your naive cells, let dendritic cells prime the killers, and use IFN-γ and Perforin to press. Multiple sclerosis heals 20 HP every turn, while Psoriasis and Rheumatoid arthritis spread Inflammation. This is the hardest of the scientist decks: play for the long game. Leader: Relapsing-remitting MS stays in the Leader zone and can be played once, for free, when your Host is at half HP or less. Keep your Host alive until then. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Autoreactive T cells that never stay down. Evolve Th17 and Th1 cells from your naive cells, back them with M1 macrophages, and stack Inflammation with DAMP release, Psoriasis and Rheumatoid arthritis. Then Cytokine storm cashes it in. Multiple sclerosis heals 20 HP every turn. This is the hardest of the scientist decks: play for the long game. Leader: Relapsing-remitting MS stays in the Leader zone and can be played once, for free, when your Host is at half HP or less. Keep your Host alive until then. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Vaccine lab": {
   "title": "Prime, then boost",
-  "text": "Build the response with dendritic cells. Evolve Mature DCs, add Th1 cells and CTLs, and use Cross-presentation, IL-12 and IFN-γ to license your killers; Checkpoint inhibitor and the CAR T cell finish. Melanoma takes 10 less damage from immune cards. B-cell lymphoma is a BSL 4 card: very strong, but its loss counts as 2 knockouts. Leader: DC vaccine stays in the Leader zone. Once you have a Mature DC and a Tier 2 T cell on your board, you can play it once, for its own 3 AP. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Build the response with dendritic cells. Evolve Mature DCs, add Th1 cells and CTLs, and use Cross-presentation to license your killers; Checkpoint inhibitor and the CAR T cell finish. Melanoma takes 10 less damage from immune cards. B-cell lymphoma is a BSL 4 card: very strong, but its loss counts as 2 knockouts. Leader: DC vaccine stays in the Leader zone. Once you have a Mature DC and a Tier 2 T cell on your board, you can play it once, for its own 3 AP. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Type 2 lungs": {
   "title": "Defend the airway",
@@ -271,7 +281,7 @@ const TUTORIALS = {
  },
  "Skin guard": {
   "title": "Strike first at the barrier",
-  "text": "Cheap barrier cells: gamma-delta, NKT and IEL cells, Th17 cells behind them, and IL-17 against bacteria and fungi. Gamma-delta cells are Rapid: they do not count in the 2 new cells per turn. NKT cells find a cytokine. Leader: Tissue γδ T cell. Evolve a Gamma-delta T cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
+  "text": "Cheap barrier cells: gamma-delta, IEL and naive T cells, Th17 cells behind them. Gamma-delta cells are Rapid: they do not count in the 2 new cells per turn. Epithelial niche brings a TRM or an IEL for free, Cross-presentation licenses your CD8 cells, and Perforin finishes a damaged target. Leader: Tissue γδ T cell. Evolve a Gamma-delta T cell into it. Pathogens cost cards to play: BSL 1 is free, BSL 2 costs 1 discard, BSL 3 costs 2, BSL 4 costs 3."
  },
  "Sepsis": {
   "title": "Ride the storm",
@@ -2626,7 +2636,7 @@ const GLOSS = [
   ["Swarm", "Neutrophil: +20 damage to a target that has Inflammation."],
   ["Complement chain", "Each Complement card already attached to a target adds +10 damage to the next one."],
   ["Grow", "+10 damage at the start of each of your turns, up to the limit written on the card."],
-  ["Feedback", "+30 damage for each antibody or Complement card on the target (Plasmablast, Memory B cell)."],
+  ["Feedback", "+30 damage for each antibody or Complement card on the target (Plasmablast, Plasma cell)."],
   ["BSL and containment", "BSL 2 costs 1 discarded card to play, BSL 3 costs 2, BSL 4 costs 3. BSL 1 is free. A deck holds at most one BSL 4 card."],
   ["Lineage badges", "Each cell shows its lineage in the corner badge: T (blue) T cells, B (purple) B cells, M (magenta) myeloid cells, N (orange) NK and innate lymphoid cells. The card frame uses the same colour. Two colours mean two lineages (for example γδ T cells)."],
   ["Returns to hand", "HIV goes back to its owner’s hand the first time it is destroyed. The kill is still counted."],
@@ -3292,7 +3302,7 @@ function openDeckUI(ad) {
           }
           if (inDeck.some(x => x.cat === 'Cell' && x.tier === c.tier + 1 && evOk(x, c)) && !inDeck.some(x => x.cat === 'Cell' && x.tier === c.tier && inDeck.some(y => y.tier === c.tier + 1 && evOk(y, x)))) {
             v += 3;
-            r = T('Base for your higher-tier cells', 'Base pour vos cellules de tier supérieur');
+            r = T('Base for your higher-tier cells', 'Base pour vos cellules de palier supérieur');
           }
           if (c.tier >= 2 && !inDeck.some(x => x.cat === 'Cell' && x.tier === c.tier - 1 && evOk(c, x))) v -= 1.5;
           if (L && L.name && leadCard(L.name) && (leadCard(L.name).from || []).includes(c.name) && !(cnt[c.name] > 1)) {
@@ -3328,7 +3338,7 @@ function openDeckUI(ad) {
       s = duiStats(cnt),
       inDeck = Object.keys(cnt).map(n => C[n]).filter(Boolean);
     const orphan = inDeck.filter(c => c.cat === 'Cell' && c.tier >= 2 && !c.leader && !inDeck.some(x => x.cat === 'Cell' && x.tier === c.tier - 1 && evOk(c, x)));
-    L.push(['t', !orphan.length, orphan.length ? T('No lower-tier base for: ', 'Pas de base de tier inférieur pour : ') + orphan.slice(0, 2).map(c => short(c.name)).join(', ') + (orphan.length > 2 ? '…' : '') : T('Every Tier 2 or 3 cell can evolve from a cell of the deck', 'Chaque cellule de tier 2 ou 3 peut évoluer depuis une cellule du deck'), '']);
+    L.push(['t', !orphan.length, orphan.length ? T('No lower-tier base for: ', 'Pas de base de palier inférieur pour : ') + orphan.slice(0, 2).map(c => short(c.name)).join(', ') + (orphan.length > 2 ? '…' : '') : T('Every Tier 2 or 3 cell can evolve from a cell of the deck', 'Chaque cellule de palier 2 ou 3 peut évoluer depuis une cellule du deck'), '']);
     for (const t of ['exh', 'flare', 'shield']) if (s.trig[t]) L.push(['t', trigOk(s, t), TRN[t] + T(' needs ', ' demande ') + TRNEED[t], String(s.tc[t])]);
     const ld = ad.leader ? ad.leader(cnt) : null;
     if (ld) L.push(['t', !!ld.name, ld.name ? 'Leader' + SEP + ld.name : ld.note || T('No Leader yet', 'Pas encore de Leader'), '']);
@@ -3378,7 +3388,7 @@ function openDeckUI(ad) {
       (noKind ? '' : ch('k', 'all', T('All', 'Toutes')) + ch('k', 'cell', T('Cells', 'Cellules')) + ch('k', 'ab', T('Antibodies', 'Anticorps')) + ch('k', 'mol', T('Molecules', 'Molécules')) + ch('k', 'pd', T('Pathogens · Diseases', 'Pathogènes · Maladies'), '#FF6B57')) +
       (f.k === 'all' || f.k === 'cell'
         ? '<span class="dui-gap"></span>' + ch('lin', 'all', T('Any lineage', 'Toute lignée')) + ch('lin', 'T', 'T', DUI_LC.T) + ch('lin', 'B', 'B', DUI_LC.B) + ch('lin', 'M', T('Myeloid', 'Myéloïde'), DUI_LC.M) + ch('lin', 'N', T('Innate', 'Innée'), DUI_LC.N) +
-          '<span class="dui-gap"></span>' + ch('tier', 'all', T('All tiers', 'Tous tiers')) + ch('tier', '1', 'Tier 1') + ch('tier', '2', 'Tier 2') + ch('tier', '3', 'Tier 3')
+          '<span class="dui-gap"></span>' + ch('tier', 'all', T('All tiers', 'Tous paliers')) + ch('tier', '1', 'Tier 1') + ch('tier', '2', 'Tier 2') + ch('tier', '3', 'Tier 3')
         : '') +
       ('<span class="dui-gap"></span><button class="dui-chip" data-own aria-pressed="' + f.own + '">' + T('Unlocked only', 'Débloquées seulement') + '</button>') +
       '</div>'
@@ -3496,7 +3506,7 @@ function openDeckUI(ad) {
   }
   const GS = [
     [T('Leader', 'Leader'), T('The card your deck is built around', 'La carte autour de laquelle se construit le deck')],
-    [T('Evolution line', 'Ligne d’évolution'), T('Tier 1 cells, then the cells they become', 'Les cellules de tier 1, puis celles qu’elles deviennent')],
+    [T('Evolution line', 'Ligne d’évolution'), T('Tier 1 cells, then the cells they become', 'Les cellules de palier 1, puis celles qu’elles deviennent')],
     [T('Pathogens & Diseases', 'Pathogènes et maladies'), T('Pick those that help your plan', 'Choisissez ceux qui servent votre plan')],
     [T('Support cards', 'Cartes de soutien'), T('Antibodies and molecules', 'Anticorps et molécules')],
     [T('Check and save', 'Vérifier et enregistrer'), T('Fix what is red', 'Corrigez ce qui est rouge')]
@@ -3516,7 +3526,7 @@ function openDeckUI(ad) {
         (pick.length
           ? '<div class="dui-lgrid">' + pick.map(n => {
               const lc = leadCard(n);
-              return '<button class="dui-lc" data-id="' + leadCard(n).id + '" data-lead="' + esc(n) + '" aria-pressed="' + (Ld && Ld.name === n) + '"><img alt="" loading="lazy" src="' + leaderURL(n) + '"><b>' + esc(n) + '</b><small>' + (lc && lc.from ? T('Evolves from ', 'Évolue de ') + esc(lc.from.map(short).join(T(' or ', ' ou '))) : esc(lc && lc.act ? lc.act : '')) + '</small></button>';
+              return '<button class="dui-lc" data-id="' + leadCard(n).id + '" data-lead="' + esc(n) + '" aria-pressed="' + (Ld && Ld.name === n) + '"><img alt="" loading="lazy" src="' + leaderURL(n) + '"><b>' + esc(n) + '</b><small>' + (lc && lc.from ? T('Evolves from ', 'Évolue de ') + esc(lc.from.map(n => short(tr(n))).join(T(' or ', ' ou '))) : esc(lc && lc.act ? lc.act : '')) + '</small></button>';
             }).join('') + '</div>'
           : '<p class="dui-toast dwarn">' + esc((Ld && Ld.note) || T('No Leader in this mode yet.', 'Pas de Leader dans ce mode pour l’instant.')) + '</p>');
     } else if (i === 1) {
@@ -3528,7 +3538,7 @@ function openDeckUI(ad) {
         t2 = ad.pool.filter(c => c.cat === 'Cell' && c.tier >= 2 && !c.leader && duiLin(c).includes(lf) && ok(c));
       m =
         '<h3>' + T('Build the evolution line', 'Construisez la ligne d’évolution') + '</h3><p>' +
-        T('A Tier 2 cell evolves from a Tier 1 cell of the same lineage, a Tier 3 from a Tier 2. Aim for about two Tier 1 cells for each Tier 2 cell.', 'Une cellule de tier 2 évolue d’une cellule de tier 1 de même lignée, une de tier 3 d’une de tier 2. Visez environ deux cellules de tier 1 par cellule de tier 2.') + '</p>' +
+        T('A Tier 2 cell evolves from a Tier 1 cell of the same lineage, a Tier 3 from a Tier 2. Aim for about two Tier 1 cells for each Tier 2 cell.', 'Une cellule de palier 2 évolue d’une cellule de palier 1 de même lignée, une de palier 3 d’une de palier 2. Visez environ deux cellules de palier 1 par cellule de palier 2.') + '</p>' +
         '<div class="dui-filt dflat">' + ['T', 'B', 'M', 'N'].map(l => '<button class="dui-chip" data-f="lin" data-v="' + l + '" aria-pressed="' + (lf === l) + '"><i style="background:' + DUI_LC[l] + '"></i>' + LN[l] + '</button>').join('') +
         (true ? '<button class="dui-chip" data-own aria-pressed="' + st.f.own + '">' + T('Unlocked only', 'Débloquées seulement') + '</button>' : '') +
         '<span class="dui-dim">' + T('In the deck: ', 'Dans le deck : ') + s.t[1] + ' T1 · ' + s.t[2] + ' T2 · ' + s.t[3] + ' T3</span></div>' +
@@ -3604,7 +3614,7 @@ function openDeckUI(ad) {
       lds = Object.values(C).filter(x => x.leader && (x.from || []).includes(c.name)).map(x => x.name),
       lk = ad.lock(c);
     const info = [];
-    if (c.cat === 'Cell' && !c.leader && l !== 'BM') info.push(c.tier === 1 ? T('Tier 2 ', 'Les cellules de tier 2 ') + (LN[l] || '') + T(' cells evolve from it.', ' évoluent d’elle.') : T('Evolves from a Tier ', 'Évolue d’une cellule de tier ') + (c.tier - 1) + ' ' + (LN[l] || '') + T(' cell.', '.'));
+    if (c.cat === 'Cell' && !c.leader && l !== 'BM') info.push(c.tier === 1 ? T('Tier 2 ', 'Les cellules de palier 2 ') + (LN[l] || '') + T(' cells evolve from it.', ' évoluent d’elle.') : T('Evolves from a Tier ', 'Évolue d’une cellule de palier ') + (c.tier - 1) + ' ' + (LN[l] || '') + T(' cell.', '.'));
     if (lds.length) info.push('Leader' + SEP + lds.join(', '));
     if (c.trig && trigDisease(c)) info.push(TRN[c.trig] + SEP + TRNEED[c.trig] + ' → ' + TRFX[c.trig] + '.');
     if (lk) info.push(lk);
@@ -3890,8 +3900,8 @@ function openBuilder(fresh) {
       return {
         name,
         sel,
-        choices: [['', T('Automatic', 'Automatique') + ' (' + (auto || T('none', 'aucun')) + ')'], ...ch.map(n => [n, n])],
-        note: name && leadCard(name).act ? T('Joins when ', 'Arrive quand ') + (typeof tr === 'function' ? tr(leadCard(name).act) : leadCard(name).act) : name && leadCard(name).from ? T('Evolves from ', 'Évolue de ') + leadCard(name).from.filter(n => cnt[n]).join(T(' or ', ' ou ')) : T('Add a cell a Leader evolves from (Mature DC, M1 macrophage, Plasma cell…)', 'Ajoutez une cellule dont évolue un Leader (DC mature, macrophage M1, plasmocyte…)')
+        choices: [['', T('Automatic', 'Automatique') + ' (' + (auto ? tr(auto) : T('none', 'aucun')) + ')'], ...ch.map(n => [n, tr(n)])],
+        note: name && leadCard(name).act ? T('Joins when ', 'Arrive quand ') + (typeof tr === 'function' ? tr(leadCard(name).act) : leadCard(name).act) : name && leadCard(name).from ? T('Evolves from ', 'Évolue de ') + leadCard(name).from.filter(n => cnt[n]).map(tr).join(T(' or ', ' ou ')) : T('Add a cell a Leader evolves from (Mature DC, M1 macrophage, Plasma cell…)', 'Ajoutez une cellule dont évolue un Leader (DC mature, macrophage M1, plasmocyte…)')
       };
     },
     setLeader: n => (BD.leader = n),

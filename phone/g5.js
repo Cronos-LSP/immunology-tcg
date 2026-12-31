@@ -2631,7 +2631,7 @@ const GLOSS = [
   ["Antibodies and B cells", "An antibody can be attached to one of your B cells (+20 damage and +20 HP, up to 2 per cell) or to an enemy card. While you control a B cell, each antibody (not Complement) attached to an enemy deals 10 damage to it at the start of your turn."],
   ["Leader", "Each fixed deck has one Leader outside its 40 cards: the gold LEADER CELL button under your Host. Most Leaders evolve from a cell named on their card: click the button, choose Evolve, then pick that cell. The Leaders of the scientist decks are played once, when the condition on their card is met. A Leader has an aura that defines the deck; if it is destroyed it counts as a kill for your opponent and does not come back. S1P and CXCL12 send it back to its zone."],
   ["Rapid", "The cell does not count in the 2 new cells per turn (γδ T cells)."],
-  ["Licence", "+20 damage and +20 HP for the rest of the game, kept when the cell evolves. One licence per card. Given by the Th1 cell, Cross-presentation and the cDC1 Leader."],
+  ["Licence", "+20 damage and +20 HP. From the Th1 cell: for your CD8 cells and macrophages, while it is on your board. From Cross-presentation and the cDC1 Leader: for your CD8 cells, for the rest of the game, kept when the cell evolves. One licence per card."],
   ["Serial killing", "While your Th1 cell is on the board, a CD8 cell that destroys an enemy card can attack once more this turn. It pays its AP again, once per turn for each cell."],
   ["Swarm", "Neutrophil: +20 damage to a target that has Inflammation."],
   ["Complement chain", "Each Complement card already attached to a target adds +10 damage to the next one."],

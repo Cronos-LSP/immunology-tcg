@@ -21,6 +21,7 @@ const pullOff = (g, t) => {
   const k = po.im.indexOf(t);
   if (k < 0) return false;
   po.im.splice(k, 1);
+  licSync(g);
   EV(g, {t: 'ret', card: t.c, pi: ow});
   for (const [ac, own] of t.att) g.p[own].disc.push(ac);
   for (const ac of t.ab || []) po.disc.push(ac);
@@ -1030,7 +1031,7 @@ function handModes0(g, pi, card) {
         }
         break;
       case 'Cross-presentation': {
-        const un = () => p.im.filter(x => x.c.tags.has('CD8') && !x.fl.lic);
+        const un = () => p.im.filter(x => x.c.tags.has('CD8') && x.fl.lic !== 1);
         mode(
           'Your CD8 cells are licensed (+20 damage and +20 HP for the rest of the game); draw a card',
           null,

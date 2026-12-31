@@ -301,10 +301,25 @@ const canFrom = (p, f) => {
     : RAPIDON && findDeck(p, x => f(x) && RAPID.has(x.name)) >= 0;
 };
 // v58: a licence gives +20 damage and +20 HP; HP limit of a card with its bonuses (licence, antibodies, Tfh help); healing never lowers HP
-const giveLic = x => { if (!x.fl.lic) { x.fl.lic = 1; x.hp += 20; } };
+const giveLic = x => { if (!x.fl.lic) x.hp += 20; x.fl.lic = 1; }; // 1: for the game
 const mxHp = x => x.c.hp + 20 * ((x.fl.lic ? 1 : 0) + (x.ab ? x.ab.length : 0) + (x.fl.tfhhp ? 1 : 0)) + (x.fl.baff || 0);
 const healTo = (x, n) => Math.max(x.hp, Math.min(mxHp(x), x.hp + n));
 const licensable = c => c.tags.has('CD8') || /acrophage|Kupffer/.test(c.name);
+function licSync(g) { // v82: Th1 aura, checked each time a cell arrives or leaves (fl.lic 2: only while a Th1 cell is on the board)
+  if (!LIC) return;
+  for (const p of g.p) {
+    const on = p.im.some(x => x.c.name === 'Th1 cell' && !x.fl.inert);
+    for (const x of p.im) {
+      if (on && !x.fl.lic && !x.fl.inert && licensable(x.c)) {
+        x.fl.lic = 2;
+        x.hp += 20;
+      } else if (!on && x.fl.lic === 2) {
+        x.fl.lic = 0;
+        if (x.hp > 0) x.hp = Math.max(1, x.hp - 20);
+      }
+    }
+  }
+}
 function attTags(inst) {
   const t = new Set();
   for (const [a] of inst.att) for (const x of a.tags) t.add(x);
@@ -418,6 +433,7 @@ function destroy(g, inst, by, src) {
     if (k < 0) return;
     p.im.splice(k, 1);
     help73(g);
+    licSync(g);
   }
   L(g, `${c.name} (${nm(g, inst.owner)}) is destroyed.`);
   EV(g, {t: 'kill', inst, pos: pos0});
@@ -592,7 +608,7 @@ function newCell(g, pi, card, old, old2) {
     inst = new Inst(card, pi, old.born);
     inst.fl.came = g.t; // v75c
     if (card.name === 'Memory CD8 T cell') inst.fl.rcl = g.t;
-    if (old.fl.lic) giveLic(inst);
+    if (old.fl.lic === 1) giveLic(inst);
     for (const k of ['ifng', 'shm', 'vacT']) if (old.fl[k] > 0) inst.fl[k] = old.fl[k]; // v81
     if (old.ab && old.ab.length && card.tags.has('B cell')) {
       inst.ab = old.ab;
@@ -615,7 +631,7 @@ function newCell(g, pi, card, old, old2) {
     if (!(RAPIDON && RAPID.has(card.name))) p.tb.newc = (p.tb.newc || 0) + 1;
   }
   if (card.tags.has('CD8') && p.im.some(x => x.c.name === 'cDC1')) giveLic(inst); // v47 Leader cDC1: CD8 cells arrive licensed
-  if (LIC && /acrophage|Kupffer/.test(card.name) && p.im.some(x => x !== inst && x.c.name === 'Th1 cell')) giveLic(inst); // v81
+  licSync(g); // v82
   g.lastNew = inst;
   EV(g, old ? {t: 'evolve', pos: posOf(g, inst), from: old.c, card} : {t: 'play', pos: posOf(g, inst), card});
   L(g, `${nm(g, pi)} plays ${card.name}${old ? ' (evolving)' : ''}.`);
@@ -623,9 +639,7 @@ function newCell(g, pi, card, old, old2) {
   const o = g.p[1 - pi],
     n = card.name;
   if (n === 'Th2 cell') g.th2ev++;
-  else if (n === 'Th1 cell' && LIC) {
-    for (const x of p.im) if (x !== inst && licensable(x.c)) giveLic(x);
-  } else if (n === 'cDC1') {
+  else if (n === 'cDC1') {
     for (const x of p.im) if (x !== inst && x.c.tags.has('CD8')) giveLic(x);
     L(g, `${nm(g, pi)}'s Leader awakens: the CD8 cells are licensed.`);
   } else if (n === 'CD103⁺ sentinel TRM') {
@@ -1045,6 +1059,7 @@ function tfhSync(g, pi) {
 }
 function beginTurn(g, pi) {
   g.t++;
+  licSync(g);
   tfhSync(g, 0);
   tfhSync(g, 1);
   const p = g.p[pi];

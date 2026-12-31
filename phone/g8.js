@@ -388,7 +388,7 @@ html.phone .ov2{grid-template-columns:600px 1fr}html.phone .ov2 .tx{padding:0 30
       goal: ['Prime your T cells, license the killers, then finish in one or two big turns.', 'Amorcez vos cellules T, habilitez les tueuses, puis concluez en un ou deux gros tours.'],
       steps: [
         [['Prime', 'Amorcer'], ['Naive CD8 T cell', 'Immature dendritic cell', 'Mature dendritic cell'], ['Naive T cells and Immature dendritic cells are free. Use Mature (1 AP) on a dendritic cell: it becomes a Mature dendritic cell from your hand or deck, and your Tier 1 and 2 T cells then cost 1 AP less.', 'Les T naïves et les cellules dendritiques immatures sont gratuites. Utilisez Maturation (1 PA) sur une cellule dendritique : elle devient mature depuis votre main ou votre deck, et vos T de palier 1 et 2 coûtent alors 1 PA de moins.']],
-        [['License', 'Habiliter'], ['Th1 cell', 'Cross-presentation', CTL], ['Put your CD8 cells on the board first, then play Th1 or Cross-presentation: +20 damage and +20 HP for the rest of the game, once per card.', 'Posez d’abord vos cellules CD8, puis jouez Th1 ou Présentation croisée : +20 dégâts et +20 PV pour le reste de la partie, une seule fois par carte.']],
+        [['License', 'Habiliter'], ['Th1 cell', 'Cross-presentation', CTL], ['Your CD8 cells get +20 damage and +20 HP while Th1 is on your board, so keep it alive. Cross-presentation gives the same for the rest of the game. Once per card.', 'Vos cellules CD8 gagnent +20 dégâts et +20 PV tant que Th1 est sur votre plateau : gardez-la en vie. La Présentation croisée donne la même chose pour le reste de la partie. Une seule fois par carte.']],
         [['Finish', 'Conclure'], ['CAR T cell', 'Immunopathology', 'cDC1'], ['A licensed CTL hits for 90. The CAR T ignores Guard, and its leftover damage hits the Host. Immunopathology: 20 to the Host per CD8 cell, 60 at most.', 'Un CTL habilité frappe à 90. La CAR T ignore la Garde, et ses dégâts en trop touchent l’hôte. Immunopathologie : 20 à l’hôte par cellule CD8, 60 au maximum.']]],
       combos: [
         [['Serial killing', 'Tueur en série'], ['Th1 cell', CTL], ['With a Th1 on your board, a CD8 cell that destroys a card can attack once more.', 'Avec une Th1 en jeu, une cellule CD8 qui détruit une carte peut attaquer encore une fois.']],
@@ -583,7 +583,7 @@ r5wrap('newCell', (o, g, pi, card, old, old2) => {
       r5say(g, 'rush', x);
     }
   } else {
-    if (r5on(g, 'lic') && !x.fl.lic) {
+    if (r5on(g, 'lic') && x.fl.lic !== 1) {
       giveLic(x);
       r5say(g, 'lic', x);
     }

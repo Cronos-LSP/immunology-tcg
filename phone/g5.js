@@ -1036,7 +1036,7 @@ function railHTML(me) {
             ' <span class="cst">' +
             (cs ? cs + ' AP' : 'free') +
             '</span>' +
-            (a[2] ? '<span class="dmgn">' + a[2] + '</span>' : '') +
+            (a[2] ? '<span class="dmgn">' + dmgAtk59(xx, i) + '</span>' : '') + // v81: with the bonuses that are on
             '</button>'
           );
         })

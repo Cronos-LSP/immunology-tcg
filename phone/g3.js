@@ -593,6 +593,7 @@ function newCell(g, pi, card, old, old2) {
     inst.fl.came = g.t; // v75c
     if (card.name === 'Memory CD8 T cell') inst.fl.rcl = g.t;
     if (old.fl.lic) giveLic(inst);
+    for (const k of ['ifng', 'shm', 'vacT']) if (old.fl[k] > 0) inst.fl[k] = old.fl[k]; // v81
     if (old.ab && old.ab.length && card.tags.has('B cell')) {
       inst.ab = old.ab;
       inst.hp += ABBC * old.ab.length;
@@ -614,6 +615,7 @@ function newCell(g, pi, card, old, old2) {
     if (!(RAPIDON && RAPID.has(card.name))) p.tb.newc = (p.tb.newc || 0) + 1;
   }
   if (card.tags.has('CD8') && p.im.some(x => x.c.name === 'cDC1')) giveLic(inst); // v47 Leader cDC1: CD8 cells arrive licensed
+  if (LIC && /acrophage|Kupffer/.test(card.name) && p.im.some(x => x !== inst && x.c.name === 'Th1 cell')) giveLic(inst); // v81
   g.lastNew = inst;
   EV(g, old ? {t: 'evolve', pos: posOf(g, inst), from: old.c, card} : {t: 'play', pos: posOf(g, inst), card});
   L(g, `${nm(g, pi)} plays ${card.name}${old ? ' (evolving)' : ''}.`);
@@ -1279,7 +1281,7 @@ function atkExtra(g, pi, x, t) {
       ex += 20;
       ign = true;
     }
-    ex += (tb.phag10 || 0) + (tb.th1 || 0);
+    ex += tb.th1 || 0;
   }
   if (n === 'Neutrophil') {
     ex += tb.neut || 0;

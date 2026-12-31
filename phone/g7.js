@@ -17779,6 +17779,7 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
 (function () {
   if (!PHONE) return;
   const $p = id => document.getElementById(id);
+  let RIN = null;
   const RD = document.createElement('aside');
   RD.id = 'preader';
   RD.innerHTML = '<div class="prin"></div>';
@@ -17926,13 +17927,13 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
     const typ = [c.cat, c.sub, c.tier ? T('Tier ', 'Palier ') + c.tier : '', c.leader ? 'Leader' : ''].filter(Boolean).map(x => (fr() ? {Cell: 'Cellule', Pathogen: 'Pathogène', Disease: 'Maladie', Molecule: 'Molécule', 'Antibody / complement': 'Anticorps / complément', Adaptive: 'Adaptative', Innate: 'Innée', Antibody: 'Anticorps', Complement: 'Complément', Cytokine: 'Cytokine', Chemokine: 'Chimiokine', 'Lab reagent': 'Réactif', 'Cell process': 'Processus cellulaire', Virus: 'Virus', 'Bacterium (extracellular)': 'Bactérie (extracellulaire)', 'Bacterium (intracellular)': 'Bactérie (intracellulaire)', Fungus: 'Champignon', Parasite: 'Parasite', 'Parasite (helminth)': 'Parasite (helminthe)', Allergy: 'Allergie', Autoimmune: 'Auto-immune', 'Chronic inflammation': 'Inflammation chronique', 'Immune-mediated': 'À médiation immunitaire', Marker: 'Marqueur', Biologic: 'Biologique', Drug: 'Médicament', Vaccine: 'Vaccin', Metastasis: 'Métastase'}[x] || x : x)).join(' · ');
     const atk = (c.atks || [])
       .map(
-        a =>
+        (a, i) =>
           '<div class="pra"><span class="prd">' +
           (a[1] ? '<i></i>'.repeat(a[1]) : '<em>' + T('free', 'gratuit') + '</em>') +
           '</span><b>' +
           esc(gk(a[0])) +
           '</b><span class="prv">' +
-          (a[2] || '') +
+          (a[2] ? (RIN && RIN.c.id === id && RIN.c.cat === 'Cell' ? dmgAtk59(RIN, i) : a[2]) : '') +
           '</span></div>'
       )
       .join('');
@@ -17946,7 +17947,7 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
       '</div><div class="prchips"><span>' +
       esc(costTxt(c)) +
       '</span>' +
-      (c.hp ? '<span class="hp">' + c.hp + T(' HP', ' PV') + '</span>' : '') +
+      (c.hp ? '<span class="hp">' + (RIN && RIN.c.id === id ? RIN.hp : c.hp) + T(' HP', ' PV') + '</span>' : '') +
       '</div></div></div><h3>' +
       esc(gk(c.name)) +
       '</h3><div class="prtyp">' +
@@ -17977,8 +17978,9 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
       inn.innerHTML =
         '<div class="prtip">' + T('Tap a card to read it.', 'Touchez une carte pour la lire.') + '</div><div class="prlog">' + logLines() + '</div>';
   }
-  window.phoneRead = function (id, src) {
+  window.phoneRead = function (id, src, inst) {
     RID = id || null;
+    RIN = inst || null; // v81: the card on the board, to show its damage and HP of now
     RSRC = src || '';
     showReader();
   };
@@ -18037,7 +18039,8 @@ for (const o of [typeof ARTC !== 'undefined' ? ARTC : {}, typeof CURL !== 'undef
   const _sc = showCard;
   showCard = function (id, src, el) {
     _sc(id, src, el);
-    phoneRead(id, src);
+    const tl = el && el.closest && el.closest('.slot[data-inst]');
+    phoneRead(id, src, tl ? S.reg[tl.dataset.inst] : null);
   };
   const _rn = render;
   render = function () {
@@ -19458,6 +19461,9 @@ const artRaw59 = id => { // the picture alone, for the board tiles
 };
 const kindFace59 = (s, k) => { const m = /data-card="([^"]+)"/.exec(s); return m && CBYID[m[1]] ? SPN.face(CBYID[m[1]], lang59(), k) : s; };
 // damage a cell deals now to a plain target (its best attack, with the bonuses that are on)
+function dmgAtk59(x, i) {
+  try { return atkDmg(G, x.owner, x, {c: {name: '', cat: 'Cell', tier: 1, lin: '', tags: new Set(), weak: [], resist: []}, att: [], ab: [], fl: {}, hp: 999, owner: 1 - x.owner}, i); } catch (e) { return x.c.atks[i][2]; }
+}
 function dmgNow59(x) {
   const c = x.c;
   if (x.fl && x.fl.exh) return 0;
@@ -19466,8 +19472,7 @@ function dmgNow59(x) {
   let best = 0;
   c.atks.forEach((a, i) => {
     if (a[0] === 'Guard' || a[0] === 'Mature' || (!a[2] && c.name !== 'Plasma cell')) return;
-    let d = a[2];
-    try { d = atkDmg(G, x.owner, x, {c: {name: '', cat: 'Cell', tier: 1, lin: '', tags: new Set(), weak: [], resist: []}, att: [], ab: [], fl: {}, hp: 999, owner: 1 - x.owner}, i); } catch (e) { d = a[2]; }
+    const d = dmgAtk59(x, i);
     if (d > best) best = d;
   });
   return best || '';
